@@ -1,0 +1,129 @@
+<!-- Card 1: Validación de Guía de Estilos (Fase 3) -->
+<div class="bg-white rounded-4 shadow-sm border p-3 p-md-4">
+  <div class="d-flex align-items-center gap-2 mb-1">
+    <svg class="text-primary" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    <h6 class="fw-bold mb-0 text-dark">Validación de Guía de Estilos (Fase 3)</h6>
+  </div>
+  <p class="small text-secondary mb-3" style="font-size: 0.78rem;">Verifica la correcta aplicación de los tokens de color, tipografía y componentes acordados en la Fase 3.</p>
+
+  <!-- Barra de Progreso de Cumplimiento -->
+  <div class="bg-light p-2.5 rounded-3 border mb-3">
+    <div class="d-flex align-items-center justify-content-between mb-1.5">
+      <span class="fw-semibold text-dark small" style="font-size: 0.78rem;">Cumplimiento de Estilos</span>
+      <span class="badge" [ngClass]="checklistStats.percent === 100 ? 'bg-success text-white' : 'bg-primary text-white'" style="font-size: 0.72rem;">
+        {{ checklistStats.completed }} de {{ checklistStats.total }} ({{ checklistStats.percent }}%)
+      </span>
+    </div>
+    <div class="progress" style="height: 6px;">
+      <div class="progress-bar transition-all" 
+           [ngClass]="checklistStats.percent === 100 ? 'bg-success' : 'bg-primary'"
+           role="progressbar" 
+           [style.width.%]="checklistStats.percent" 
+           [attr.aria-valuenow]="checklistStats.percent" 
+           aria-valuemin="0" 
+           aria-valuemax="100"></div>
+    </div>
+  </div>
+
+  <div class="border rounded p-1.5 d-flex align-items-center gap-2 mb-3 bg-light">
+    <div class="bg-white p-1 rounded border shadow-xs text-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+    </div>
+    <select class="form-select form-select-sm border-0 bg-transparent shadow-none fw-bold text-dark px-1" [ngModel]="screen?.id" (ngModelChange)="onSelectScreenId($event)" style="font-size: 0.8rem;">
+      @for (s of screens; track s.id) {
+        <option [value]="s.id">{{ s.title }} ({{ s.prioridad | uppercase }})</option>
+      }
+    </select>
+  </div>
+
+  <!-- Checklist Items con Swatches Visuales de Color -->
+  @if (checklists.length > 0) {
+    <div class="d-flex flex-column gap-2 mb-3 overflow-auto" style="max-height: 280px;">
+      @for (item of checklists; track item.id) {
+        <div class="d-flex align-items-start gap-2 p-2 rounded border bg-light bg-opacity-50 hover-shadow-xs transition-all cursor-pointer"
+             (click)="toggleCheck.emit(item)">
+          <div class="form-check mt-0.5">
+            <input class="form-check-input cursor-pointer shadow-none" 
+                   [ngClass]="item.checked ? 'bg-success border-success' : 'border-secondary'" 
+                   type="checkbox" 
+                   [checked]="item.checked" 
+                   (change)="toggleCheck.emit(item); $event.stopPropagation()">
+          </div>
+          
+          <!-- Color swatch si es un token de color -->
+          @if (getColorFromLabel(item.label)) {
+            <span class="rounded-circle border mt-1 flex-shrink-0 shadow-xs" 
+                  [style.backgroundColor]="getColorFromLabel(item.label)" 
+                  style="width: 13px; height: 13px; display: inline-block;"></span>
+          }
+
+          <label class="form-check-label w-100 cursor-pointer user-select-none fw-medium text-dark mb-0" style="font-size: 0.8rem; line-height: 1.3;">
+            {{ item.label }}
+          </label>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="text-center p-3 border border-dashed rounded-3 bg-light mb-3 text-secondary small" style="font-size: 0.78rem;">
+      Sube un prototipo de alta fidelidad en el lienzo central para habilitar la validación automática de la guía de estilos.
+    </div>
+  }
+
+  @if (screen?.status === 'Verificada' || isAllChecked && checklists.length > 0) {
+    <div class="bg-success bg-opacity-10 border border-success rounded-3 p-2.5 d-flex align-items-center gap-2 mb-2">
+      <div class="bg-success rounded-circle text-white p-1 d-flex flex-shrink-0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <div>
+        <h6 class="fw-bold text-success mb-0" style="font-size: 0.82rem;">Pantalla Verificada</h6>
+        <p class="mb-0 text-success opacity-75 small" style="font-size: 0.7rem;">Cumple con los estilos de la Fase 3.</p>
+      </div>
+    </div>
+    <button class="btn btn-outline-secondary w-100 fw-bold btn-sm py-1.5" (click)="toggleMarkVerified.emit()">
+      Marcar como en revisión
+    </button>
+  } @else {
+    <button class="btn btn-primary w-100 fw-bold btn-sm py-1.5 shadow-sm" (click)="toggleMarkVerified.emit()" [disabled]="!screen?.image">
+      Marcar como verificado
+    </button>
+  }
+</div>
+
+<!-- Card 2: Alertas Inteligentes (IA) -->
+<div class="bg-white rounded-4 shadow-sm border p-3 p-md-4">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <div class="d-flex align-items-center gap-2">
+      <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 22px; height: 22px; font-size: 0.62rem;">IA</div>
+      <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.88rem;">Alertas inteligentes</h6>
+    </div>
+    <span class="badge bg-light text-secondary border px-2 py-0.5" style="font-size: 0.65rem;">Automático</span>
+  </div>
+  
+  @if (screen?.alerts && screen!.alerts!.length > 0) {
+    <div class="d-flex flex-column gap-2 overflow-auto" style="max-height: 220px;">
+      @for (alert of screen!.alerts; track alert.id) {
+        <div class="p-2 border rounded-3 bg-light bg-opacity-50">
+          <div class="d-flex gap-1.5 align-items-start mb-1">
+            @if (alert.type === 'error') {
+              <svg class="text-danger mt-0.5 flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <span class="text-danger fw-semibold" style="font-size: 0.75rem;">{{ alert.message }}</span>
+            } @else {
+              <svg class="mt-0.5 flex-shrink-0" style="color: #c2410c;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span class="fw-semibold" style="color: #c2410c; font-size: 0.75rem;">{{ alert.message }}</span>
+            }
+          </div>
+          @if (alert.detected || alert.expected) {
+            <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.68rem;">
+              <span>Detectado: <strong>{{ alert.detected }}</strong></span>
+              <span>Esperado: <strong [class.text-danger]="alert.type === 'error'">{{ alert.expected }}</strong></span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="text-center p-2.5 text-secondary small border border-dashed rounded-3 bg-light" style="font-size: 0.75rem;">
+      No hay alertas para esta pantalla. Sube un prototipo para el análisis automatizado.
+    </div>
+  }
+</div>

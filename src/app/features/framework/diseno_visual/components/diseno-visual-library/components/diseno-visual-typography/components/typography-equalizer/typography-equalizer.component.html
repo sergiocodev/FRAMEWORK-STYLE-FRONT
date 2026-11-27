@@ -1,0 +1,77 @@
+<!-- Progresión Armónica Modular (Visualizador de Escala Stepper/Equalizer) -->
+<div class="p-2 rounded-3 bg-white border border-light mb-2">
+  <div class="d-flex justify-content-between align-items-center mb-1">
+    <div class="d-flex align-items-center gap-1">
+      <span class="fw-bold text-dark" style="font-size: 0.69rem;">Progresión Armónica Modular</span>
+      <span class="badge bg-light text-muted border py-0 px-1" style="font-size: 0.6rem;">
+        f(n) = {{ escalaBase }} × {{ escalaRatio }}ⁿ
+      </span>
+    </div>
+  </div>
+
+  <!-- Gráfica de Barras Proporcionales (Equalizer) -->
+  <div class="type-scale-equalizer">
+    <div *ngFor="let item of progresionAscendente" class="equalizer-col"
+      [title]="item.estilo + ': ' + item.tamano_px + 'px (line-height: ' + getLineHeightPx(item.tamano_px, item.interlineado) + 'px)'">
+      <span class="equalizer-size-label">{{ item.tamano_px }}</span>
+      <div class="equalizer-bar" [style.height.%]="getBarHeightPercentage(item.tamano_px)" [ngClass]="{
+          'bar-base': item.estilo === 'Body',
+          'bar-principal': item.tipo_fuente === 'Principal',
+          'bar-secundaria': item.tipo_fuente === 'Secundaria' && item.estilo !== 'Body'
+        }">
+      </div>
+      <span class="equalizer-name-label">{{ item.estilo }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Tablero de Salud y Métricas de Calibración Tipográfica (Escala & Ritmo) -->
+<div class="row g-1 pt-1" *ngIf="hierarchyScore">
+  <!-- Métrica 1: Ritmo Vertical / Rejilla UI vs Ratio Editorial -->
+  <div class="col-4">
+    <div class="type-scale-metric-pill text-center"
+      title="En UI los múltiplos de 4px/8px alinean contenedores; en lectura editorial continua prima el ratio proporcional">
+      <div class="text-muted d-flex align-items-center justify-content-center gap-1"
+        style="font-size: 0.61rem;">
+        <span>{{ baselineGridStep === 0 ? 'Ritmo Proporcional' : 'Rejilla ' + baselineGridStep + 'px' }}</span>
+      </div>
+      <div class="fw-bold text-dark lh-sm" style="font-size: 0.74rem;">
+        {{ hierarchyScore.metrics.baselineRhythmScore }}%
+      </div>
+      <div class="text-success fw-medium" style="font-size: 0.58rem;">
+        {{ baselineGridStep === 0 ? 'Lectura Continua' : (selectedArchetype === 'editorial' ||
+        enableFluidClamp ? 'UI ' + baselineGridStep + 'px / Ratio Body' : 'Bloqueo ' + baselineGridStep + 'px') }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Métrica 2: Armonía Modular -->
+  <div class="col-4">
+    <div class="type-scale-metric-pill text-center"
+      title="Evalúa la progresión armónica y balance proporcional entre tamaños continuos (basado en la ley psicofísica de Fechner)">
+      <div class="text-muted d-flex align-items-center justify-content-center gap-1"
+        style="font-size: 0.61rem;">
+        <span>Armonía</span>
+      </div>
+      <div class="fw-bold text-dark lh-sm" style="font-size: 0.74rem;">
+        {{ hierarchyScore.metrics.scaleProgressionScore }}%
+      </div>
+      <div class="text-muted" style="font-size: 0.58rem;" title="Diferencia apenas perceptible (JND) de Fechner">Progresión Natural</div>
+    </div>
+  </div>
+
+  <!-- Métrica 3: Tracking Adaptativo -->
+  <div class="col-4">
+    <div class="type-scale-metric-pill text-center"
+      title="Compensación dinámica de interletrado según el tamaño (Apple Human Interface Guidelines)">
+      <div class="text-muted d-flex align-items-center justify-content-center gap-1"
+        style="font-size: 0.61rem;">
+        <span>Tracking</span>
+      </div>
+      <div class="fw-bold text-dark lh-sm" style="font-size: 0.74rem;">
+        {{ hierarchyScore.metrics.opticalTrackingHealth }}%
+      </div>
+      <div class="text-info fw-medium" style="font-size: 0.58rem;" title="Curva de tracking óptico adaptativo (Apple HIG)">Interletrado Óptico</div>
+    </div>
+  </div>
+</div>

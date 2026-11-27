@@ -1,0 +1,115 @@
+<div class="row g-3 mb-4">
+
+  <!-- Pilar 1: Revisión Heurística Gestalt -->
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="pillar-card pillar-gestalt h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="pillar-icon-box">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1 small fw-semibold">
+          {{ gestaltCompliancePercent }}% Conforme
+        </span>
+      </div>
+      <h6 class="fw-bold text-dark mb-1">Revisión Heurística Gestalt</h6>
+      <p class="text-muted small mb-3 flex-grow-1" style="font-size: 0.82rem;">
+        Auditoría de 10 principios de percepción visual (Proximidad, Similitud, Jerarquía y Continuidad).
+      </p>
+      <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+        <span class="small text-muted fw-medium">
+          <strong class="text-success">{{ gestaltCompletedCount }}</strong> ok,
+          <strong class="text-warning">{{ gestaltPartialCount }}</strong> obs,
+          <strong class="text-danger">{{ gestaltFailedCount }}</strong> no
+        </span>
+        <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'revision-heuristica']"
+          class="btn btn-sm btn-link text-primary text-decoration-none p-0 fw-semibold">
+          Auditar &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pilar 2: Topología Gestalt (TDA) -->
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="pillar-card pillar-tda h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="pillar-icon-box">
+          <i class="bi bi-diagram-3-fill"></i>
+        </div>
+        <span class="badge bg-purple-subtle text-purple border rounded-pill px-2 py-1 small fw-semibold"
+          style="background-color: #f3e8ff; color: #7e22ce;">
+          Chen et al. (2025)
+        </span>
+      </div>
+      <h6 class="fw-bold text-dark mb-1">Topología Gestalt (TDA)</h6>
+      <p class="text-muted small mb-3 flex-grow-1" style="font-size: 0.82rem;">
+        Análisis computacional con Complejos Vietoris-Rips, persistencia 0-PD/1-PD y cohesión espacial.
+      </p>
+      <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+        <span class="small text-muted fw-medium">
+          Matriz de Nodos Hi-Fi
+        </span>
+        <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'topologia-gestalt']"
+          class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold" style="color: #7e22ce;">
+          Explorar TDA &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pilar 3: Psicométrico VisAWI -->
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="pillar-card pillar-visawi h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="pillar-icon-box">
+          <i class="bi bi-star-fill"></i>
+        </div>
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-1 small fw-semibold">
+          {{ averageVisawi }}/7.0 Likert
+        </span>
+      </div>
+      <h6 class="fw-bold text-dark mb-1">Psicométrico VisAWI</h6>
+      <p class="text-muted small mb-3 flex-grow-1" style="font-size: 0.82rem;">
+        18 reactivos validados de Moshagen & Thielsch (Simplicidad, Claridad, Diversidad y Armonía).
+      </p>
+      <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+        <span class="small text-muted fw-medium">
+          4 Subescalas de Calidad
+        </span>
+        <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'visawi']"
+          class="btn btn-sm btn-link text-warning-emphasis text-decoration-none p-0 fw-semibold">
+          Ver Métricas &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pilar 4: Modelo Calista (AI - CNN) -->
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="pillar-card pillar-calista h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="pillar-icon-box">
+          <i class="bi bi-cpu-fill"></i>
+        </div>
+        <span class="badge rounded-pill px-2 py-1 small fw-semibold"
+          [ngClass]="calistaScoreGlobal >= 5 ? 'bg-success-subtle text-success border border-success-subtle' : (calistaScoreGlobal >= 3 ? 'bg-warning-subtle text-warning-emphasis border' : 'bg-secondary-subtle text-secondary')">
+          {{ calistaScoreGlobal > 0 ? (calistaScoreGlobal.toFixed(2) + ' - ' + calistaCategoria) : 'Pendiente' }}
+        </span>
+      </div>
+      <h6 class="fw-bold text-dark mb-1">Modelo Calista (AI - CNN)</h6>
+      <p class="text-muted small mb-3 flex-grow-1" style="font-size: 0.82rem;">
+        Red Neuronal Convolucional (Delitzas et al., 2023) entrenada para predicción estética de interfaces.
+      </p>
+      <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+        <span class="small text-muted fw-medium">
+          {{ calistaEvaluadasCount }} evaluadas / {{ calistaPendientesCount }} pend.
+        </span>
+        <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'calista']"
+          class="btn btn-sm btn-link text-success text-decoration-none p-0 fw-semibold">
+          Abrir Inferencia &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>

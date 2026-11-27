@@ -1,0 +1,278 @@
+<!-- ========================================================================= -->
+<!-- VISTA 1A: MODO BÁSICO (LAS 2 FUENTES DEL SISTEMA: PRINCIPAL Y SECUNDARIA)  -->
+<!-- ========================================================================= -->
+<div *ngIf="!modoAvanzado" class="mb-4">
+  <div class="row g-3">
+    <!-- Tarjeta 1: Fuente Principal (Titulares) -->
+    <div class="col-lg-6">
+      <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4"
+        [class.baseline-grid-overlay]="mostrarGridOverlay">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-primary bg-opacity-10 text-primary border border-primary fw-semibold px-2 py-1"
+                style="font-size: 0.72rem;">
+                Fuente Principal
+              </span>
+              <span class="text-muted small" style="font-size: 0.74rem;">Titulares & Encabezados</span>
+            </div>
+            <h4 class="fw-bold text-dark mb-0" [style.font-family]="config?.fuente_principal">
+              {{ config?.fuente_principal || 'Inter' }}
+            </h4>
+          </div>
+          <span class="badge bg-light text-secondary border fw-medium px-2 py-1" style="font-size: 0.72rem;">
+            {{ tipografiasPrincipales.length }} estilos
+          </span>
+        </div>
+
+        <!-- Muestra de Titular Principal -->
+        <div class="p-3 rounded-3 bg-light bg-opacity-50 border border-light mb-3">
+          <div class="text-muted small mb-1 fw-semibold"
+            style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;">
+            Muestra en Titular ({{ estiloTitularPreview?.estilo || 'Display' }}):
+          </div>
+          <div class="text-dark text-truncate" [style.font-family]="config?.fuente_principal"
+            [style.font-weight]="getFontWeightNumber(estiloTitularPreview?.peso || '700')"
+            [style.letter-spacing]="getTracking(estiloTitularPreview?.tamano_px || 49, estiloTitularPreview?.peso || '700')"
+            style="font-size: 1.6rem; line-height: 1.25;" [title]="textoMuestra">
+            {{ textoMuestra }}
+          </div>
+        </div>
+
+        <!-- Escala y Tokens Asociados -->
+        <div class="mt-auto">
+          <div class="text-muted small mb-2 fw-semibold" style="font-size: 0.72rem;">Estilos de la jerarquía principal:</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button *ngFor="let item of tipografiasPrincipales" type="button"
+              class="btn btn-sm btn-white border rounded-pill d-inline-flex align-items-center gap-2 py-1 px-3 shadow-none transition-all"
+              (click)="onAbrirModalTipografia(item)" [title]="'Editar ' + item.estilo + ' (' + item.tamano_px + 'px)'">
+              <span class="fw-bold text-dark" style="font-size: 0.76rem;">{{ item.estilo }}</span>
+              <span class="badge bg-primary bg-opacity-10 text-primary py-0 px-1" style="font-size: 0.68rem;">
+                {{ item.tamano_px }}px
+              </span>
+              <span class="text-muted" style="font-size: 0.68rem;">{{ item.peso.split(' ')[0] }}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" class="text-muted" viewBox="0 0 16 16">
+                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: Fuente Secundaria (Cuerpo & UI) -->
+    <div class="col-lg-6">
+      <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4"
+        [class.baseline-grid-overlay]="mostrarGridOverlay">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-secondary bg-opacity-10 text-secondary border fw-semibold px-2 py-1"
+                style="font-size: 0.72rem;">
+                Fuente Secundaria
+              </span>
+              <span class="text-muted small" style="font-size: 0.74rem;">Cuerpo, Párrafos e Interfaz</span>
+            </div>
+            <h4 class="fw-bold text-dark mb-0" [style.font-family]="config?.fuente_secundaria">
+              {{ config?.fuente_secundaria || 'Montserrat' }}
+            </h4>
+          </div>
+          <span class="badge bg-light text-secondary border fw-medium px-2 py-1" style="font-size: 0.72rem;">
+            {{ tipografiasSecundarias.length }} estilos
+          </span>
+        </div>
+
+        <!-- Muestra de Párrafo de Lectura Continua -->
+        <div class="p-3 rounded-3 bg-light bg-opacity-50 border border-light mb-3">
+          <div class="text-muted small mb-1 fw-semibold"
+            style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;">
+            Muestra en Lectura Continua ({{ estiloCuerpoPreview?.estilo || 'Body' }}):
+          </div>
+          <div class="text-dark" [style.font-family]="config?.fuente_secundaria"
+            [style.font-weight]="getFontWeightNumber(estiloCuerpoPreview?.peso || '400')"
+            [style.letter-spacing]="getTracking(estiloCuerpoPreview?.tamano_px || 16, estiloCuerpoPreview?.peso || '400')"
+            style="font-size: 0.95rem; line-height: 1.55;">
+            {{ textoMuestra }}. Calibrada para lectura fluida, componentes UI y alta densidad de datos.
+          </div>
+        </div>
+
+        <!-- Escala y Tokens Asociados -->
+        <div class="mt-auto">
+          <div class="text-muted small mb-2 fw-semibold" style="font-size: 0.72rem;">Estilos de lectura y UI:</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button *ngFor="let item of tipografiasSecundarias" type="button"
+              class="btn btn-sm btn-white border rounded-pill d-inline-flex align-items-center gap-2 py-1 px-3 shadow-none transition-all"
+              (click)="onAbrirModalTipografia(item)" [title]="'Editar ' + item.estilo + ' (' + item.tamano_px + 'px)'">
+              <span class="fw-bold text-dark" style="font-size: 0.76rem;">{{ item.estilo }}</span>
+              <span class="badge bg-secondary bg-opacity-10 text-secondary py-0 px-1" style="font-size: 0.68rem;">
+                {{ item.tamano_px }}px
+              </span>
+              <span class="text-muted" style="font-size: 0.68rem;">{{ item.peso.split(' ')[0] }}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" class="text-muted ms-1" viewBox="0 0 16 16">
+                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra informativa inferior con acceso a la Vista Técnica -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 mt-3 bg-light rounded-4 border border-light">
+    <div class="d-flex align-items-center gap-2 text-muted small" style="font-size: 0.76rem;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="text-primary flex-shrink-0" viewBox="0 0 16 16">
+        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" />
+      </svg>
+      <span>Vista sintética activa (2 familias tipográficas). Para inspeccionar cada token con su ratio, line-height (fluido o rejilla UI) y tracking en em, activa la <strong>Vista Técnica</strong>.</span>
+    </div>
+    <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-3 fw-medium d-inline-flex align-items-center gap-1"
+      (click)="onToggleModoAvanzado()">
+      <span>Abrir Vista Técnica</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- VISTA 1B: MODO TÉCNICO AVANZADO (TABLA EXTENSA COMPLETA DE TOKENS)        -->
+<!-- ========================================================================= -->
+<div *ngIf="modoAvanzado"
+  class="card bg-white border-0 shadow-sm rounded-4 overflow-hidden mb-4"
+  [class.baseline-grid-overlay]="mostrarGridOverlay">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 border-light align-middle typography-spec-table">
+      <thead class="bg-light">
+        <tr>
+          <th class="px-4 py-3 text-muted small fw-semibold border-bottom-0" style="width: 22%;">Token & Fuente</th>
+          <th class="px-3 py-3 text-muted small fw-semibold border-bottom-0" style="width: 30%;">Muestra Compacta</th>
+          <th class="px-3 py-3 text-muted small fw-semibold border-bottom-0" style="width: 24%;">Dimensiones (Tamaño / Line-Height)</th>
+          <th class="px-3 py-3 text-muted small fw-semibold border-bottom-0" style="width: 14%;">Calibración Óptica</th>
+          <th class="px-4 py-3 text-muted small fw-semibold border-bottom-0 text-end" style="width: 10%;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tipo of tipografias" class="border-bottom border-light">
+          <!-- Token & Familia -->
+          <td class="px-4 py-3">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="fw-bold text-dark fs-6">{{ tipo.estilo }}</span>
+              <span class="badge"
+                [ngClass]="tipo.tipo_fuente === 'Principal' ? 'bg-primary bg-opacity-10 text-primary border border-primary' : 'bg-secondary bg-opacity-10 text-secondary border'"
+                style="font-size: 0.65rem;">
+                {{ tipo.tipo_fuente }}
+              </span>
+            </div>
+            <div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 200px;"
+              [title]="tipo.tipo_fuente === 'Principal' ? config?.fuente_principal : config?.fuente_secundaria">
+              {{ tipo.tipo_fuente === 'Principal' ? config?.fuente_principal : config?.fuente_secundaria }}
+            </div>
+          </td>
+
+          <!-- Muestra Normalizada -->
+          <td class="px-3 py-3">
+            <div class="text-dark text-truncate"
+              [style.font-family]="tipo.tipo_fuente === 'Principal' ? config?.fuente_principal : config?.fuente_secundaria"
+              [style.letter-spacing]="getTracking(tipo.tamano_px, tipo.peso)"
+              [style.font-weight]="getFontWeightNumber(tipo.peso)" style="font-size: 1.05rem; max-width: 340px;"
+              [title]="textoMuestra">
+              {{ textoMuestra }}
+            </div>
+          </td>
+
+          <!-- Dimensiones agrupadas -->
+          <td class="px-3 py-3">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-secondary bg-opacity-10 text-secondary fw-bold px-2 py-1" style="font-size: 0.76rem;">
+                {{ tipo.tamano_px }} px
+              </span>
+              <span class="text-dark fw-semibold small" *ngIf="usesUnitlessLineHeightExport()"
+                [title]="'Con clamp()/ratio libre se exporta adimensional (' + tipo.interlineado + '); ~' + getLineHeightPx(tipo.tamano_px, tipo.interlineado) + 'px en desktop'">
+                LH {{ tipo.interlineado }} <span class="text-muted fw-normal">(~{{ getLineHeightPx(tipo.tamano_px, tipo.interlineado) }}px)</span>
+              </span>
+              <span class="text-dark fw-semibold small" *ngIf="!usesUnitlessLineHeightExport()">
+                {{ getLineHeightPx(tipo.tamano_px, tipo.interlineado) }} px
+              </span>
+              <span class="badge bg-success bg-opacity-10 text-success border border-success d-inline-flex align-items-center gap-1 py-0 px-1"
+                *ngIf="baselineGridStep > 0 && getLineHeightPx(tipo.tamano_px, tipo.interlineado) % baselineGridStep === 0"
+                [title]="'Referencia desktop alineada a rejilla UI de ' + baselineGridStep + 'px'"
+                style="font-size: 0.65rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M12.736 3.97a.75.75 0 0 1 1.048 1.087l-7.25 7a.75.75 0 0 1-1.072-.02l-3.5-3.5a.75.75 0 1 1 1.084-1.04L6.03 10.457l6.706-6.487z" />
+                </svg>
+                <span>{{ baselineGridStep }}px</span>
+              </span>
+              <span class="badge bg-info bg-opacity-10 text-info border border-info py-0 px-1"
+                *ngIf="isReadingStyle(tipo) && (baselineGridStep === 0 || getLineHeightPx(tipo.tamano_px, tipo.interlineado) % baselineGridStep !== 0)"
+                title="Para lectura editorial continua prima el ratio proporcional de interlineado sobre el redondeo estricto a 4px"
+                style="font-size: 0.63rem;">
+                Ratio lectura
+              </span>
+            </div>
+            <div class="text-muted" style="font-size: 0.69rem;">
+              {{ (tipo.tamano_px / escalaBase).toFixed(3) }} rem • Ratio: {{ tipo.interlineado }}
+              <span *ngIf="enableFluidClamp"> • Exporta clamp() + ratio</span>
+            </div>
+          </td>
+
+          <!-- Calibración Óptica: Peso & Tracking en em -->
+          <td class="px-3 py-3">
+            <div class="d-flex flex-wrap align-items-center gap-1">
+              <span class="badge bg-light text-dark border fw-medium" style="font-size: 0.69rem;">
+                {{ tipo.peso }}
+              </span>
+              <span class="badge"
+                [ngClass]="getTracking(tipo.tamano_px, tipo.peso).startsWith('-') ? 'bg-info bg-opacity-10 text-info border border-info' : (getTracking(tipo.tamano_px, tipo.peso) === '0em' ? 'bg-light text-muted border' : 'bg-success bg-opacity-10 text-success border border-success')"
+                style="font-size: 0.69rem;">
+                {{ getTracking(tipo.tamano_px, tipo.peso) }}
+              </span>
+            </div>
+          </td>
+
+          <!-- Acciones -->
+          <td class="px-4 py-3 text-end">
+            <div class="d-inline-flex align-items-center gap-1">
+              <!-- Copiar Token CSS -->
+              <button type="button" class="btn btn-sm rounded-circle p-2 transition-all position-relative"
+                [ngClass]="copiedTokenId === (tipo.id ?? tipo.estilo) ? 'btn-success text-white' : 'btn-light text-secondary'"
+                style="width: 32px; height: 32px;" (click)="onCopiarToken(tipo)"
+                [title]="copiedTokenId === (tipo.id ?? tipo.estilo) ? '¡Copiado al portapapeles!' : 'Copiar snippet CSS del estilo'">
+                <svg *ngIf="copiedTokenId !== (tipo.id ?? tipo.estilo)" xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z" />
+                  <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z" />
+                </svg>
+                <svg *ngIf="copiedTokenId === (tipo.id ?? tipo.estilo)" xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M12.736 3.97a.75.75 0 0 1 1.048 1.087l-7.25 7a.75.75 0 0 1-1.072-.02l-3.5-3.5a.75.75 0 1 1 1.084-1.04L6.03 10.457l6.706-6.487z" />
+                </svg>
+              </button>
+
+              <!-- Editar -->
+              <button type="button" class="btn btn-sm btn-light text-primary rounded-circle p-2 transition-all"
+                style="width: 32px; height: 32px;" (click)="onAbrirModalTipografia(tipo)" title="Editar estilo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z" />
+                </svg>
+              </button>
+
+              <!-- Eliminar -->
+              <button type="button" class="btn btn-sm btn-light text-danger rounded-circle p-2 transition-all"
+                style="width: 32px; height: 32px;" (click)="onEliminarTipografia(tipo.id)" title="Eliminar estilo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z" />
+                  <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="tipografias.length === 0">
+          <td colspan="5" class="text-center text-muted py-4">
+            No hay tipografías configuradas. Usa el generador matemático para comenzar.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

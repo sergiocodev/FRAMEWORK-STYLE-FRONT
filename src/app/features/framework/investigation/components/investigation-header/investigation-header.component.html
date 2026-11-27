@@ -1,26 +1,110 @@
-<!-- Segmented Progress Bar across Framework Phases -->
-<div class="header-progress-container mb-3">
-  <div class="d-flex align-items-center justify-content-between mb-1 px-1">
-    <div class="d-flex align-items-center gap-2">
-      <span class="stepper-title fw-semibold text-secondary">
-        Fase 1 - Investigación y Descubrimiento
+<div class="investigation-header-bar bg-white rounded-3 border shadow-xs px-3 py-2 mb-3">
+  <!-- Top Meta & Title Row -->
+  <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
+
+    <!-- Left side: Icon, Phase Chip, Title, Client, Quick Summary -->
+    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
+      <!-- Icon Avatar Box -->
+      <div class="header-icon-box flex-shrink-0" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <path d="M11 8a3 3 0 0 0-3 3"></path>
+        </svg>
+      </div>
+
+      <!-- Phase Tag Pill -->
+      <span class="badge phase-chip fw-bold flex-shrink-0">
+        FASE 1
       </span>
-      <span class="text-black-50">|</span>
-      <span><strong class="text-dark">Cliente:</strong> {{ project?.client || 'Cliente General' }}</span>
-      <span class="text-black-50">|</span>
-      <span>Define el problema, objetivos, usuarios y requerimientos iniciales.</span>
+
+      <!-- Title & Phase Name -->
+      <h2 class="header-title mb-0 fw-bold text-dark text-truncate">
+        INVESTIGACIÓN
+      </h2>
+
+      <!-- Subtle Dot Divider (Hidden on small screens) -->
+      <span class="meta-dot d-none d-sm-inline" aria-hidden="true">•</span>
+
+      <!-- Client Pill -->
+      <div class="client-pill d-none d-sm-flex align-items-center text-truncate flex-shrink-0"
+        [title]="'Cliente: ' + (project?.client || 'Cliente General')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" class="me-1 opacity-75">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <span class="client-label text-muted me-1">Cliente:</span>
+        <strong class="text-secondary-emphasis text-truncate">{{ project?.client || 'Cliente General' }}</strong>
+      </div>
+
+      <!-- Quick Context Summary (Visible on large screens) -->
+      <span class="meta-dot d-none d-xl-inline" aria-hidden="true">•</span>
+      <span class="header-desc text-muted text-truncate d-none d-xl-inline"
+        title="Define el problema, objetivos, usuarios y requerimientos iniciales.">
+        Define problema, objetivos, usuarios y requerimientos iniciales.
+      </span>
     </div>
-    <div class="stepper-meta text-muted small" style="font-size: 0.75rem;">
-      Fase 1 de 5 · Investigación
+
+    <!-- Right side: Saving indicator, section counter, phase counter, actions -->
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+
+      <!-- Auto-saving Status -->
+      @if (isSaving) {
+      <span class="save-status saving d-flex align-items-center gap-1.5" title="Guardando cambios...">
+        <span class="save-spinner spinner-border spinner-border-sm text-primary" role="status"
+          aria-hidden="true"></span>
+        <span class="d-none d-md-inline">Guardando...</span>
+      </span>
+      } @else if (saveSuccess) {
+      <span class="save-status saved d-flex align-items-center gap-1 text-success"
+        title="Cambios guardados correctamente">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span class="d-none d-md-inline">Guardado</span>
+      </span>
+      }
+
+      <!-- Preview Modal Trigger -->
+      <button type="button" class="btn btn-action-pill btn-action-secondary d-inline-flex align-items-center gap-1.5"
+        (click)="openPreview.emit()" title="Vista Previa del Informe">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span class="btn-text">Vista Previa</span>
+      </button>
+
+      <!-- Complete Phase 1 Button -->
+      <button type="button" class="btn btn-action-pill btn-action-next d-inline-flex align-items-center gap-1.5"
+        (click)="completePhase.emit()" [disabled]="isCompleting" title="Finalizar Fase 1">
+        @if (isCompleting) {
+        <span class="spinner-border spinner-border-sm text-white" role="status" aria-hidden="true"
+          style="width: 11px; height: 11px;"></span>
+        }
+        <span class="btn-text">Finalizar Fase 1</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+
     </div>
   </div>
 
-  <div class="header-progress-bar d-flex w-100">
+  <!-- Segmented Progress Bar (Ultra-sleek, 4px height) -->
+  <div class="header-progress-bar d-flex w-100 mt-2" role="progressbar" [attr.aria-valuenow]="1" aria-valuemin="1"
+    [attr.aria-valuemax]="phases.length || 5">
     <div *ngFor="let phase of phases; let i = index" class="progress-segment flex-fill" [ngClass]="{
            'segment-completed': phase.status === 'completed',
            'segment-active': phase.status === 'active',
            'segment-upcoming': phase.status === 'upcoming'
-         }" [title]="'Fase ' + (i + 1) + ': ' + phase.name">
+         }" [attr.aria-label]="'Fase ' + (i + 1) + ': ' + phase.name"
+      [title]="'Fase ' + (i + 1) + ': ' + phase.name + (phase.status === 'active' ? ' (Fase Actual)' : phase.status === 'completed' ? ' (Completada)' : ' (Pendiente)')">
       <div class="segment-indicator"></div>
     </div>
   </div>

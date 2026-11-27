@@ -1,0 +1,69 @@
+.typography-spec-table {
+  thead th {
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #64748b;
+    background-color: #f8fafc;
+  }
+
+  tbody tr {
+    transition: background-color 0.15s ease-in-out;
+    &:hover {
+      background-color: #f8fafc;
+    }
+  }
+
+  td {
+    padding-top: 0.85rem !important;
+    padding-bottom: 0.85rem !important;
+    vertical-align: middle;
+  }
+}
+
+.btn-xs {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+.btn-white {
+  background-color: #ffffff;
+  color: #64748b;
+  border-color: #e2e8f0;
+  transition: all 0.15s ease-in-out;
+
+  &:hover {
+    background-color: #f8fafc;
+    color: #1e293b;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.transition-all {
+  transition: all 0.2s ease-in-out;
+}
+
+.baseline-grid-overlay {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(37, 99, 235, 0.12) 0px,
+      rgba(37, 99, 235, 0.12) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  }
+}

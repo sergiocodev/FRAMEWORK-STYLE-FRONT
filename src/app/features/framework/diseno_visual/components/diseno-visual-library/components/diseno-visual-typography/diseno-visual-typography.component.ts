@@ -18,17 +18,26 @@ import {
   exportDesignTokens,
   resolveItemFluidClamp,
   isContinuousReadingStyle,
-  FONT_MORPHOLOGY_CATALOG,
   LayoutDensity,
   TypographicArchetype,
   FontPairingEvaluation,
   TypographyHierarchyScore
 } from '../../../../utils/typography-algorithms';
 
+import { TypographyHeaderComponent } from './components/typography-header/typography-header.component';
+import { TypographySpecTableComponent } from './components/typography-spec-table/typography-spec-table.component';
+import { TypographySpecimenComponent } from './components/typography-specimen/typography-specimen.component';
+
 @Component({
   selector: 'app-diseno-visual-typography',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TypographyHeaderComponent,
+    TypographySpecTableComponent,
+    TypographySpecimenComponent
+  ],
   templateUrl: './diseno-visual-typography.component.html',
   styleUrls: ['./diseno-visual-typography.component.scss']
 })
@@ -48,14 +57,35 @@ export class DisenoVisualTypographyComponent {
   selectedArchetype = signal<TypographicArchetype>('saas');
 
   gridModes = [
-    { label: 'Rejilla 4px (UI)', value: 4 },
-    { label: 'Rejilla 8px (UI)', value: 8 },
-    { label: 'Ratio Libre (Editorial)', value: 0 }
+    { label: 'Rejilla 4px (Recomendada UI)', value: 4 },
+    { label: 'Rejilla 8px (Espaciado amplio)', value: 8 },
+    { label: 'Ratio Proporcional (Editorial)', value: 0 }
   ];
 
   setBaselineGridStep(step: number | string) {
     const parsed = Number(step);
     this.baselineGridStep.set(Number.isFinite(parsed) ? parsed : 4);
+    this.previewEscala();
+    this.persistirMetadatosConfiguracion();
+  }
+
+  setEscalaBase(val: number) {
+    this.escalaBase = val;
+    this.previewEscala();
+  }
+
+  setEscalaRatio(val: number) {
+    this.escalaRatio = val;
+    this.previewEscala();
+  }
+
+  setLayoutDensity(val: LayoutDensity) {
+    this.layoutDensity.set(val);
+    this.previewEscala();
+  }
+
+  setEnableFluidClamp(val: boolean) {
+    this.enableFluidClamp.set(val);
     this.previewEscala();
   }
 
@@ -78,6 +108,7 @@ export class DisenoVisualTypographyComponent {
 
   setArchetype(arch: TypographicArchetype) {
     this.selectedArchetype.set(arch);
+    this.persistirMetadatosConfiguracion();
   }
 
   // Modals state
@@ -158,17 +189,35 @@ export class DisenoVisualTypographyComponent {
   ];
 
   constructor() {
-    // Carga reactiva de Google Fonts cuando cambia la configuración
+    // Sincronización reactiva de Google Fonts y metadatos desde DisenoVisualConfig
     effect(() => {
       const cfg = this.config();
       if (cfg) {
         this.loadGoogleFont(cfg.fuente_principal);
         this.loadGoogleFont(cfg.fuente_secundaria);
+
+        // 1. Cargar metadatos tipográficos persistidos desde el backend
+        if (cfg.escala_base !== undefined && cfg.escala_base !== null && cfg.escala_base > 0) {
+          this.escalaBase = cfg.escala_base;
+        }
+        if (cfg.escala_ratio !== undefined && cfg.escala_ratio !== null && cfg.escala_ratio > 1) {
+          this.escalaRatio = cfg.escala_ratio;
+        }
+        if (cfg.baseline_grid_step !== undefined && cfg.baseline_grid_step !== null) {
+          this.baselineGridStep.set(cfg.baseline_grid_step);
+        }
+        if (cfg.arquetipo) {
+          this.selectedArchetype.set(cfg.arquetipo as TypographicArchetype);
+        }
       }
     });
 
-    // Sincronizar automáticamente escalaBase y escalaRatio desde los tokens guardados del proyecto
+    // 2. Respaldo heurístico automático únicamente para proyectos antiguos sin metadatos persistidos
     effect(() => {
+      const cfg = this.config();
+      const hasPersistedScale = cfg?.escala_base && cfg?.escala_ratio;
+      if (hasPersistedScale) return;
+
       const lista = this.tipografias();
       if (lista && lista.length > 0 && !this.tipografiasPreview()) {
         const sig = lista.map(t => `${t.estilo}:${t.tamano_px}`).join('|');
@@ -230,15 +279,12 @@ export class DisenoVisualTypographyComponent {
   recommendedPairings = computed(() => {
     const cfg = this.config();
     const principal = cfg?.fuente_principal || 'Inter';
-    return recommendOptimalPairings(principal, this.selectedArchetype());
-  });
-
-  advertenciaTipografica = computed<string | null>(() => {
-    const evaluation = this.pairingEvaluation();
-    if (evaluation.verdict === 'Poco Contraste' || evaluation.verdict === 'Disonante') {
-      return evaluation.explanation;
-    }
-    return null;
+    const secundaria = cfg?.fuente_secundaria || '';
+    const recommendations = recommendOptimalPairings(principal, this.selectedArchetype(), secundaria);
+    return recommendations.filter(
+      r => r.secondaryFont.toLowerCase() !== secundaria.toLowerCase() &&
+           r.secondaryFont.toLowerCase() !== principal.toLowerCase()
+    );
   });
 
   aplicarParejaRecomendada(fontName: string) {
@@ -280,6 +326,7 @@ export class DisenoVisualTypographyComponent {
     if (preview) {
       this.disenoVisualService.reemplazarTipografias(this.proyectoId, preview).subscribe(() => {
         this.tipografiasPreview.set(null);
+        this.persistirMetadatosConfiguracion();
       });
     }
   }
@@ -315,19 +362,6 @@ export class DisenoVisualTypographyComponent {
       mensaje: h.diagnostics[0] || 'Jerarquía balanceada para interfaces gráficas modernas.'
     };
   });
-
-  get estiloH1() {
-    return this.getEstiloActivo('H1');
-  }
-
-  get estiloBody() {
-    return this.getEstiloActivo('Body');
-  }
-
-  getEstiloActivo(nombre: string) {
-    const lista = this.tipografiasPreview() || this.tipografias();
-    return lista?.find((t: any) => t.estilo === nombre);
-  }
 
   // =========================================================================
   // MODELO 1: TRACKING ÓPTICO PARA RENDERIZADO
@@ -393,6 +427,73 @@ export class DisenoVisualTypographyComponent {
     );
   });
 
+  // Modal de Exportación Global de Design Tokens
+  showTokensModal = false;
+  activeTokenTab: 'css' | 'tailwind' | 'json' = 'css';
+  copiedTokens = false;
+
+  abrirModalTokens() {
+    this.showTokensModal = true;
+    this.copiedTokens = false;
+  }
+
+  cerrarModalTokens() {
+    this.showTokensModal = false;
+  }
+
+  setActiveTokenTab(tab: 'css' | 'tailwind' | 'json') {
+    this.activeTokenTab = tab;
+    this.copiedTokens = false;
+  }
+
+  getCurrentTokenCode(): string {
+    const tokens = this.tokensExport();
+    switch (this.activeTokenTab) {
+      case 'css':
+        return tokens.cssVariables;
+      case 'tailwind':
+        return `// tailwind.config.js\nmodule.exports = ${JSON.stringify(tokens.tailwindConfig, null, 2)};\n`;
+      case 'json':
+        return tokens.w3cTokensJson;
+    }
+  }
+
+  copiarTokensActuales() {
+    const code = this.getCurrentTokenCode();
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        this.copiedTokens = true;
+        setTimeout(() => {
+          this.copiedTokens = false;
+        }, 2200);
+      }).catch(err => console.warn('Error al copiar tokens:', err));
+    }
+  }
+
+  descargarArchivoTokens() {
+    const code = this.getCurrentTokenCode();
+    let filename = 'typography-tokens.css';
+    let mimeType = 'text/css';
+
+    if (this.activeTokenTab === 'tailwind') {
+      filename = 'tailwind.typography.config.js';
+      mimeType = 'application/javascript';
+    } else if (this.activeTokenTab === 'json') {
+      filename = 'tokens.typography.json';
+      mimeType = 'application/json';
+    }
+
+    const blob = new Blob([code], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   abrirModalTipografia(tipo?: TypographyItem) {
     if (tipo) {
       this.isNewTypography = false;
@@ -445,6 +546,17 @@ export class DisenoVisualTypographyComponent {
   eliminarTipografia(id: number | undefined) {
     if (id) {
       this.disenoVisualService.eliminarTipografia(id).subscribe();
+    }
+  }
+
+  persistirMetadatosConfiguracion() {
+    const currentConfig = this.config();
+    if (currentConfig) {
+      currentConfig.escala_base = this.escalaBase;
+      currentConfig.escala_ratio = this.escalaRatio;
+      currentConfig.baseline_grid_step = this.baselineGridStep();
+      currentConfig.arquetipo = this.selectedArchetype();
+      this.actualizarConfiguracion();
     }
   }
 

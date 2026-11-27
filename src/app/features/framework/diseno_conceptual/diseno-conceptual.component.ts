@@ -5,8 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-
-import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { DisenoHeaderComponent } from './components/diseno-header/diseno-header.component';
 import { ProjectService } from '../../../core/services/project.service';
 import { DisenoConceptualService } from '../services/diseno-conceptual.service';
@@ -35,7 +33,6 @@ import { environment } from '../../../../environments/environment';
     RouterModule,
     FormsModule,
     DragDropModule,
-    PageHeaderComponent,
     DisenoHeaderComponent
   ],
   templateUrl: './diseno-conceptual.component.html',
@@ -295,7 +292,7 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
         if (savedModules) {
           try {
             this.customModules = JSON.parse(savedModules);
-          } catch (e) {}
+          } catch (e) { }
         }
 
         this.organizeColumns();
@@ -1101,7 +1098,7 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     let anchor = 'middle';
     if (Math.cos(angle) > 0.25) anchor = 'start';
     else if (Math.cos(angle) < -0.25) anchor = 'end';
-    
+
     let dy = '0.35em';
     if (Math.sin(angle) < -0.7) dy = '0';
     else if (Math.sin(angle) > 0.7) dy = '0.8em';

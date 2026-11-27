@@ -1,0 +1,170 @@
+<div class="findings-hub-card h-100 d-flex flex-column bg-white rounded-4 shadow-sm border overflow-hidden">
+
+  <!-- Header de la Matriz con Filtros y Buscador -->
+  <div class="p-4 border-bottom bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-kanban-fill text-primary fs-5"></i>
+          <h5 class="fw-bold mb-0">Matriz Central de Hallazgos & Ajustes</h5>
+          <span class="badge bg-light text-dark border rounded-pill px-2 py-0">
+            {{ totalFindingsCount }} total
+          </span>
+        </div>
+        <p class="text-muted small mb-0 mt-1">
+          Problemas y oportunidades detectados en Gestalt, VisAWI, Modelo Calista y alertas de Fase 4.
+        </p>
+      </div>
+
+      <button
+        class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold shadow-xs d-flex align-items-center gap-2"
+        (click)="openAddFinding.emit()">
+        <i class="bi bi-plus-circle-fill"></i>
+        <span>Registrar Hallazgo</span>
+      </button>
+    </div>
+
+    <!-- Toolbar: Barra de Búsqueda y Filtros de Estado -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+      <!-- Filtros Pill -->
+      <div class="btn-group btn-group-sm rounded-pill p-1 bg-light border">
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-medium"
+          [ngClass]="findingsFilter === 'todos' ? 'btn-white shadow-xs text-primary' : 'btn-light text-muted'"
+          (click)="onFilter('todos')">
+          Todos ({{ totalFindingsCount }})
+        </button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-medium"
+          [ngClass]="findingsFilter === 'criticos' ? 'btn-white shadow-xs text-danger' : 'btn-light text-muted'"
+          (click)="onFilter('criticos')">
+          <i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>
+          Críticos ({{ criticalFindingsCount }})
+        </button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-medium"
+          [ngClass]="findingsFilter === 'pendientes' ? 'btn-white shadow-xs text-dark' : 'btn-light text-muted'"
+          (click)="onFilter('pendientes')">
+          Pendientes ({{ pendingFindingsCount }})
+        </button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-medium"
+          [ngClass]="findingsFilter === 'resueltos' ? 'btn-white shadow-xs text-success' : 'btn-light text-muted'"
+          (click)="onFilter('resueltos')">
+          Resueltos ({{ resolvedFindingsCount }})
+        </button>
+      </div>
+
+      <!-- Buscador de Texto en Tiempo Real -->
+      <div class="position-relative" style="min-width: 240px;">
+        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+        <input type="text" class="form-control form-control-sm search-input-pill" [ngModel]="searchTerm"
+          (ngModelChange)="onSearch($event)" placeholder="Buscar en hallazgos...">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tabla de Hallazgos Estilizada -->
+  <div class="table-responsive flex-grow-1">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width: 125px;">Estado</th>
+          <th>Problema Detectado</th>
+          <th style="width: 110px;">Severidad</th>
+          <th style="width: 160px;">Fase Origen</th>
+          <th style="width: 60px; text-align: center;">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (h of findings; track h.id) {
+        <tr [class.row-resolved]="h.resuelto">
+
+          <!-- Estado Interactivo (Toggle con 1 clic) -->
+          <td>
+            <button class="toggle-status-btn" [ngClass]="h.resuelto ? 'status-resuelto' : 'status-pendiente'"
+              (click)="onToggleResolved(h, $event)"
+              [title]="h.resuelto ? 'Clic para reabrir hallazgo' : 'Clic para marcar como resuelto'">
+              <i class="bi" [ngClass]="h.resuelto ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+              <span>{{ h.resuelto ? 'Resuelto' : 'Pendiente' }}</span>
+            </button>
+          </td>
+
+          <!-- Problema -->
+          <td>
+            <span class="d-block fw-medium text-dark" [class.text-decoration-line-through]="h.resuelto"
+              [class.text-muted]="h.resuelto">
+              {{ h.problema }}
+            </span>
+          </td>
+
+          <!-- Severidad -->
+          <td>
+            <span class="badge-severidad" [ngClass]="{
+                        'critico': h.severidad === 'critico',
+                        'mayor': h.severidad === 'mayor',
+                        'menor': h.severidad === 'menor'
+                      }">
+              @if (h.severidad === 'critico') {
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>
+              }
+              {{ h.severidad | titlecase }}
+            </span>
+          </td>
+
+          <!-- Fase de Origen -->
+          <td>
+            <span class="d-block small text-dark fw-semibold">Fase {{ h.fase_origen }}</span>
+            <span class="text-muted small" style="font-size: 0.75rem;">{{ h.fase_origen_nombre }}</span>
+          </td>
+
+          <!-- Menú de Acciones -->
+          <td class="text-center position-relative">
+            <button class="btn btn-sm btn-light border-0 rounded-circle" style="width: 32px; height: 32px;"
+              (click)="onActionMenu(h.id, $event)" title="Opciones del hallazgo">
+              <i class="bi bi-three-dots-vertical text-secondary"></i>
+            </button>
+
+            @if (activeActionRowId === h.id) {
+            <div
+              class="table-action-menu shadow-lg border rounded-3 p-1 bg-white position-absolute end-0 top-100"
+              style="z-index: 1050; min-width: 140px;" (click)="$event.stopPropagation()">
+              <button
+                class="action-menu-item btn btn-sm w-100 text-start d-flex align-items-center gap-2 px-2 py-1"
+                (click)="openEditFinding.emit(h)">
+                <i class="bi bi-pencil text-primary"></i>
+                <span>Editar</span>
+              </button>
+              <button
+                class="action-menu-item btn btn-sm w-100 text-start d-flex align-items-center gap-2 px-2 py-1"
+                (click)="onToggleResolved(h, $event)">
+                <i class="bi"
+                  [ngClass]="h.resuelto ? 'bi-arrow-counterclockwise text-warning' : 'bi-check2 text-success'"></i>
+                <span>{{ h.resuelto ? 'Reabrir' : 'Resolver' }}</span>
+              </button>
+              <div class="dropdown-divider my-1"></div>
+              <button
+                class="action-menu-item btn btn-sm w-100 text-start text-danger d-flex align-items-center gap-2 px-2 py-1"
+                (click)="deleteFinding.emit(h.id)">
+                <i class="bi bi-trash"></i>
+                <span>Eliminar</span>
+              </button>
+            </div>
+            }
+          </td>
+
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="5" class="text-center py-5 text-muted">
+            <div class="d-flex flex-column align-items-center justify-content-center">
+              <i class="bi bi-shield-check fs-1 text-success opacity-75 mb-2"></i>
+              <h6 class="fw-bold text-dark mb-1">No hay hallazgos para este filtro</h6>
+              <p class="small text-muted mb-0">Excelente trabajo, la interfaz no presenta inconformidades activas en esta categoría.</p>
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+</div>

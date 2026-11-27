@@ -1,0 +1,120 @@
+<!-- MUESTRARIO VISUAL (CASCADA INTERACTIVA / TYPE SPECIMEN) -->
+<div class="card bg-white border-0 shadow-sm rounded-4 p-4 mb-4" [class.baseline-grid-overlay]="mostrarGridOverlay">
+  <!-- Barra de Control del Muestrario -->
+  <div class="row align-items-center g-3 mb-4 pb-3 border-bottom border-light">
+    <div class="col-lg-7">
+      <label class="small text-muted fw-semibold mb-1" style="font-size: 0.72rem;">Texto de muestra en vivo:</label>
+      <div class="input-group input-group-sm">
+        <input type="text" class="form-control shadow-none border-light bg-light" [ngModel]="textoMuestra"
+          (ngModelChange)="onTextoMuestraChange($event)"
+          placeholder="Escribe aquí para previsualizar todos los estilos...">
+        <button class="btn btn-outline-secondary d-inline-flex align-items-center gap-1" type="button"
+          (click)="onSetPresetTexto('pangram')" title="Restaurar pangrama clásico">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z" />
+            <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z" />
+          </svg>
+          <span>Pangrama</span>
+        </button>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <label class="small text-muted fw-semibold mb-1" style="font-size: 0.72rem;">Preajustes rápidos:</label>
+      <div class="d-flex flex-wrap gap-1">
+        <button type="button" class="btn btn-xs btn-white rounded-pill border d-inline-flex align-items-center gap-1"
+          (click)="onSetPresetTexto('headline')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M2.5 3a.5.5 0 0 1 .5.5v2h3v-2a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0v-3h-3v3a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5zM11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+          </svg>
+          <span>Titular</span>
+        </button>
+        <button type="button" class="btn btn-xs btn-white rounded-pill border d-inline-flex align-items-center gap-1"
+          (click)="onSetPresetTexto('numbers')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm4.5 1.5a.5.5 0 0 0 0 1h2.5a.5.5 0 0 0 0-1h-2.5zm1 2.5a.5.5 0 0 0 0 1h1.5a.5.5 0 0 0 0-1h-1.5zm-1 2.5a.5.5 0 0 0 0 1h2.5a.5.5 0 0 0 0-1h-2.5z" />
+          </svg>
+          <span>Métricas / Cifras</span>
+        </button>
+        <button type="button" class="btn btn-xs btn-white rounded-pill border d-inline-flex align-items-center gap-1"
+          (click)="onSetPresetTexto('pangram')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M12.258 3h-8.51l-.083 2.46h.479c.26-1.544.758-1.783 2.693-1.845l.424-.013v7.827c0 .663-.144.821-1.3.923v.52h4.082v-.52c-1.162-.102-1.306-.26-1.306-.923V3.602l.43.013c1.935.062 2.434.301 2.694 1.846h.479L12.258 3z" />
+          </svg>
+          <span>Abecedario</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cascada de Especificaciones y Muestras a Escala Real -->
+  <div class="d-flex flex-column gap-4">
+    <div *ngFor="let tipo of tipografias" class="type-specimen-row border-bottom border-light pb-4">
+      <!-- Fila de metadatos del estilo -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="badge bg-dark text-white fw-bold px-2 py-1" style="font-size: 0.75rem;">{{ tipo.estilo }}</span>
+          <span class="badge"
+            [ngClass]="tipo.tipo_fuente === 'Principal' ? 'bg-primary bg-opacity-10 text-primary border border-primary' : 'bg-secondary bg-opacity-10 text-secondary border'"
+            style="font-size: 0.65rem;">
+            {{ tipo.tipo_fuente }}: {{ tipo.tipo_fuente === 'Principal' ? config?.fuente_principal : config?.fuente_secundaria }}
+          </span>
+          <span class="text-muted small" style="font-size: 0.73rem;">
+            <strong>{{ tipo.tamano_px }}px</strong> ({{ (tipo.tamano_px / escalaBase).toFixed(3) }}rem)
+          </span>
+          <span class="text-muted small" style="font-size: 0.73rem;">
+            • Line-height:
+            <ng-container *ngIf="usesUnitlessLineHeightExport(); else fixedSpecimenLh">
+              <strong>{{ tipo.interlineado }}</strong> (~{{ getLineHeightPx(tipo.tamano_px, tipo.interlineado) }}px desktop)
+            </ng-container>
+            <ng-template #fixedSpecimenLh>
+              <strong>{{ getLineHeightPx(tipo.tamano_px, tipo.interlineado) }}px</strong> ({{ tipo.interlineado }}x)
+            </ng-template>
+            <span class="badge bg-success bg-opacity-10 text-success border border-success d-inline-flex align-items-center gap-1 ms-1 py-0 px-1"
+              *ngIf="baselineGridStep > 0 && getLineHeightPx(tipo.tamano_px, tipo.interlineado) % baselineGridStep === 0"
+              [title]="'Referencia alineada a rejilla UI de ' + baselineGridStep + 'px'"
+              style="font-size: 0.65rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M12.736 3.97a.75.75 0 0 1 1.048 1.087l-7.25 7a.75.75 0 0 1-1.072-.02l-3.5-3.5a.75.75 0 1 1 1.084-1.04L6.03 10.457l6.706-6.487z" />
+              </svg>
+              <span>{{ baselineGridStep }}px</span>
+            </span>
+          </span>
+          <span class="text-muted small" style="font-size: 0.73rem;">
+            • Tracking: <strong class="text-info">{{ getTracking(tipo.tamano_px, tipo.peso) }}</strong>
+          </span>
+          <span class="text-muted small" style="font-size: 0.73rem;">
+            • Peso: <strong>{{ tipo.peso }}</strong>
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <button class="btn btn-xs btn-white rounded-pill border d-flex align-items-center gap-1"
+            (click)="onCopiarToken(tipo)"
+            [title]="copiedTokenId === (tipo.id ?? tipo.estilo) ? '¡Copiado!' : 'Copiar CSS'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z" />
+              <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z" />
+            </svg>
+            <span>{{ copiedTokenId === (tipo.id ?? tipo.estilo) ? '¡Copiado!' : 'Copiar CSS' }}</span>
+          </button>
+          <button class="btn btn-xs btn-white rounded-pill border text-primary" (click)="onAbrirModalTipografia(tipo)"
+            title="Editar">
+            Editar
+          </button>
+        </div>
+      </div>
+
+      <!-- Renderizado de la muestra a tamaño real -->
+      <div class="type-specimen-text text-dark"
+        [style.font-family]="tipo.tipo_fuente === 'Principal' ? config?.fuente_principal : config?.fuente_secundaria"
+        [style.font-size.px]="tipo.tamano_px" [style.letter-spacing]="getTracking(tipo.tamano_px, tipo.peso)"
+        [style.font-weight]="getFontWeightNumber(tipo.peso)" [style.line-height]="tipo.interlineado">
+        {{ textoMuestra }}
+      </div>
+    </div>
+
+    <div *ngIf="tipografias.length === 0" class="text-center text-muted py-4">
+      No hay tipografías configuradas. Usa el generador matemático para comenzar.
+    </div>
+  </div>
+</div>

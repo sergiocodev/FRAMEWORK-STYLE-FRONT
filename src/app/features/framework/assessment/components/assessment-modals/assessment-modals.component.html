@@ -1,0 +1,197 @@
+<!-- Modal: Agregar Hallazgo -->
+@if (isAddModalOpen && newFinding) {
+<div class="modal-backdrop" (click)="closeAddModal.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="fw-bold mb-0 text-dark">Registrar Hallazgo Estético</h5>
+      <button class="btn-close" (click)="closeAddModal.emit()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group mb-3">
+        <label class="form-label small fw-semibold text-muted">Descripción del problema:</label>
+        <textarea class="form-control" rows="3" [(ngModel)]="newFinding.problema"
+          placeholder="Ej. El contraste de texto secundario no cumple con accesibilidad WCAG..."></textarea>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted">Severidad:</label>
+          <select class="form-select form-select-sm" [(ngModel)]="newFinding.severidad">
+            <option value="menor">Menor (Aceptable con sugerencias)</option>
+            <option value="mayor">Mayor (Inconformidad notable)</option>
+            <option value="critico">Crítico (Bloqueante para producción)</option>
+          </select>
+        </div>
+
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted">Fase de Origen:</label>
+          <select class="form-select form-select-sm" [ngModel]="newFinding.fase_origen"
+            (ngModelChange)="onFaseChange($event, 'new')">
+            <option [ngValue]="1">Fase 1 (Investigación)</option>
+            <option [ngValue]="2">Fase 2 (Diseño Conceptual)</option>
+            <option [ngValue]="3">Fase 3 (Diseño Visual)</option>
+            <option [ngValue]="4">Fase 4 (Diseño Detallado)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary rounded-pill btn-sm px-3" (click)="closeAddModal.emit()"
+        [disabled]="isSaving">Cancelar</button>
+      <button class="btn btn-primary rounded-pill btn-sm px-4 fw-semibold" (click)="saveFinding.emit()"
+        [disabled]="isSaving">
+        @if (isSaving) {
+        <span>Guardando...</span>
+        } @else {
+        <span>Guardar Hallazgo</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Modal: Editar Hallazgo -->
+@if (isEditModalOpen && editingFinding) {
+<div class="modal-backdrop" (click)="closeEditModal.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="fw-bold mb-0 text-dark">Editar Hallazgo Estético</h5>
+      <button class="btn-close" (click)="closeEditModal.emit()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group mb-3">
+        <label class="form-label small fw-semibold text-muted">Descripción del problema:</label>
+        <textarea class="form-control" rows="3" [(ngModel)]="editingFinding.problema"></textarea>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted">Severidad:</label>
+          <select class="form-select form-select-sm" [(ngModel)]="editingFinding.severidad">
+            <option value="menor">Menor</option>
+            <option value="mayor">Mayor</option>
+            <option value="critico">Crítico</option>
+          </select>
+        </div>
+
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted">Fase de Origen:</label>
+          <select class="form-select form-select-sm" [ngModel]="editingFinding.fase_origen"
+            (ngModelChange)="onFaseChange($event, 'edit')">
+            <option [ngValue]="1">Fase 1 (Investigación)</option>
+            <option [ngValue]="2">Fase 2 (Diseño Conceptual)</option>
+            <option [ngValue]="3">Fase 3 (Diseño Visual)</option>
+            <option [ngValue]="4">Fase 4 (Diseño Detallado)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="checkResuelto" [(ngModel)]="editingFinding.resuelto">
+        <label class="form-check-label small fw-medium text-dark" for="checkResuelto">
+          Marcar este problema como resuelto y solventado
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary rounded-pill btn-sm px-3" (click)="closeEditModal.emit()"
+        [disabled]="isSaving">Cancelar</button>
+      <button class="btn btn-primary rounded-pill btn-sm px-4 fw-semibold" (click)="saveEditFinding.emit()"
+        [disabled]="isSaving">
+        @if (isSaving) {
+        <span>Guardando...</span>
+        } @else {
+        <span>Guardar Cambios</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Modal: Inspección de Pantalla Hi-Fi de Fase 4 -->
+@if (isScreenModalOpen && selectedPantalla) {
+<div class="modal-backdrop" (click)="closeScreenModal.emit()">
+  <div class="modal-card modal-lg" (click)="$event.stopPropagation()" style="max-width: 850px;">
+    <div class="modal-header d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="fw-bold mb-0 text-dark">{{ selectedPantalla.nombre_pantalla }}</h5>
+        <span class="badge mt-1"
+          [ngClass]="selectedPantalla.estado_diseno === 'verificado' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border'">
+          Estado: {{ selectedPantalla.estado_diseno === 'verificado' ? 'Verificado en Fase 4' : 'En Revisión' }}
+        </span>
+      </div>
+      <button class="btn-close" (click)="closeScreenModal.emit()">&times;</button>
+    </div>
+
+    <div class="modal-body p-3">
+      <div class="row g-3">
+        <div class="col-md-7 text-center">
+          <div class="border rounded-3 p-2 bg-light d-flex align-items-center justify-content-center"
+            style="min-height: 380px; max-height: 480px; overflow: hidden;">
+            @if (selectedPantalla.archivo_url) {
+            <img [src]="getImageUrl(selectedPantalla.archivo_url)" [alt]="selectedPantalla.nombre_pantalla"
+              class="img-fluid rounded shadow-sm" style="max-height: 450px; object-fit: contain;">
+            } @else {
+            <p class="text-muted">No hay archivo gráfico cargado aún para esta pantalla.</p>
+            }
+          </div>
+        </div>
+
+        <div class="col-md-5 d-flex flex-column gap-3">
+          <div class="card p-3 border rounded-3 bg-white shadow-none">
+            <h6 class="fw-bold fs-6 mb-2 text-dark">Alertas Visuales Detectadas</h6>
+            @if (selectedPantalla.alertas.length > 0) {
+            <div class="d-flex flex-column gap-2" style="max-height: 300px; overflow-y: auto;">
+              @for (al of selectedPantalla.alertas; track al.id) {
+              <div class="p-2 border rounded-2"
+                [ngClass]="al.tipo === 'error' ? 'bg-danger-subtle border-danger' : (al.tipo === 'warning' ? 'bg-warning-subtle border-warning' : 'bg-info-subtle border-info')">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="small">{{ al.elemento }}</strong>
+                  <span class="badge"
+                    [ngClass]="al.tipo === 'error' ? 'bg-danger' : (al.tipo === 'warning' ? 'bg-warning text-dark' : 'bg-info')">
+                    {{ al.tipo | uppercase }}
+                  </span>
+                </div>
+                <p class="small mb-1 text-dark">{{ al.mensaje }}</p>
+                @if (al.detectado || al.esperado) {
+                <div class="text-muted" style="font-size: 0.75rem;">
+                  <span>Detectado: <code>{{ al.detectado || 'N/A' }}</code></span> |
+                  <span>Esperado: <code>{{ al.esperado || 'N/A' }}</code></span>
+                </div>
+                }
+              </div>
+              }
+            </div>
+            } @else {
+            <p class="text-success small mb-0">✓ No se detectaron alertas o discrepancias visuales en esta pantalla.</p>
+            }
+          </div>
+
+          <div class="d-flex gap-2 mt-auto">
+            <a class="btn btn-outline-info btn-sm d-flex align-items-center gap-1 text-decoration-none rounded-pill"
+              [routerLink]="['/framework/projects', projectId, 'evaluacion', 'topologia-gestalt']"
+              [queryParams]="{ pantallaId: selectedPantalla.id }" (click)="closeScreenModal.emit()">
+              <i class="bi bi-diagram-3"></i>
+              <span>Topología TDA</span>
+            </a>
+            <button class="btn btn-outline-primary btn-sm flex-grow-1 rounded-pill"
+              (click)="filterByScreen.emit(selectedPantalla.nodo_id); closeScreenModal.emit()">
+              Filtrar en Matriz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary rounded-pill btn-sm px-3" (click)="closeScreenModal.emit()">Cerrar</button>
+    </div>
+  </div>
+</div>
+}

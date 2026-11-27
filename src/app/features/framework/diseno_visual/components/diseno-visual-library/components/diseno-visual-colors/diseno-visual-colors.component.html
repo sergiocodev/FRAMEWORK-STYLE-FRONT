@@ -49,9 +49,7 @@
     </div>
   </div>
 
-  <div class="row gx-4">
-    <div class="col-xl-8 mb-4">
-      <div class="row gx-3 align-items-stretch">
+  <div class="row gx-3 align-items-stretch">
         <!-- Color Cards (4 por fila) -->
         <div class="col-md-3 col-sm-6 mb-4" *ngFor="let color of colores()">
           <div class="card h-100 border-light shadow-sm rounded-4 overflow-hidden">
@@ -124,126 +122,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Simulador UI (Regla 60-30-10) -->
-    <div class="col-xl-4 mb-4">
-      <div class="card border-0 rounded-4 h-100 p-4 shadow-sm"
-        [style.background-color]="getColorPorRol('Fondo', '#f8f9fa')"
-        [style.border]="'1px solid ' + getColorPorRol('Borde', '#dee2e6')">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor"
-            [style.color]="getColorPorRol('Texto principal', '#212529')" viewBox="0 0 16 16">
-            <path
-              d="M12.258 3h-8.51l-.083 2.46h.479c.26-1.544.758-1.783 2.693-1.845l.424-.013v7.827c0 .663-.144.82-1.3.923v.52h4.082v-.52c-1.162-.103-1.306-.26-1.306-.923V3.602l.431.013c1.934.062 2.434.301 2.693 1.846h.479L12.258 3z" />
-          </svg>
-          <h6 class="fw-bold mb-0" [style.color]="getColorPorRol('Texto principal', '#212529')">Regla 60-30-10</h6>
-        </div>
-        <p class="small mb-4" [style.color]="getColorPorRol('Texto secundario', '#6c757d')">Evalúa el equilibrio
-          estético de tus colores aplicados en una interfaz real.</p>
-
-        <!-- Fake UI Card (Superficie) -->
-        <div class="rounded-4 overflow-hidden shadow-sm mb-4"
-          [style.background-color]="getColorPorRol('Superficie', '#ffffff')"
-          [style.border]="'1px solid ' + getColorPorRol('Borde', '#dee2e6')">
-          <!-- Header -->
-          <div class="p-3 d-flex justify-content-between align-items-center border-bottom"
-            [style.border-color]="getColorPorRol('Borde', '#dee2e6') + ' !important'">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                [style.background-color]="getColorPorRol('Principal', '#0d6efd')"
-                [style.color]="contrastRatio(getColorPorRol('Principal', '#0d6efd'), '#ffffff') > 2.5 ? '#ffffff' : '#000000'"
-                style="width: 28px; height: 28px; font-size: 10px;">
-                UI
-              </div>
-              <div class="fw-bold" [style.color]="getColorPorRol('Texto principal', '#212529')">MiAplicación</div>
-              <span class="badge rounded-pill ms-2" style="font-size: 0.6rem;"
-                [style.background-color]="getColorPorRol('Secundario', '#6c757d')"
-                [style.color]="contrastRatio(getColorPorRol('Secundario', '#6c757d'), '#ffffff') > 2.5 ? '#ffffff' : '#000000'">Pro</span>
-            </div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-              [style.color]="getColorPorRol('Texto secundario', '#6c757d')" viewBox="0 0 16 16">
-              <path fill-rule="evenodd"
-                d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z" />
-            </svg>
-          </div>
-          <!-- Body -->
-          <div class="p-4">
-            <h5 class="fw-bold mb-2" [style.color]="getColorPorRol('Texto principal', '#212529')">Bienvenido de nuevo
-            </h5>
-            <p class="small mb-3" [style.color]="getColorPorRol('Texto secundario', '#6c757d')">Esta tarjeta usa tus
-              colores: 60% Fondo, 30% Superficie y Textos, 10% Acento principal.</p>
-
-            <!-- Indicators -->
-            <div class="d-flex align-items-center gap-2 mb-3">
-              <div class="rounded-circle shadow-sm" [style.background-color]="getColorPorRol('Éxito', '#198754')"
-                style="width:12px; height:12px;" title="Éxito"></div>
-              <div class="rounded-circle shadow-sm" [style.background-color]="getColorPorRol('Advertencia', '#ffc107')"
-                style="width:12px; height:12px;" title="Advertencia"></div>
-              <div class="rounded-circle shadow-sm" [style.background-color]="getColorPorRol('Error', '#dc3545')"
-                style="width:12px; height:12px;" title="Error"></div>
-              <div class="rounded-circle shadow-sm" [style.background-color]="getColorPorRol('Información', '#0dcaf0')"
-                style="width:12px; height:12px;" title="Información"></div>
-              <a href="javascript:void(0)" class="small ms-auto text-decoration-none fw-bold"
-                [style.color]="getColorPorRol('Acento', '#0dcaf0')">Detalles &rarr;</a>
-            </div>
-
-            <button class="btn w-100 fw-bold border-0 shadow-sm"
-              [style.background-color]="getColorPorRol('Principal', '#0d6efd')"
-              [style.color]="contrastRatio(getColorPorRol('Principal', '#0d6efd'), '#ffffff') > 2.5 ? '#ffffff' : '#000000'">
-              Llamada a la acción
-            </button>
-          </div>
-        </div>
-
-        <!-- Proportions Legend -->
-        <div>
-          <div class="d-flex align-items-center mb-2">
-            <div class="rounded me-2 border" [style.background-color]="getColorPorRol('Fondo', '#f8f9fa')"
-              style="width: 16px; height: 16px;"></div>
-            <span class="small" [style.color]="getColorPorRol('Texto secundario', '#6c757d')"><strong
-                [style.color]="getColorPorRol('Texto principal', '#212529')">60%</strong> Fondo (Dominante)</span>
-          </div>
-          <div class="d-flex align-items-center mb-2">
-            <div class="rounded me-2 border" [style.background-color]="getColorPorRol('Superficie', '#ffffff')"
-              style="width: 16px; height: 16px;"></div>
-            <span class="small" [style.color]="getColorPorRol('Texto secundario', '#6c757d')"><strong
-                [style.color]="getColorPorRol('Texto principal', '#212529')">30%</strong> Superficie y Textos</span>
-          </div>
-          <div class="d-flex align-items-center mb-3">
-            <div class="rounded me-2 border" [style.background-color]="getColorPorRol('Principal', '#0d6efd')"
-              style="width: 16px; height: 16px;"></div>
-            <span class="small" [style.color]="getColorPorRol('Texto secundario', '#6c757d')"><strong
-                [style.color]="getColorPorRol('Texto principal', '#212529')">10%</strong> Principal (Acento)</span>
-          </div>
-          <div class="pt-2 border-top" [style.border-color]="getColorPorRol('Borde', '#dee2e6') + ' !important'">
-            <span class="small fw-bold d-block mb-2" [style.color]="getColorPorRol('Texto principal', '#212529')">Otros
-              roles aplicados:</span>
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge border fw-normal" [style.color]="getColorPorRol('Texto secundario', '#6c757d')"
-                [style.border-color]="getColorPorRol('Borde', '#dee2e6') + ' !important'">
-                <span class="d-inline-block rounded-circle me-1"
-                  [style.background-color]="getColorPorRol('Secundario', '#6c757d')"
-                  style="width:8px; height:8px;"></span> Secundario
-              </span>
-              <span class="badge border fw-normal" [style.color]="getColorPorRol('Texto secundario', '#6c757d')"
-                [style.border-color]="getColorPorRol('Borde', '#dee2e6') + ' !important'">
-                <span class="d-inline-block rounded-circle me-1"
-                  [style.background-color]="getColorPorRol('Acento', '#0dcaf0')" style="width:8px; height:8px;"></span>
-                Acento
-              </span>
-              <span class="badge border fw-normal" [style.color]="getColorPorRol('Texto secundario', '#6c757d')"
-                [style.border-color]="getColorPorRol('Borde', '#dee2e6') + ' !important'">
-                <span class="d-inline-block rounded-circle me-1"
-                  [style.background-color]="getColorPorRol('Éxito', '#198754')" style="width:8px; height:8px;"></span>
-                Estados (Éxito, Error...)
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- Modales -->
 <!-- Modal Agregar/Editar Color -->

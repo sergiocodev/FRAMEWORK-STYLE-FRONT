@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface Phase {
@@ -21,6 +21,9 @@ export class DisenoVisualHeaderComponent {
   @Input() totalProgress: number = 0;
   @Input() completedSystems: number = 0;
   @Input() totalSystems: number = 5;
+  @Input() isCompleting: boolean = false;
+  @Output() openPreview = new EventEmitter<void>();
+  @Output() completePhase = new EventEmitter<void>();
 
   get formattedStatus(): string {
     const status = this.project?.status || this.project?.estado;

@@ -1,0 +1,19 @@
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.transition-all {
+  transition: all 0.2s ease-in-out;
+}
+
+.scale-110 {
+  transform: scale(1.1);
+}
+
+.group:hover .group-hover-opacity-100 {
+  opacity: 1 !important;
+}
+
+.group-hover-opacity-100 {
+  opacity: 0;
+}

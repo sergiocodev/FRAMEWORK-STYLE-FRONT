@@ -5,7 +5,6 @@ import { DisenoVisualHeaderComponent, Phase } from './components/diseno-visual-h
 import { DisenoVisualLibraryComponent, SystemTab } from './components/diseno-visual-library/diseno-visual-library.component';
 import { DisenoVisualPreviewComponent } from './components/diseno-visual-preview/diseno-visual-preview.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
-import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { ProjectService } from '../../../core/services/project.service';
 import { DisenoVisualService } from './services/diseno-visual.service';
 
@@ -17,8 +16,7 @@ import { DisenoVisualService } from './services/diseno-visual.service';
     DisenoVisualHeaderComponent,
     DisenoVisualLibraryComponent,
     DisenoVisualPreviewComponent,
-    ModalComponent,
-    PageHeaderComponent
+    ModalComponent
   ],
   templateUrl: './diseno_visual.component.html',
   styleUrls: ['./diseno_visual.component.scss']
@@ -39,7 +37,7 @@ export class DisenoVisualComponent implements OnInit {
   validationError: string | null = null;
 
   headerBreadcrumbs: any[] = [];
-  
+
   get formattedStatus(): string {
     const status = this.project?.status || this.project?.estado;
     if (!status) return 'En progreso';
@@ -65,7 +63,7 @@ export class DisenoVisualComponent implements OnInit {
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
       const idParam = params.get('id');
-      this.currentProjectId = idParam ? Number(idParam) : 1; 
+      this.currentProjectId = idParam ? Number(idParam) : 1;
       this.fetchProject(this.currentProjectId);
     });
   }
@@ -123,7 +121,7 @@ export class DisenoVisualComponent implements OnInit {
     // Validación básica: Al menos un color y una tipografía definidos
     const colors = this.disenoVisualService.colores();
     const typos = this.disenoVisualService.tipografias();
-    
+
     if (colors.length === 0 || typos.length === 0) {
       if (colors.length === 0) {
         this.validationError = 'Debes registrar al menos un color institucional en tu paleta antes de avanzar.';

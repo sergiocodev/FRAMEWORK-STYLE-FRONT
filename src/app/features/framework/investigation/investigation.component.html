@@ -33,7 +33,10 @@
     <!-- Investigation Stepper Header Banner -->
     <app-investigation-header [project]="project" [phases]="phases" [isSaving]="isSaving" [saveSuccess]="saveSuccess"
       [totalProgress]="totalProgressPercentage" [completedSections]="completedSectionsCount"
-      [totalSections]="sectionsOrder.length">
+      [totalSections]="sectionsOrder.length"
+      [isCompleting]="isCompleting"
+      (openPreview)="isModalOpen = true"
+      (completePhase)="completePhase()">
     </app-investigation-header>
 
     <!-- Validation Error Toast / Alert -->
@@ -201,7 +204,7 @@
                 <line x1="12" y1="16" x2="12" y2="12"></line>
                 <line x1="12" y1="8" x2="12.01" y2="8"></line>
               </svg>
-              <span>Tip de Usabilidad</span>
+              <span>Recomendación</span>
             </div>
             <p class="text-secondary small mb-2" style="font-size: 0.76rem; line-height: 1.45;">
               La calidad visual de las fases posteriores depende de una clara definición del dolor del usuario en esta

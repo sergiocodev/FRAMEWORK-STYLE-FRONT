@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Phase } from '../../../../../shared/components/stepper/stepper.component';
 
@@ -17,4 +17,8 @@ export class InvestigationHeaderComponent {
   @Input() totalProgress: number = 0;
   @Input() completedSections: number = 0;
   @Input() totalSections: number = 4;
+  @Input() isCompleting: boolean = false;
+
+  @Output() openPreview = new EventEmitter<void>();
+  @Output() completePhase = new EventEmitter<void>();
 }

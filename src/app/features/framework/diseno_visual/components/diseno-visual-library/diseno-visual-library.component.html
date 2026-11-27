@@ -2,26 +2,30 @@
 
   <!-- Flow Stepper Bar (Secuencial Inteligente) -->
   <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white flow-stepper-card">
-    
+
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
       <div class="d-flex align-items-center gap-2">
-        <span class="badge rounded-pill bg-primary-subtle text-primary border-0 px-3 py-1-5 fw-semibold d-flex align-items-center gap-2" style="font-size: 0.75rem;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        <span
+          class="badge rounded-pill bg-primary-subtle text-primary border-0 px-3 py-1-5 fw-semibold d-flex align-items-center gap-2"
+          style="font-size: 0.75rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+            </polygon>
           </svg>
           Sistemas de Diseño
         </span>
-        <span class="text-secondary small">Configuración estructurada del Design System institucional</span>
+        <span class="text-secondary small">Configuración estructurada del Design System</span>
       </div>
 
       <div class="d-flex align-items-center gap-3">
         <div class="d-flex align-items-center gap-2">
           <span class="small fw-semibold text-secondary" style="font-size: 0.8rem;">Progreso:</span>
           <div class="progress" style="width: 120px; height: 6px; border-radius: 999px; background-color: #E2E8F0;">
-            <div class="progress-bar rounded-pill transition-all" role="progressbar" 
-                 [style.width.%]="progressPercentage"
-                 [style.background]="'linear-gradient(90deg, #FF3366, #7C3AED)'"
-                 [attr.aria-valuenow]="progressPercentage" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar rounded-pill transition-all" role="progressbar"
+              [style.width.%]="progressPercentage" [style.background]="'linear-gradient(90deg, #FF3366, #7C3AED)'"
+              [attr.aria-valuenow]="progressPercentage" aria-valuemin="0" aria-valuemax="100">
             </div>
           </div>
         </div>
@@ -35,19 +39,18 @@
     <!-- Stepper Flow Pills -->
     <div class="stepper-flow-container d-flex align-items-center justify-content-between flex-wrap gap-2">
       <ng-container *ngFor="let step of steps; let i = index; let last = last">
-        
+
         <!-- Step Pill Button -->
         <button type="button"
-                class="step-flow-pill d-flex align-items-center gap-2 px-3 py-2 rounded-pill transition-all text-start"
-                [class.active]="activeTab === step.id" 
-                [class.completed]="isStepCompleted(step.id) && activeTab !== step.id"
-                [class.pending]="!isStepCompleted(step.id) && activeTab !== step.id" 
-                (click)="setTab(step.id)">
+          class="step-flow-pill d-flex align-items-center gap-2 px-3 py-2 rounded-pill transition-all text-start"
+          [class.active]="activeTab === step.id" [class.completed]="isStepCompleted(step.id) && activeTab !== step.id"
+          [class.pending]="!isStepCompleted(step.id) && activeTab !== step.id" (click)="setTab(step.id)">
 
           <!-- Number / Check Circle Indicator -->
           <span class="step-indicator-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold">
             @if (isStepCompleted(step.id) && activeTab !== step.id) {
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+              stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
             } @else {
@@ -78,7 +81,8 @@
         <!-- Connecting Arrow / Connector (between steps) -->
         @if (!last) {
         <div class="step-connector d-none d-xl-flex align-items-center justify-content-center text-muted opacity-50">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </div>
@@ -129,68 +133,6 @@
       </app-diseno-visual-layout>
     </section>
     }
-
-  </div>
-
-  <!-- Bottom Navigation & Action Bar -->
-  <div class="card border-0 shadow-sm rounded-4 p-3 mt-4 bg-white d-flex flex-row align-items-center justify-content-between flex-wrap gap-3">
-    
-    <!-- Previous Step Button -->
-    <div>
-      @if (previousStep) {
-      <button type="button" class="btn btn-outline-secondary px-3 py-2 rounded-3 fw-medium d-flex align-items-center gap-2 shadow-xs transition-all"
-              (click)="goToPreviousStep()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        <span>Anterior: {{ previousStep.label }}</span>
-      </button>
-      }
-    </div>
-
-    <!-- Center Tip Reassurance -->
-    <div class="d-none d-md-flex align-items-center gap-2 text-muted small">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-        <polyline points="17 21 17 13 7 13 7 21"></polyline>
-      </svg>
-      <span>Los tokens y estilos se sincronizan en tiempo real con la guía visual.</span>
-    </div>
-
-    <!-- Right Next / Complete Actions -->
-    <div class="d-flex align-items-center gap-2 ms-auto">
-      <button type="button" class="btn btn-outline-secondary px-3 py-2 rounded-3 fw-medium d-flex align-items-center gap-2"
-              (click)="onTriggerPreview()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-        <span>Ver Guía Visual</span>
-      </button>
-
-      @if (nextStep) {
-      <button type="button" class="btn btn-primary-gradient px-4 py-2 rounded-3 fw-medium shadow-sm d-flex align-items-center gap-2"
-              (click)="goToNextStep()">
-        <span>Continuar al paso {{ nextStep.stepNumber }}: {{ nextStep.label }}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </button>
-      }
-
-      @if (!nextStep) {
-      <button type="button" class="btn btn-primary-gradient px-4 py-2 rounded-3 fw-bold shadow-sm d-flex align-items-center gap-2"
-              (click)="markFlowCompleted()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-          <polyline points="22 4 12 14.01 9 11.01"></polyline>
-        </svg>
-        <span>¡Finalizar Sistema y Pasar a Fase 4!</span>
-      </button>
-      }
-    </div>
 
   </div>
 

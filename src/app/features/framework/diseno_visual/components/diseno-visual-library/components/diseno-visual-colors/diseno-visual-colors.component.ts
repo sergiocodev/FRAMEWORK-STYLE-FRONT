@@ -191,16 +191,6 @@ export class DisenoVisualColorsComponent {
     }
   }
 
-  // --- Simulador UI 60-30-10 ---
-  getColorPorRol(uso: string, fallback: string): string {
-    const cols = this.colores();
-    if (!cols || cols.length === 0) return fallback;
-    const clean = (s: string) =>
-      (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    const target = clean(uso);
-    const color = cols.find((c: ColorItem) => clean(c.uso || '') === target);
-    return color ? color.hex_code : fallback;
-  }
 
   // --- MSSBOA Optimizer ---
   abrirModalMSSBOA() {

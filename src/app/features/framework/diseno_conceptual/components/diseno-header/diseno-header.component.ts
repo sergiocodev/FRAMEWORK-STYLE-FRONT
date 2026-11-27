@@ -18,7 +18,9 @@ export class DisenoHeaderComponent {
 
   @Input() project: any;
   @Input() phases: Phase[] = [];
+  @Input() isCompleting: boolean = false;
   @Output() openPropuesta = new EventEmitter<void>();
+  @Output() completePhase = new EventEmitter<void>();
 
   showPhase1Preview: boolean = false;
   isLoadingPhase1: boolean = false;

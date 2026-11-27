@@ -1,0 +1,137 @@
+<div class="executive-hero rounded-4 p-4 mb-4 bg-white">
+  <div class="row g-4 align-items-center">
+
+    <!-- Dial de Puntuación Principal -->
+    <div class="col-12 col-xl-4 d-flex align-items-center gap-3">
+      <div class="executive-dial" [ngClass]="{
+               'dial-platinum': (assessment?.score_estetico || 0) >= 88 && criticalFindingsCount === 0,
+               'dial-gold': (assessment?.score_estetico || 0) >= 75 && (assessment?.score_estetico || 0) < 88,
+               'dial-silver': (assessment?.score_estetico || 0) >= 60 && (assessment?.score_estetico || 0) < 75,
+               'dial-bronze': (assessment?.score_estetico || 0) < 60 || criticalFindingsCount > 0
+             }">
+        <span class="dial-value">{{ assessment?.score_estetico || 0 }}</span>
+        <span class="dial-max">/ 100</span>
+      </div>
+
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge rounded-pill px-3 py-1 fw-bold fs-6" [ngClass]="{
+                    'bg-info-subtle text-info-emphasis border border-info-subtle': (assessment?.score_estetico || 0) >= 88 && criticalFindingsCount === 0,
+                    'bg-warning-subtle text-warning-emphasis border border-warning-subtle': (assessment?.score_estetico || 0) >= 75 && (assessment?.score_estetico || 0) < 88,
+                    'bg-secondary-subtle text-dark border border-secondary-subtle': (assessment?.score_estetico || 0) >= 60 && (assessment?.score_estetico || 0) < 75,
+                    'bg-danger-subtle text-danger-emphasis border border-danger-subtle': (assessment?.score_estetico || 0) < 60 || criticalFindingsCount > 0
+                  }">
+            <i class="bi bi-shield-check me-1"></i>
+            {{ assessment?.nivel_madurez || 'En Evaluación' }}
+          </span>
+        </div>
+        <h4 class="fw-bold mb-1 fs-5 text-dark">Índice Global de Calidad Estética STYLE</h4>
+        <p class="text-secondary small mb-0" style="font-size: 0.8rem;">
+          Ponderación validada: 35% Heurística Gestalt + 35% Psicométrico VisAWI + 30% Tasa de Resolución de Hallazgos.
+        </p>
+      </div>
+    </div>
+
+    <!-- Métricas de la Fórmula Científica Ponderada -->
+    <div class="col-12 col-xl-5">
+      <div class="row g-2">
+
+        <!-- 35% Gestalt -->
+        <div class="col-12 col-sm-4">
+          <div class="metric-pill-card h-100 d-flex flex-column justify-content-between p-2 px-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-secondary small fw-semibold" title="Gestalt (35%)">
+                <i class="bi bi-check2-circle text-primary me-1"></i> Gestalt
+              </span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0"
+                style="font-size: 0.68rem;">
+                35%
+              </span>
+            </div>
+            <div class="d-flex align-items-baseline justify-content-between mb-1">
+              <span class="fs-4 fw-bold text-dark">{{ gestaltCompliancePercent }}%</span>
+              <span class="text-muted small" style="font-size: 0.72rem;">{{ gestaltCompletedCount }}/{{ gestaltValidCount }}</span>
+            </div>
+            <div class="progress rounded-pill bg-light border" style="height: 5px;">
+              <div class="progress-bar bg-primary rounded-pill" [style.width.%]="gestaltCompliancePercent"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 35% VisAWI -->
+        <div class="col-12 col-sm-4">
+          <div class="metric-pill-card h-100 d-flex flex-column justify-content-between p-2 px-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-secondary small fw-semibold" title="VisAWI (35%)">
+                <i class="bi bi-star text-warning me-1"></i> VisAWI
+              </span>
+              <span
+                class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-0"
+                style="font-size: 0.68rem;">
+                35%
+              </span>
+            </div>
+            <div class="d-flex align-items-baseline justify-content-between mb-1">
+              <span class="fs-4 fw-bold text-dark">{{ visawiPercent }}%</span>
+              <span class="text-muted small" style="font-size: 0.72rem;">{{ averageVisawi }}/7</span>
+            </div>
+            <div class="progress rounded-pill bg-light border" style="height: 5px;">
+              <div class="progress-bar bg-warning rounded-pill" [style.width.%]="visawiPercent"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 30% Hallazgos -->
+        <div class="col-12 col-sm-4">
+          <div class="metric-pill-card h-100 d-flex flex-column justify-content-between p-2 px-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-secondary small fw-semibold" title="Hallazgos (30%)">
+                <i class="bi bi-tools text-success me-1"></i> Hallazgos
+              </span>
+              <span class="badge rounded-pill px-2 py-0"
+                [ngClass]="criticalFindingsCount > 0 ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'"
+                style="font-size: 0.68rem;">
+                30%
+              </span>
+            </div>
+            <div class="d-flex align-items-baseline justify-content-between mb-1">
+              <span class="fs-4 fw-bold text-dark">{{ resolvedFindingsPercent }}%</span>
+              <span class="text-muted small" style="font-size: 0.72rem;">{{ resolvedFindingsCount }}/{{ assessment?.hallazgos?.length || 0 }}</span>
+            </div>
+            <div class="progress rounded-pill bg-light border" style="height: 5px;">
+              <div class="progress-bar rounded-pill"
+                [ngClass]="criticalFindingsCount > 0 ? 'bg-danger' : 'bg-success'"
+                [style.width.%]="resolvedFindingsPercent"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Dictamen Ejecutivo de Gobernanza -->
+    <div class="col-12 col-xl-3 text-xl-end">
+      <div class="governance-alert-box p-3 d-flex flex-column justify-content-center text-start"
+        [ngClass]="criticalFindingsCount > 0 ? 'alert-locked' : 'alert-certified'">
+        <div class="d-flex align-items-center gap-2 mb-1"
+          [ngClass]="criticalFindingsCount > 0 ? 'text-danger' : 'text-success'">
+          <i class="bi fs-5"
+            [ngClass]="criticalFindingsCount > 0 ? 'bi-shield-lock-fill pulse-critical' : 'bi-shield-fill-check'"></i>
+          <span class="fw-bold small text-uppercase">
+            {{ criticalFindingsCount > 0 ? 'Bloqueo por Críticos' : 'Certificación Habilitada' }}
+          </span>
+        </div>
+        <p class="small mb-0" style="font-size: 0.78rem;"
+          [ngClass]="criticalFindingsCount > 0 ? 'text-danger-emphasis' : 'text-success-emphasis'">
+          @if (criticalFindingsCount > 0) {
+          Existen <strong class="text-danger">{{ criticalFindingsCount }}</strong> hallazgo(s) crítico(s) pendientes
+          antes del pase a producción.
+          } @else {
+          Cumple con los umbrales de integridad visual y estándares estéticos del marco STYLE.
+          }
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>

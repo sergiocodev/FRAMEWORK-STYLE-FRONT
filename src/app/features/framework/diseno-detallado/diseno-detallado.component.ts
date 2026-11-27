@@ -3,30 +3,26 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-
-import { DisenoDetalladoService, Fase4Pantalla, DisenoDetalladoArchivo, WireframeDisponible } from '../services/diseno-detallado.service';
+import { DisenoDetalladoService, Fase4Pantalla, WireframeDisponible } from '../services/diseno-detallado.service';
 import { ProjectService } from '../../../core/services/project.service';
-import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { DisenoDetalladoHeaderComponent } from './components/diseno-detallado-header/diseno-detallado-header.component';
+import { DisenoDetalladoScreensComponent } from './components/diseno-detallado-screens/diseno-detallado-screens.component';
+import { DisenoDetalladoCanvasComponent } from './components/diseno-detallado-canvas/diseno-detallado-canvas.component';
+import { DisenoDetalladoValidationComponent, ChecklistItem, AiAlert } from './components/diseno-detallado-validation/diseno-detallado-validation.component';
 
-interface AiAlert {
-  id: string;
-  type: 'error' | 'warning' | 'info';
-  message: string;
-  detected: string;
-  expected: string;
-  element: string;
-}
-
-interface ChecklistItem {
-  id: string;
-  label: string;
-  checked: boolean;
-}
+export type { ChecklistItem, AiAlert };
 
 @Component({
   selector: 'app-diseno-detallado',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    DisenoDetalladoHeaderComponent,
+    DisenoDetalladoScreensComponent,
+    DisenoDetalladoCanvasComponent,
+    DisenoDetalladoValidationComponent
+  ],
   templateUrl: './diseno-detallado.component.html',
   styleUrls: ['./diseno-detallado.component.scss']
 })
@@ -39,35 +35,29 @@ export class DisenoDetalladoComponent implements OnInit {
   project: any = {};
   phases: any[] = [];
   headerBreadcrumbs: any[] = [];
-  
+
   get formattedStatus(): string {
     const status = this.project?.status;
     if (!status) return 'En progreso';
     const formatted = status.replace(/_/g, ' ');
     return formatted.charAt(0).toUpperCase() + formatted.slice(1).toLowerCase();
   }
-  
+
   screens: Fase4Pantalla[] = [];
   availableWireframes: WireframeDisponible[] = [];
   selectedScreenId: string = '';
-  selectedPriorityFilter: 'todas' | 'alta' | 'media' | 'baja' = 'todas';
   activeViewMode: 'prototype' | 'wireframe' | 'split' = 'prototype';
   selectedWireframeToLink: number | null = null;
 
   checklists: ChecklistItem[] = [];
-
   isSidebarOpen = true;
-  isDragging = false;
-  searchQuery: string = '';
-  editingScreenId: string | null = null;
-  editingTitle: string = '';
 
   constructor(
     private disenoService: DisenoDetalladoService,
     private projectService: ProjectService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
@@ -80,7 +70,7 @@ export class DisenoDetalladoComponent implements OnInit {
       this.loadAvailableWireframes();
     });
   }
-  
+
   fetchProject(id: number) {
     this.projectService.getProjectById(id).subscribe({
       next: (data: any) => {
@@ -186,7 +176,7 @@ export class DisenoDetalladoComponent implements OnInit {
         if (design && design.archivo_url) {
           screen.image = environment.apiUrl + (design.archivo_url.startsWith('/') ? '' : '/') + design.archivo_url;
           screen.status = design.estado === 'verificado' ? 'Verificada' : 'En revisión';
-          
+
           if (design.alertas && design.alertas.length > 0) {
             screen.alerts = design.alertas.map((a: any) => ({
               id: a.id.toString(),
@@ -199,7 +189,7 @@ export class DisenoDetalladoComponent implements OnInit {
           } else {
             screen.alerts = [];
           }
-          
+
           if (design.checklist && design.checklist.length > 0) {
             this.checklists = design.checklist.map((c: any) => ({
               id: c.id.toString(),
@@ -241,11 +231,11 @@ export class DisenoDetalladoComponent implements OnInit {
     this.selectedWireframeToLink = null;
   }
 
-  linkCurrentScreenToWireframe() {
+  linkWireframe(wireframeId: number) {
     const screen = this.currentScreen;
-    if (!screen || !this.selectedWireframeToLink) return;
+    if (!screen || !wireframeId) return;
 
-    this.disenoService.linkWireframe(this.projectId, screen._dbId, this.selectedWireframeToLink).subscribe({
+    this.disenoService.linkWireframe(this.projectId, screen._dbId, wireframeId).subscribe({
       next: (res) => {
         screen.tieneWireframe = true;
         screen.wireframeUrl = environment.apiUrl + (res.wireframe_url.startsWith('/') ? '' : '/') + res.wireframe_url;
@@ -281,55 +271,6 @@ export class DisenoDetalladoComponent implements OnInit {
     });
   }
 
-  getColorFromLabel(label: string): string | null {
-    const match = label.match(/#(?:[0-9a-fA-F]{3}){1,2}\b/);
-    return match ? match[0] : null;
-  }
-
-  get filteredScreens(): Fase4Pantalla[] {
-    let list = this.screens;
-    if (this.selectedPriorityFilter !== 'todas') {
-      list = list.filter(s => s.prioridad === this.selectedPriorityFilter);
-    }
-    if (this.searchQuery) {
-      const lower = this.searchQuery.toLowerCase();
-      list = list.filter(s => s.title.toLowerCase().includes(lower));
-    }
-    return list;
-  }
-
-  get isAllChecked(): boolean {
-    return this.checklists.length > 0 && this.checklists.every(c => c.checked);
-  }
-
-  get checklistStats(): { completed: number, total: number, percent: number } {
-    const total = this.checklists.length;
-    if (total === 0) return { completed: 0, total: 0, percent: 0 };
-    const completed = this.checklists.filter(c => c.checked).length;
-    const percent = Math.round((completed / total) * 100);
-    return { completed, total, percent };
-  }
-
-  get highPriorityCount(): number {
-    return this.screens.filter(s => s.prioridad === 'alta').length;
-  }
-
-  get mediumPriorityCount(): number {
-    return this.screens.filter(s => s.prioridad === 'media').length;
-  }
-
-  get lowPriorityCount(): number {
-    return this.screens.filter(s => s.prioridad === 'baja').length;
-  }
-
-  get verifiedScreensCount(): number {
-    return this.screens.filter(s => s.status === 'Verificada').length;
-  }
-
-  get prototypedScreensCount(): number {
-    return this.screens.filter(s => !!s.image).length;
-  }
-
   toggleCheck(item: ChecklistItem) {
     const screen = this.currentScreen;
     if (!screen) return;
@@ -355,9 +296,13 @@ export class DisenoDetalladoComponent implements OnInit {
       this.updateScreenStatus();
     }
   }
-  
+
   get currentScreen(): Fase4Pantalla | undefined {
     return this.screens.find(s => s.id === this.selectedScreenId);
+  }
+
+  get isAllChecked(): boolean {
+    return this.checklists.length > 0 && this.checklists.every(c => c.checked);
   }
 
   updateScreenStatus() {
@@ -415,18 +360,17 @@ export class DisenoDetalladoComponent implements OnInit {
     });
   }
 
-  deleteScreen(id: string, event: Event) {
-    event.stopPropagation();
+  deleteScreen(id: string) {
     const screen = this.screens.find(s => s.id === id);
     if (!screen) return;
-    
+
     this.disenoService.deleteScreen(this.projectId, screen._dbId).subscribe({
       next: () => {
         this.screens = this.screens.filter(s => s.id !== id);
         if (this.selectedScreenId === id) {
-           const first = this.screens.length > 0 ? this.screens[0] : null;
-           if (first) this.selectScreen(first.id);
-           else this.selectedScreenId = '';
+          const first = this.screens.length > 0 ? this.screens[0] : null;
+          if (first) this.selectScreen(first.id);
+          else this.selectedScreenId = '';
         }
         this.loadAvailableWireframes();
       },
@@ -434,68 +378,17 @@ export class DisenoDetalladoComponent implements OnInit {
     });
   }
 
-  startEditing(screen: Fase4Pantalla, event: Event) {
-    event.stopPropagation();
-    this.editingScreenId = screen.id;
-    this.editingTitle = screen.title;
+  updateScreenTitle(data: { screen: Fase4Pantalla; newTitle: string }) {
+    const { screen, newTitle } = data;
+    this.disenoService.updateScreen(this.projectId, screen._dbId, { nombre: newTitle }).subscribe({
+      next: () => {
+        screen.title = newTitle;
+      },
+      error: (err) => console.error('Error updating screen title', err)
+    });
   }
 
-  cancelEdit(event: Event) {
-    event.stopPropagation();
-    this.editingScreenId = null;
-    this.editingTitle = '';
-  }
-
-  saveEdit(screen: Fase4Pantalla, event: Event) {
-    event.stopPropagation();
-    if (!this.editingTitle || this.editingTitle.trim() === '') {
-      this.cancelEdit(event);
-      return;
-    }
-    
-    if (this.editingTitle !== screen.title) {
-      const newTitle = this.editingTitle.trim();
-      this.disenoService.updateScreen(this.projectId, screen._dbId, { nombre: newTitle }).subscribe({
-        next: () => {
-          screen.title = newTitle;
-          this.editingScreenId = null;
-        },
-        error: (err) => console.error('Error updating screen title', err)
-      });
-    } else {
-      this.editingScreenId = null;
-    }
-  }
-
-  onDragOver(event: DragEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.isDragging = true;
-  }
-
-  onDragLeave(event: DragEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.isDragging = false;
-  }
-
-  onDrop(event: DragEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.isDragging = false;
-    if (event.dataTransfer && event.dataTransfer.files.length > 0) {
-      this.handleFiles(event.dataTransfer.files);
-    }
-  }
-
-  onFileSelected(event: any) {
-    if (event.target.files && event.target.files.length > 0) {
-      this.handleFiles(event.target.files);
-    }
-  }
-
-  private handleFiles(files: FileList) {
-    const file = files[0];
+  handleFileSelect(file: File) {
     const screen = this.currentScreen;
     if (!file || !screen) return;
 
@@ -514,7 +407,7 @@ export class DisenoDetalladoComponent implements OnInit {
         screen.isAnalyzing = false;
         screen.tieneDiseno = true;
         screen.status = design.estado === 'verificado' ? 'Verificada' : 'En revisión';
-        
+
         if (design.alertas && design.alertas.length > 0) {
           screen.alerts = design.alertas.map((a: any) => ({
             id: a.id.toString(),
@@ -525,9 +418,9 @@ export class DisenoDetalladoComponent implements OnInit {
             expected: a.esperado
           }));
         } else {
-           screen.alerts = [];
+          screen.alerts = [];
         }
-        
+
         if (design.checklist && design.checklist.length > 0) {
           this.checklists = design.checklist.map((c: any) => ({
             id: c.id.toString(),

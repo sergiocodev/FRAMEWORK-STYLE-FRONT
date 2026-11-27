@@ -15,6 +15,10 @@ export interface DisenoVisualConfig {
   radio_borde_base: number;
   grid_columnas: number;
   grid_gutter: number;
+  escala_base?: number;
+  escala_ratio?: number;
+  baseline_grid_step?: number;
+  arquetipo?: string;
 }
 
 export interface ColorItem {

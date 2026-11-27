@@ -1,0 +1,67 @@
+.btn-xs {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+.btn-white {
+  background-color: #ffffff;
+  color: #64748b;
+  border-color: #e2e8f0;
+  transition: all 0.15s ease-in-out;
+
+  &:hover {
+    background-color: #f8fafc;
+    color: #1e293b;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  }
+}
+
+// Micro-barra de contraste de 3 zonas
+.contrast-gauge-container {
+  height: 5px;
+  position: relative;
+  border-radius: 4px;
+  margin: 6px 0 3px 0;
+
+  .contrast-gauge-track {
+    height: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #f1f5f9;
+
+    .contrast-zone {
+      height: 100%;
+
+      &.zone-low {
+        background: #fde047;
+        opacity: 0.85;
+      }
+
+      &.zone-optimal {
+        background: #22c55e;
+      }
+
+      &.zone-excessive {
+        background: #f87171;
+        opacity: 0.85;
+      }
+    }
+  }
+
+  .contrast-gauge-marker {
+    position: absolute;
+    top: -3.5px;
+    width: 12px;
+    height: 12px;
+    background-color: #0f172a;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transform: translateX(-50%);
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+}

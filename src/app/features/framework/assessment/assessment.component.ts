@@ -4,20 +4,36 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { AssessmentService } from '../services/assessment.service';
 import { ProjectService } from '../../../core/services/project.service';
-import { environment } from '../../../../environments/environment';
 import {
   EvaluacionEsteticaResponse,
   Hallazgo,
   HallazgoCreateRequest,
   PantallaFase4Item
 } from '../../../models/assessment.model';
-import { PageHeaderComponent, BreadcrumbItem } from '../../../shared/components/page-header/page-header.component';
-
+import { BreadcrumbItem } from '../../../shared/components/page-header/page-header.component';
+import { AssessmentHeaderComponent } from './components/assessment-header/assessment-header.component';
+import { AssessmentHeroComponent } from './components/assessment-hero/assessment-hero.component';
+import { AssessmentPillarsComponent } from './components/assessment-pillars/assessment-pillars.component';
+import { AssessmentPrototypesComponent } from './components/assessment-prototypes/assessment-prototypes.component';
+import { AssessmentFindingsComponent } from './components/assessment-findings/assessment-findings.component';
+import { AssessmentConclusionComponent } from './components/assessment-conclusion/assessment-conclusion.component';
+import { AssessmentModalsComponent } from './components/assessment-modals/assessment-modals.component';
 
 @Component({
   selector: 'app-assessment',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PageHeaderComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    AssessmentHeaderComponent,
+    AssessmentHeroComponent,
+    AssessmentPillarsComponent,
+    AssessmentPrototypesComponent,
+    AssessmentFindingsComponent,
+    AssessmentConclusionComponent,
+    AssessmentModalsComponent
+  ],
   templateUrl: './assessment.component.html',
   styleUrls: ['./assessment.component.scss']
 })
@@ -53,7 +69,6 @@ export class AssessmentComponent implements OnInit {
   isSaving: boolean = false;
   isFinalizingProject: boolean = false;
 
-
   // Toast message
   toastMessage: string | null = null;
   private toastTimeout: any;
@@ -61,6 +76,7 @@ export class AssessmentComponent implements OnInit {
   // Findings Filters & Action menu
   findingsFilter: 'todos' | 'criticos' | 'pendientes' | 'resueltos' = 'todos';
   activeActionRowId: number | null = null;
+  searchTerm: string = '';
 
   // Add finding modal
   isAddModalOpen: boolean = false;
@@ -167,24 +183,6 @@ export class AssessmentComponent implements OnInit {
     this.isAddModalOpen = false;
   }
 
-  onFaseChange(faseNum: number, target: 'new' | 'edit' = 'new'): void {
-    const nombres: Record<number, string> = {
-      1: 'Investigación',
-      2: 'Diseño Conceptual',
-      3: 'Diseño Visual',
-      4: 'Diseño Detallado'
-    };
-    const num = Number(faseNum);
-    const nom = nombres[num] || 'Diseño Visual';
-    if (target === 'new') {
-      this.newFinding.fase_origen = num;
-      this.newFinding.fase_origen_nombre = nom;
-    } else {
-      this.editingFinding.fase_origen = num;
-      this.editingFinding.fase_origen_nombre = nom;
-    }
-  }
-
   saveFinding(): void {
     if (!this.newFinding.problema.trim()) {
       alert('Por favor describe el problema detectado.');
@@ -277,8 +275,6 @@ export class AssessmentComponent implements OnInit {
     });
   }
 
-
-
   // --- Finalización del Proyecto ---
   finalizeProject(): void {
     if (this.criticalFindingsCount > 0) {
@@ -321,6 +317,7 @@ export class AssessmentComponent implements OnInit {
     }, 3000);
   }
 
+  // --- Getters de métricas y cálculos ---
   get averageVisawi(): number {
     const metricas = this.assessment?.visawi_metricas || [];
     if (!metricas.length) return 0;
@@ -343,11 +340,6 @@ export class AssessmentComponent implements OnInit {
     return list.filter(i => i.estado === 'no_cumple' || (!i.estado && !i.cumple)).length;
   }
 
-  get gestaltNAcount(): number {
-    const list = this.assessment?.checklist || [];
-    return list.filter(i => i.estado === 'no_aplica').length;
-  }
-
   get gestaltValidCount(): number {
     const list = this.assessment?.checklist || [];
     return list.filter(i => i.estado !== 'no_aplica').length;
@@ -357,8 +349,6 @@ export class AssessmentComponent implements OnInit {
     const list = this.assessment?.hallazgos || [];
     return list.filter(h => h.severidad === 'critico' && !h.resuelto).length;
   }
-
-  searchTerm: string = '';
 
   get gestaltCompliancePercent(): number {
     const valid = this.gestaltValidCount;
@@ -403,22 +393,6 @@ export class AssessmentComponent implements OnInit {
 
   get calistaPendientesCount(): number {
     return this.assessment?.calista_metricas?.pantallas_pendientes_count || 0;
-  }
-
-  get isProjectCertified(): boolean {
-    return (this.assessment?.score_estetico || 0) >= 88 && this.criticalFindingsCount === 0;
-  }
-
-  get isProjectApproved(): boolean {
-    return (this.assessment?.score_estetico || 0) >= 75 && this.criticalFindingsCount === 0;
-  }
-
-  // --- Integración con Fase 4 ---
-  getImageUrl(path?: string): string {
-    if (!path) return '';
-    if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `${environment.apiUrl}${cleanPath}`;
   }
 
   inspectScreen(pantalla: PantallaFase4Item): void {
@@ -487,7 +461,4 @@ export class AssessmentComponent implements OnInit {
       }
     });
   }
-
-
 }
-

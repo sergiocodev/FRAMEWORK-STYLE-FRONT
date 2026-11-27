@@ -94,6 +94,13 @@ export interface FontPairingEvaluation {
   badgeColor: 'primary' | 'success' | 'info' | 'warning' | 'danger';
   explanation: string;
   scientificReference: string;
+  // Campos amigables orientados a diseño de producto e interpretabilidad
+  contrastLevel: 'monotypic' | 'low' | 'optimal' | 'excessive';
+  contrastLabel: string;
+  humanExplanation: string;
+  actionableTip: string;
+  technicalDetails: string;
+  contrastPercent: number;
 }
 
 export interface FontPairingRecommendation {
@@ -690,7 +697,13 @@ export function evaluateFontPairing(
       verdict: 'Poco Contraste',
       badgeColor: 'warning',
       explanation: 'Selecciona ambas fuentes para evaluar la compatibilidad.',
-      scientificReference: 'Choi & Hyun (Scientific Reports, 2024)'
+      scientificReference: 'Choi & Hyun (Scientific Reports, 2024)',
+      contrastLevel: 'low',
+      contrastLabel: 'Pendiente',
+      humanExplanation: 'Selecciona ambas tipografías para evaluar la afinidad visual.',
+      actionableTip: 'Elige una fuente para titulares y otra para cuerpo de texto.',
+      technicalDetails: 'Sin fuentes seleccionadas para cálculo morfológico.',
+      contrastPercent: 0
     };
   }
 
@@ -705,9 +718,15 @@ export function evaluateFontPairing(
       morphologicalDistance: 0.0,
       harmonyScore: 95,
       verdict: 'Monotípico Elegante',
-      badgeColor: 'success',
+      badgeColor: 'info',
       explanation: `Excelente coherencia: Usar "${primaryFontName}" tanto para títulos como para cuerpo garantiza unidad cromática y estructural sin riesgo de conflicto visual.`,
-      scientificReference: 'Choi & Hyun (Nature Sci Rep 2024) - Central Node Topology'
+      scientificReference: 'Choi & Hyun (Nature Sci Rep 2024) - Central Node Topology',
+      contrastLevel: 'monotypic',
+      contrastLabel: 'Familia Única',
+      humanExplanation: `Diseño minimalista y cohesivo: Utilizas "${primaryFontName}" en toda la interfaz, jerarquizando únicamente mediante tamaños y pesos (Regular vs. Bold).`,
+      actionableTip: 'Estrategia ideal para interfaces modernas de bajo ruido visual (estilo Apple / Material Design).',
+      technicalDetails: 'Distancia NMF: 0.00 (Monotípico). Máxima afinidad y consistencia estructural.',
+      contrastPercent: 5
     };
   }
 
@@ -734,38 +753,55 @@ export function evaluateFontPairing(
 
   const morphologicalDistance = Number(Math.min(1.0, rawDistance).toFixed(3));
 
-  // Reglas psicofísicas de emparejamiento:
-  // 1. "Uncanny Valley" tipográfico (Distancia < 0.20 en fuentes distintas):
-  //    Las fuentes se parecen demasiado pero no son idénticas, lo que genera sensación de error visual.
-  // 2. "Sweet Spot" armónico (0.28 <= Distancia <= 0.65):
-  //    Contraste complementario claro (ej. Sans Neutra para cuerpo + Serif o Geométrica para títulos).
-  // 3. "Disonancia Extrema" (Distancia > 0.85):
-  //    Choque caótico de lenguajes visuales.
-
+  // Reglas psicofísicas de emparejamiento con lenguaje amigable de producto:
   let harmonyScore = 0;
   let verdict: FontPairingEvaluation['verdict'] = 'Armonioso';
   let badgeColor: FontPairingEvaluation['badgeColor'] = 'primary';
   let explanation = '';
+  let contrastLevel: FontPairingEvaluation['contrastLevel'] = 'optimal';
+  let contrastLabel = '';
+  let humanExplanation = '';
+  let actionableTip = '';
+  let technicalDetails = '';
+  let contrastPercent = 50;
 
   if (morphologicalDistance < 0.22) {
     harmonyScore = Math.round(35 + (morphologicalDistance / 0.22) * 20);
     verdict = 'Poco Contraste';
     badgeColor = 'warning';
     explanation = `Riesgo de confusión estética: "${primaryFontName}" y "${secondaryFontName}" son demasiado similares morfológicamente (${p1.category} vs ${p2.category}). Para una GUI limpia, o usas la misma fuente, o aumentas el contraste entre cuerpo y títulos.`;
+    contrastLevel = 'low';
+    contrastLabel = 'Muy Parecidas (Bajo Contraste)';
+    humanExplanation = `Riesgo de confusión visual: "${primaryFontName}" y "${secondaryFontName}" son casi idénticas pero tienen sutiles diferencias que el ojo percibe como falta de uniformidad.`;
+    actionableTip: 'Sugerencia: Usa la misma fuente en ambos roles o elige una tipografía más diferenciada para los titulares.';
+    technicalDetails = `Distancia NMF: ${morphologicalDistance} (< 0.22 umbral de similitud confusa). Modelo Choi & Hyun 2024.`;
+    contrastPercent = Math.max(5, Math.round((morphologicalDistance / 0.22) * 24));
   } else if (morphologicalDistance >= 0.22 && morphologicalDistance <= 0.68) {
-    // Zona de armonía dorada
+    // Zona de armonía dorada (Sweet Spot)
     const centerDev = Math.abs(morphologicalDistance - 0.45);
     harmonyScore = Math.round(100 - (centerDev * 35));
     harmonyScore = Math.max(82, Math.min(100, harmonyScore));
     verdict = harmonyScore >= 90 ? 'Excelente' : 'Armonioso';
     badgeColor = harmonyScore >= 90 ? 'primary' : 'success';
     explanation = `Contraste complementario óptimo (Distancia ${morphologicalDistance}): "${primaryFontName}" (${p1.category}) aporta jerarquía y personalidad a los titulares, mientras "${secondaryFontName}" (${p2.category}) garantiza máxima legibilidad y confort ocular en el cuerpo.`;
+    contrastLevel = 'optimal';
+    contrastLabel = 'Contraste Equilibrado';
+    humanExplanation = `Excelente jerarquía visual: "${primaryFontName}" aporta personalidad en titulares, mientras "${secondaryFontName}" asegura lectura fluida y descansada en párrafos sin competir entre sí.`;
+    actionableTip: 'Combinación armónica recomendada: facilita el escaneo rápido y el confort de lectura.';
+    technicalDetails = `Distancia NMF: ${morphologicalDistance} (Zona dorada 0.22 - 0.68). Modelo Choi & Hyun 2024.`;
+    contrastPercent = Math.round(25 + ((morphologicalDistance - 0.22) / 0.46) * 50);
   } else {
-    // Distancia muy alta
+    // Distancia muy alta (Disonancia estructural)
     harmonyScore = Math.round(Math.max(20, 75 - (morphologicalDistance - 0.68) * 100));
     verdict = 'Disonante';
     badgeColor = 'danger';
     explanation = `Tensión estructural elevada: La distancia morfológica entre ambas fuentes (${morphologicalDistance}) es muy pronunciada. Podrían competir por la atención del usuario en lugar de complementarse.`;
+    contrastLevel = 'excessive';
+    contrastLabel = 'Estilos en Conflicto';
+    humanExplanation = `Contraste excesivo: Ambas tipografías tienen identidades visuales muy marcadas y compiten agresivamente por la atención, generando distracción y fatiga visual.`;
+    actionableTip: 'Sugerencia: Selecciona una fuente secundaria más neutra (Sans o Serif tradicional) para el texto de lectura.';
+    technicalDetails = `Distancia NMF: ${morphologicalDistance} (> 0.68 umbral de disonancia estructural). Modelo Choi & Hyun 2024.`;
+    contrastPercent = Math.min(96, Math.round(75 + ((morphologicalDistance - 0.68) / 0.32) * 25));
   }
 
   return {
@@ -777,7 +813,13 @@ export function evaluateFontPairing(
     verdict,
     badgeColor,
     explanation,
-    scientificReference: 'Choi & Hyun (Scientific Reports, 2024)'
+    scientificReference: 'Choi & Hyun (Scientific Reports, 2024)',
+    contrastLevel,
+    contrastLabel,
+    humanExplanation,
+    actionableTip,
+    technicalDetails,
+    contrastPercent
   };
 }
 
@@ -786,11 +828,14 @@ export function evaluateFontPairing(
  */
 export function recommendOptimalPairings(
   primaryFontName: string,
-  archetype?: TypographicArchetype
+  archetype?: TypographicArchetype,
+  currentSecondaryFontName?: string
 ): FontPairingRecommendation[] {
   const p1 = getFontProfile(primaryFontName);
   const candidates = Object.values(FONT_MORPHOLOGY_CATALOG).filter(
-    font => font.name.toLowerCase() !== primaryFontName.toLowerCase()
+    font =>
+      font.name.toLowerCase() !== primaryFontName.toLowerCase() &&
+      (!currentSecondaryFontName || font.name.toLowerCase() !== currentSecondaryFontName.toLowerCase())
   );
 
   const scored = candidates.map(candidate => {

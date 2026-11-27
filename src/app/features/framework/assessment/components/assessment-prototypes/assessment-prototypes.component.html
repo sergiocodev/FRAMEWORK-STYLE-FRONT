@@ -1,0 +1,74 @@
+@if (pantallasFase4.length > 0) {
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-display-fill text-primary fs-5"></i>
+        <h6 class="fw-bold mb-0 text-dark">Prototipos Evaluados de la Fase 4</h6>
+        <span class="badge bg-light text-secondary border rounded-pill px-2 py-0">
+          {{ pantallasFase4.length }} pantallas registradas
+        </span>
+      </div>
+      <p class="text-muted small mb-0 mt-1">
+        Haz clic en cualquier pantalla para inspeccionar alertas visuales, resolución y diagramas de persistencia.
+      </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm rounded-pill px-3 py-1 fw-medium"
+        [ngClass]="selectedScreenFilter === 'todas' ? 'btn-primary shadow-xs' : 'btn-light border text-muted'"
+        (click)="filterByScreen.emit('todas')">
+        <i class="bi bi-grid-fill me-1"></i> Mostrar todas en matriz
+      </button>
+    </div>
+  </div>
+
+  <!-- Tira de Miniaturas -->
+  <div class="d-flex gap-3 overflow-auto py-2 screen-cards-container">
+    @for (p of pantallasFase4; track p.id) {
+    <div class="prototype-card" [class.proto-active]="selectedScreenFilter === p.nodo_id" (click)="inspectScreen.emit(p)"
+      [title]="'Inspeccionar ' + p.nombre_pantalla">
+
+      <div class="proto-thumb">
+        @if (p.archivo_url) {
+        <img [src]="getImageUrl(p.archivo_url)" [alt]="p.nombre_pantalla" class="proto-img"
+          (error)="$any($event.target).style.display='none'; $any($event.target).nextElementSibling.classList.remove('d-none'); $any($event.target).nextElementSibling.classList.add('d-flex')">
+        <div
+          class="w-100 h-100 d-none flex-column align-items-center justify-content-center text-muted small p-2 bg-light">
+          <i class="bi bi-image fs-4 opacity-50 mb-1"></i>
+          <span style="font-size: 0.7rem;">Sin captura</span>
+        </div>
+        } @else {
+        <div
+          class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted small p-2 bg-light">
+          <i class="bi bi-image fs-4 opacity-50 mb-1"></i>
+          <span style="font-size: 0.7rem;">Sin captura</span>
+        </div>
+        }
+
+        @if (p.total_alertas > 0) {
+        <span class="position-absolute top-0 end-0 badge bg-danger m-1 shadow-sm" style="font-size: 0.68rem;">
+          {{ p.total_alertas }} alerta{{ p.total_alertas > 1 ? 's' : '' }}
+        </span>
+        }
+      </div>
+
+      <div class="p-2">
+        <span class="d-block fw-semibold text-truncate small text-dark mb-1" [title]="p.nombre_pantalla">
+          {{ p.nombre_pantalla }}
+        </span>
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="badge rounded-pill"
+            [ngClass]="p.estado_diseno === 'verificado' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis'"
+            style="font-size: 0.68rem;">
+            {{ p.estado_diseno === 'verificado' ? 'Verificado' : 'En Revisión' }}
+          </span>
+          <i class="bi bi-chevron-right text-muted" style="font-size: 0.75rem;"></i>
+        </div>
+      </div>
+
+    </div>
+    }
+  </div>
+</div>
+}
