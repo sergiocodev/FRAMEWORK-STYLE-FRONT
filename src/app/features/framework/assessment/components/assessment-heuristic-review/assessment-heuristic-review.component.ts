@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule, Router, ParamMap } from '@angular/router';
 import { AssessmentService } from '../../../services/assessment.service';
 import { ProjectService } from '../../../../../core/services/project.service';
+import { DialogService } from '../../../../../core/services/dialog.service';
 import { environment } from '../../../../../../environments/environment';
 import {
   EvaluacionEsteticaResponse,
@@ -44,6 +45,7 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
   private router: Router = inject(Router);
   private assessmentService: AssessmentService = inject(AssessmentService);
   private projectService: ProjectService = inject(ProjectService);
+  private dialogService: DialogService = inject(DialogService);
 
   projectId: number = 1;
   project: any = null;
@@ -123,6 +125,7 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
   viewerMode: 'contain' | 'width' | 'natural' = 'contain';
   selectedPantalla: PantallaFase4Item | null = null;
   isScreenModalOpen: boolean = false;
+  isSyncingFase4: boolean = false;
 
   // Add finding modal
   isAddModalOpen: boolean = false;
@@ -371,7 +374,7 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
 
   saveFinding(): void {
     if (!this.newFinding.problema.trim()) {
-      alert('Por favor describe el problema detectado.');
+      this.dialogService.warning('Por favor describe el problema detectado.', 'Campo Requerido');
       return;
     }
 
@@ -441,6 +444,22 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
     if (!url) return '';
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     return `${environment.apiUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+  }
+
+  syncWithFase4(): void {
+    this.isSyncingFase4 = true;
+    this.assessmentService.syncFase4(this.projectId).subscribe({
+      next: (res: EvaluacionEsteticaResponse) => {
+        this.assessment = res;
+        this.isSyncingFase4 = false;
+        this.showToast('Alertas de Fase 4 sincronizadas en la Matriz de Hallazgos');
+      },
+      error: (err: any) => {
+        console.error('Error al sincronizar con Fase 4:', err);
+        this.isSyncingFase4 = false;
+        this.dialogService.error('Ocurrió un error al sincronizar con los resultados de Fase 4.');
+      }
+    });
   }
 
   // --- Getters Estadísticos Gestalt ---
