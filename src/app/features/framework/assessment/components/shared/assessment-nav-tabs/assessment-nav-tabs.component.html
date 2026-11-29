@@ -1,0 +1,46 @@
+<div class="container-fluid px-4 mb-2">
+  <div class="eval-nav-tabs-card bg-white rounded-3 border px-3 py-2 shadow-xs">
+    <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
+      <!-- 1. Resumen Ejecutivo -->
+      <a [routerLink]="['/framework/projects', projectId, 'evaluacion']"
+        [routerLinkActiveOptions]="{ exact: true }"
+        routerLinkActive="active"
+        [class.active]="activeTab === 'resumen'"
+        class="eval-nav-tab btn btn-sm py-1 px-3 rounded-pill text-decoration-none">
+        <i class="bi bi-speedometer2 me-1"></i> Resumen Ejecutivo
+      </a>
+
+      <!-- 2. Revisión Heurística Gestalt -->
+      <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'revision-heuristica']"
+        routerLinkActive="active"
+        [class.active]="activeTab === 'revision-heuristica' || activeTab === 'heuristica'"
+        class="eval-nav-tab btn btn-sm py-1 px-3 rounded-pill text-decoration-none">
+        <i class="bi bi-check2-circle me-1"></i> Revisión Heurística Gestalt
+      </a>
+
+      <!-- 3. Topología Gestalt (TDA) -->
+      <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'topologia-gestalt']"
+        routerLinkActive="active"
+        [class.active]="activeTab === 'topologia-gestalt' || activeTab === 'topologia'"
+        class="eval-nav-tab btn btn-sm py-1 px-3 rounded-pill text-decoration-none">
+        <i class="bi bi-diagram-3 me-1"></i> Topología Gestalt (TDA)
+      </a>
+
+      <!-- 4. Psicométrico VisAWI -->
+      <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'visawi']"
+        routerLinkActive="active"
+        [class.active]="activeTab === 'visawi'"
+        class="eval-nav-tab btn btn-sm py-1 px-3 rounded-pill text-decoration-none">
+        <i class="bi bi-star me-1"></i> Psicométrico VisAWI
+      </a>
+
+      <!-- 5. Modelo Calista (AI) -->
+      <a [routerLink]="['/framework/projects', projectId, 'evaluacion', 'calista']"
+        routerLinkActive="active"
+        [class.active]="activeTab === 'calista'"
+        class="eval-nav-tab btn btn-sm py-1 px-3 rounded-pill text-decoration-none">
+        <i class="bi bi-cpu-fill me-1"></i> Modelo Calista (AI)
+      </a>
+    </div>
+  </div>
+</div>

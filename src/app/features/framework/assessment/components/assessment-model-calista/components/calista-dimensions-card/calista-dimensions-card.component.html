@@ -1,0 +1,57 @@
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+    <i class="bi bi-bar-chart-line text-primary"></i> Dimensiones Perceptuales HCI
+  </h6>
+
+  <!-- Dimensión 1: Balance Visual -->
+  <div class="mb-3">
+    <div class="d-flex justify-content-between small mb-1">
+      <span class="fw-semibold text-secondary">
+        <i class="bi bi-bounding-box-circles me-1 text-primary"></i> Balance y Simetría
+      </span>
+      <span class="fw-bold">{{ pantalla?.dimensiones?.balance_visual?.toFixed(2) }} / 7.00</span>
+    </div>
+    <div class="progress rounded-pill" style="height: 6px;">
+      <div class="progress-bar bg-primary"
+        [style.width.%]="getPercentil(pantalla?.dimensiones?.balance_visual)"></div>
+    </div>
+    <span class="form-text text-muted small" style="font-size: 0.75rem;">
+      Equilibrio del centro de masa visual en los cuadrantes de la pantalla.
+    </span>
+  </div>
+
+  <!-- Dimensión 2: Armonía Cromática -->
+  <div class="mb-3">
+    <div class="d-flex justify-content-between small mb-1">
+      <span class="fw-semibold text-secondary">
+        <i class="bi bi-palette me-1 text-info"></i> Armonía Cromática
+      </span>
+      <span class="fw-bold">{{ pantalla?.dimensiones?.armonia_color?.toFixed(2) }} / 7.00</span>
+    </div>
+    <div class="progress rounded-pill" style="height: 6px;">
+      <div class="progress-bar bg-info"
+        [style.width.%]="getPercentil(pantalla?.dimensiones?.armonia_color)"></div>
+    </div>
+    <span class="form-text text-muted small" style="font-size: 0.75rem;">
+      Coherencia en tono, saturación y contraste visual.
+    </span>
+  </div>
+
+  <!-- Dimensión 3: Complejidad y Espacio -->
+  <div>
+    <div class="d-flex justify-content-between small mb-1">
+      <span class="fw-semibold text-secondary">
+        <i class="bi bi-layout-sidebar-inset me-1 text-success"></i> Complejidad y Espacio en Blanco
+      </span>
+      <span class="fw-bold">{{ pantalla?.dimensiones?.complejidad_espacio?.toFixed(2) }} / 7.00</span>
+    </div>
+    <div class="progress rounded-pill" style="height: 6px;">
+      <div class="progress-bar bg-success"
+        [style.width.%]="getPercentil(pantalla?.dimensiones?.complejidad_espacio)">
+      </div>
+    </div>
+    <span class="form-text text-muted small" style="font-size: 0.75rem;">
+      Ratio de respiración visual vs densidad de elementos y bordes.
+    </span>
+  </div>
+</div>

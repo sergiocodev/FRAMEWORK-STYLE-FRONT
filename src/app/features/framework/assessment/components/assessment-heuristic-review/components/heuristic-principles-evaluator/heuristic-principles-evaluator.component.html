@@ -1,0 +1,222 @@
+<div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom">
+    <div>
+      <h5 class="fw-bold fs-6 text-dark mb-0">Principios Canónicos de Gestalt</h5>
+      <p class="text-muted small mb-0">Haz clic en cada principio para desplegar los sub-criterios de verificación y notas del evaluador.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="small text-muted">Contexto activo:</span>
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle text-truncate" style="max-width: 180px;">
+        {{ activeScreen?.nombre_pantalla || (selectedScreenFilter === 'todas' ? 'Proyecto General' : 'Pantalla Filtrada') }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Horizontal Tabs Strip: 5 Gestalt Principles -->
+  <div class="heuristic-tabs-strip d-flex gap-2 overflow-auto py-1 mb-3">
+    @for (item of checklistItems; track item.id; let idx = $index) {
+      <button type="button" class="heuristic-tab-btn d-flex align-items-center gap-2 px-3 py-2 border rounded-pill transition-all"
+              [class.active]="activeHeuristicIndex === idx"
+              (click)="setActiveHeuristicIndex.emit(idx)"
+              [title]="item.id.toUpperCase() + ': ' + item.titulo">
+        <span class="badge font-monospace rounded-pill px-2 py-0"
+              [ngClass]="activeHeuristicIndex === idx ? 'bg-primary text-white' : 'bg-light text-secondary border'">
+          {{ item.id | uppercase }}
+        </span>
+        <span class="tab-title fw-semibold small text-nowrap"
+              [class.text-dark]="activeHeuristicIndex === idx"
+              [class.text-secondary]="activeHeuristicIndex !== idx">
+          {{ item.titulo }}
+        </span>
+        
+        <!-- Status Dot Indicator -->
+        <span class="tab-status-dot"
+              [ngClass]="{
+                'dot-cumple': item.estado === 'cumple' || (!item.estado && item.cumple),
+                'dot-parcial': item.estado === 'parcial',
+                'dot-nocumple': item.estado === 'no_cumple' || (!item.estado && !item.cumple),
+                'dot-na': item.estado === 'no_aplica'
+              }">
+        </span>
+      </button>
+    }
+  </div>
+
+  <!-- Focused Active Principle Card (1 at a time) -->
+  @if (activeHeuristicItem; as item) {
+    <div class="focused-heuristic-container d-flex flex-column">
+      <div class="heuristic-item-card border rounded-3 p-3 bg-white shadow-xs transition-all flex-grow-1"
+           [class.border-success-subtle]="item.estado === 'cumple'"
+           [class.border-warning-subtle]="item.estado === 'parcial'"
+           [class.border-danger-subtle]="item.estado === 'no_cumple'">
+        
+        <!-- Item Header & Description -->
+        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+              <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.75rem;">
+                {{ item.id | uppercase }}
+              </span>
+              <h4 class="mb-0 fw-bold fs-6 text-dark">{{ item.titulo }}</h4>
+            </div>
+            <p class="text-muted small mb-0">{{ item.descripcion }}</p>
+          </div>
+
+          <!-- 4-State Gradual Rating Control -->
+          <div class="heuristic-rating-segmented">
+            <button type="button" class="btn-segment segment-cumple" 
+                    [class.active]="item.estado === 'cumple' || (!item.estado && item.cumple)"
+                    (click)="setHeuristicState.emit({ item: item, state: 'cumple', event: $event })"
+                    title="Cumple plenamente (100% de puntos)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Cumple</span>
+            </button>
+            <button type="button" class="btn-segment segment-parcial" 
+                    [class.active]="item.estado === 'parcial'"
+                    (click)="setHeuristicState.emit({ item: item, state: 'parcial', event: $event })"
+                    title="Cumple parcialmente (50% de puntos - requiere ajustes)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>Parcial</span>
+            </button>
+            <button type="button" class="btn-segment segment-nocumple" 
+                    [class.active]="item.estado === 'no_cumple' || (!item.estado && !item.cumple)"
+                    (click)="setHeuristicState.emit({ item: item, state: 'no_cumple', event: $event })"
+                    title="No cumple (0% de puntos - defecto estético)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>No cumple</span>
+            </button>
+            <button type="button" class="btn-segment segment-na" 
+                    [class.active]="item.estado === 'no_aplica'"
+                    (click)="setHeuristicState.emit({ item: item, state: 'no_aplica', event: $event })"
+                    title="No aplica a este diseño (se excluye)">
+              <span>N/A</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Action Row: Accordion Toggle & Convert to Finding -->
+        <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 d-inline-flex align-items-center gap-1 text-secondary small fw-medium"
+                  (click)="toggleHeuristicAccordion.emit({ id: item.id, event: $event })">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 class="transition-transform" [style.transform]="isHeuristicExpanded(item.id) ? 'rotate(180deg)' : 'none'">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+            <span>{{ isHeuristicExpanded(item.id) ? 'Ocultar sub-criterios y notas' : 'Ver sub-criterios y notas (' + (item.subcriterios?.length || 0) + ')' }}</span>
+          </button>
+
+          <div class="d-flex align-items-center gap-2">
+            @if (item.observacion && !isHeuristicExpanded(item.id)) {
+              <span class="badge bg-light text-muted border text-truncate" style="max-width: 200px;" [title]="item.observacion">
+                Nota: {{ item.observacion }}
+              </span>
+            }
+            <button type="button" class="btn btn-sm btn-outline-danger btn-convert-finding d-inline-flex align-items-center gap-1 py-1 px-2"
+                    (click)="convertHeuristicToFinding.emit({ item: item, event: $event })"
+                    title="Crear un hallazgo en la matriz a partir de esta heurística">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Convertir a Hallazgo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Accordion Drawer: Sub-criterios & Observaciones -->
+        @if (isHeuristicExpanded(item.id)) {
+          <div class="heuristic-drawer mt-3 pt-3 border-top bg-light-subtle rounded-3 p-3">
+            <!-- Subcriterios Técnicos -->
+            <div class="mb-3">
+              <span class="d-block fw-semibold text-dark small mb-2 d-flex align-items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Sub-criterios de Verificación Objetiva:
+              </span>
+              <div class="subcriterios-list d-flex flex-column gap-1">
+                @for (sub of item.subcriterios; track sub.id) {
+                  <label class="subcriterio-row d-flex align-items-center gap-2 p-1 px-2 rounded cursor-pointer"
+                         (click)="toggleSubcriterio.emit({ item: item, sub: sub, event: $event })"
+                         style="cursor: pointer;">
+                    <input type="checkbox" class="form-check-input mt-0" [checked]="sub.cumple" (click)="$event.stopPropagation(); toggleSubcriterio.emit({ item: item, sub: sub, event: $event })">
+                    <span class="small" [class.text-muted]="!sub.cumple" [class.text-dark]="sub.cumple">{{ sub.titulo }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <!-- Observaciones y Notas del Evaluador -->
+            <div class="heuristic-notes-section">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="fw-semibold text-dark small d-flex align-items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  Observaciones y Evidencia del Evaluador:
+                </span>
+                @if (editingObservacionId !== item.id) {
+                  <button type="button" class="btn btn-sm btn-link text-primary text-decoration-none p-0 small fw-medium"
+                          (click)="startEditObservacion.emit({ item: item, event: $event })">
+                    Editar nota
+                  </button>
+                }
+              </div>
+
+              @if (editingObservacionId === item.id) {
+                <div class="edit-note-box d-flex flex-column gap-2 mt-1">
+                  <textarea class="form-control form-control-sm" rows="2" [ngModel]="tempObservacionText" (ngModelChange)="onTextChange($event)" placeholder="Escribe el razonamiento técnico o evidencia visual encontrada..."></textarea>
+                  <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" (click)="cancelEditObservacion.emit($event)">Cancelar</button>
+                    <button type="button" class="btn btn-sm btn-primary py-0 px-2 small" (click)="saveHeuristicObservacion.emit({ item: item, text: tempObservacionText, event: $event })">Guardar</button>
+                  </div>
+                </div>
+              } @else {
+                <div class="observation-view-box p-2 bg-white border rounded small text-secondary">
+                  @if (item.observacion?.trim()) {
+                    <p class="mb-0 text-dark">{{ item.observacion }}</p>
+                  } @else {
+                    <span class="text-muted fst-italic">Sin observaciones registradas. Haz clic en "Editar nota" para documentar detalles de esta heurística.</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Navigation Footer (Prev / Next & Counter) -->
+      <div class="heuristic-nav-footer mt-3 pt-3 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 d-flex align-items-center gap-1"
+                [disabled]="activeHeuristicIndex === 0"
+                (click)="prevHeuristic.emit()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Anterior</span>
+        </button>
+
+        <!-- Step Counter and Dots -->
+        <div class="d-flex flex-column align-items-center">
+          <span class="small fw-semibold text-dark" style="font-size: 0.78rem;">
+            Principio {{ activeHeuristicIndex + 1 }} de {{ checklistItems.length }}
+          </span>
+          <div class="d-flex align-items-center gap-1 mt-1">
+            @for (dotItem of checklistItems; track dotItem.id; let dIdx = $index) {
+              <span class="step-dot"
+                    [class.dot-active]="activeHeuristicIndex === dIdx"
+                    [ngClass]="{
+                      'step-cumple': dotItem.estado === 'cumple' || (!dotItem.estado && dotItem.cumple),
+                      'step-parcial': dotItem.estado === 'parcial',
+                      'step-nocumple': dotItem.estado === 'no_cumple' || (!dotItem.estado && !dotItem.cumple)
+                    }"
+                    (click)="setActiveHeuristicIndex.emit(dIdx)"
+                    style="cursor: pointer;"
+                    [title]="dotItem.titulo">
+              </span>
+            }
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1 d-flex align-items-center gap-1 shadow-xs"
+                [disabled]="activeHeuristicIndex === checklistItems.length - 1"
+                (click)="nextHeuristic.emit()">
+          <span>Siguiente</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  }
+</div>

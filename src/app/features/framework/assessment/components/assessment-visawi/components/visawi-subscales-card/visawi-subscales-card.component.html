@@ -1,0 +1,80 @@
+<div class="card p-4 border-0 shadow-sm rounded-4 bg-white mb-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <div class="card-icon summary-icon"
+        style="width: 32px; height: 32px; background: rgba(37, 99, 235, 0.1); color: #2563eb; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" x2="8" y1="13" y2="13" />
+          <line x1="16" x2="8" y1="17" y2="17" />
+        </svg>
+      </div>
+      <h5 class="fw-bold fs-6 text-dark mb-0">Desglose de Subescalas Psicométricas</h5>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary" (click)="toggleQuestions.emit()">
+      {{ isVisawiQuestionsOpen ? 'Ocultar reactivos' : 'Ver todos los reactivos (18)' }}
+    </button>
+  </div>
+
+  <!-- 4 Subscales Cards -->
+  <div class="d-flex flex-column gap-3">
+    @for (m of assessment?.visawi_metricas; track m.dimension) {
+    <div class="subscale-card p-3 rounded-3 border bg-light-subtle shadow-xs">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold text-dark fs-6">{{ m.dimension }}</span>
+          <span class="badge rounded-pill" [ngClass]="getMetricLevel(m.puntaje).badgeClass"
+            style="font-size: 0.72rem;">
+            {{ getMetricLevel(m.puntaje).label }}
+          </span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small">Meta: <strong>{{ m.target || 6.0 }}</strong></span>
+          <span class="fw-bold fs-5 text-dark">{{ m.puntaje }} <span class="text-muted small fs-6">/ 7.0</span></span>
+          <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.72rem;"
+            (click)="onConvertFinding(m.dimension, m.puntaje, m.reactivo, $event)"
+            title="Convertir esta dimensión en un hallazgo de diseño">
+            + Hallazgo
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar with Target Marker -->
+      <div class="progress-bar-bg position-relative mb-2"
+        style="height: 10px; border-radius: 5px; background: #e2e8f0;">
+        <!-- Target marker line (Scale 1 to 7) -->
+        <div class="target-marker position-absolute top-0 bottom-0"
+          [style.left.%]="((m.target || 6.0) / 7) * 100" title="Meta Benchmark: {{ m.target || 6.0 }}"></div>
+        <!-- Progress fill with level-specific color -->
+        <div class="progress-bar-fill h-100 rounded-2 transition-all"
+          [ngClass]="getMetricLevel(m.puntaje).barClass" [style.width.%]="(m.puntaje / 7) * 100"></div>
+      </div>
+
+      @if (m.reactivo) {
+        <p class="text-secondary small mb-2 fst-italic">"{{ m.reactivo }}"</p>
+      }
+
+      <!-- Dimension Specific Official Items Accordion -->
+      @if (isVisawiQuestionsOpen) {
+      <div class="dimension-items-box mt-2 p-2 bg-white rounded border">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-semibold text-primary small">Reactivos oficiales (Moshagen & Thielsch):</span>
+        </div>
+        <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+          @for (it of getItemsByDimension(m.dimension); track it.id) {
+          <li class="d-flex align-items-start gap-1 text-muted" style="font-size: 0.75rem;">
+            <span class="fw-bold text-dark">#{{ it.id }}:</span>
+            <span>{{ it.pregunta }}</span>
+            @if (it.inverso) {
+              <span class="badge bg-warning-subtle text-warning-emphasis border" style="font-size: 0.65rem;">Inverso</span>
+            }
+          </li>
+          }
+        </ul>
+      </div>
+      }
+    </div>
+    }
+  </div>
+</div>

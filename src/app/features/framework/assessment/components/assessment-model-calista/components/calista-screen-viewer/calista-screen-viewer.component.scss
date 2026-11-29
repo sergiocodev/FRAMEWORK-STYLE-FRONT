@@ -1,0 +1,43 @@
+.viewer-canvas-wrapper {
+  background: radial-gradient(circle, #334155 10%, #0f172a 90%);
+}
+
+.screen-preview-img {
+  transition: transform 0.2s ease, width 0.2s ease;
+
+  &.viewer-contain {
+    max-height: 520px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  &.viewer-width {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.empty-state-canvas {
+  background: radial-gradient(circle, #334155 10%, #0f172a 90%);
+  min-height: 480px;
+}
+
+.empty-state-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  max-width: 520px;
+  width: 90%;
+}
+
+.empty-state-icon-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

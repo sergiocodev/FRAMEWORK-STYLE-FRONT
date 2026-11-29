@@ -27,14 +27,6 @@ export class DisenoVisualLayoutComponent {
     ];
   }
 
-  resetearEscalaEspaciado() {
-    const cfg = this.config();
-    if (cfg) {
-      cfg.escala_espaciado_base = 8;
-      this.actualizarConfiguracion();
-    }
-  }
-
   get arrayColumnas() {
     const columnas = this.config()?.grid_columnas || 12;
     return new Array(columnas);

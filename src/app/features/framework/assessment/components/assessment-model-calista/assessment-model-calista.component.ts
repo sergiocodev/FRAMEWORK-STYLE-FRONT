@@ -4,19 +4,42 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { AssessmentService } from '../../../services/assessment.service';
 import { ProjectService } from '../../../../../core/services/project.service';
-import { environment } from '../../../../../../environments/environment';
 import {
+  EvaluacionEsteticaResponse,
   CalistaEvaluacionResponse,
   CalistaPantallaResult,
   CalistaApplyRequest,
   CalistaModeloInfo
 } from '../../../../../models/assessment.model';
-import { PageHeaderComponent, BreadcrumbItem } from '../../../../../shared/components/page-header/page-header.component';
+import { AssessmentHeaderComponent } from '../shared/assessment-header/assessment-header.component';
+import { NavTabsComponent } from '../../../../../shared/components/nav-tabs/nav-tabs.component';
+import {
+  CalistaToolbarComponent,
+  CalistaScreenViewerComponent,
+  CalistaAestheticCardComponent,
+  CalistaDimensionsCardComponent,
+  CalistaFindingsCardComponent,
+  CalistaPendingCardComponent,
+  CalistaZoomModalComponent
+} from './components';
 
 @Component({
   selector: 'app-assessment-model-calista',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PageHeaderComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    AssessmentHeaderComponent,
+    NavTabsComponent,
+    CalistaToolbarComponent,
+    CalistaScreenViewerComponent,
+    CalistaAestheticCardComponent,
+    CalistaDimensionsCardComponent,
+    CalistaFindingsCardComponent,
+    CalistaPendingCardComponent,
+    CalistaZoomModalComponent
+  ],
   templateUrl: './assessment-model-calista.component.html',
   styleUrl: './assessment-model-calista.component.scss'
 })
@@ -28,6 +51,7 @@ export class AssessmentModelCalistaComponent implements OnInit {
 
   projectId: number = 1;
   project: any = null;
+  assessment: EvaluacionEsteticaResponse | null = null;
   calistaData: CalistaEvaluacionResponse | null = null;
   pantallaSeleccionada: CalistaPantallaResult | null = null;
 
@@ -37,7 +61,10 @@ export class AssessmentModelCalistaComponent implements OnInit {
   isLoading: boolean = true;
   isAnalyzing: boolean = false;
   isApplyingFinding: boolean = false;
-  viewerMode: 'contain' | 'width' | 'natural' = 'contain';
+  viewerMode: 'contain' | 'width' = 'contain';
+  imageLoadFailed: boolean = false;
+  isZoomModalOpen: boolean = false;
+
   toastMessage: string | null = null;
   private toastTimeout: any;
 
@@ -49,20 +76,13 @@ export class AssessmentModelCalistaComponent implements OnInit {
     { number: 5, name: 'Evaluación Estética', subtext: 'Validación y ajustes', status: 'active' }
   ];
 
-  headerBreadcrumbs: BreadcrumbItem[] = [
-    { label: 'Inicio', url: '/' },
-    { label: 'Proyectos', url: '/projects' },
-    { label: 'Evaluación Estética', url: '/framework/projects/1/evaluacion' },
-    { label: 'Modelo Calista (AI)', active: true }
-  ];
-
   ngOnInit(): void {
     this.route.parent?.paramMap.subscribe(params => {
       const id = params.get('id');
       if (id) {
         this.projectId = Number(id);
-        this.updateBreadcrumbs();
         this.loadProject();
+        this.loadAssessment();
         this.loadCalistaData();
       }
     });
@@ -71,27 +91,11 @@ export class AssessmentModelCalistaComponent implements OnInit {
       const id = params.get('id');
       if (id) {
         this.projectId = Number(id);
-        this.updateBreadcrumbs();
         this.loadProject();
+        this.loadAssessment();
         this.loadCalistaData();
       }
     });
-  }
-
-  updateBreadcrumbs(): void {
-    this.headerBreadcrumbs = [
-      { label: 'Inicio', url: '/' },
-      { label: 'Proyectos', url: '/projects' },
-      { label: 'Evaluación Estética', url: `/framework/projects/${this.projectId}/evaluacion` },
-      { label: 'Modelo Calista (AI)', active: true }
-    ];
-  }
-
-  get formattedStatus(): string {
-    const status = this.project?.status || this.project?.estado;
-    if (!status) return 'En progreso';
-    const formatted = status.replace(/_/g, ' ');
-    return formatted.charAt(0).toUpperCase() + formatted.slice(1).toLowerCase();
   }
 
   loadProject(): void {
@@ -114,6 +118,15 @@ export class AssessmentModelCalistaComponent implements OnInit {
         ];
       },
       error: (err: any) => console.error('Error al cargar proyecto:', err)
+    });
+  }
+
+  loadAssessment(): void {
+    this.assessmentService.getAssessment(this.projectId).subscribe({
+      next: (data: EvaluacionEsteticaResponse) => {
+        this.assessment = data;
+      },
+      error: (err: any) => console.error('Error al cargar evaluación estética:', err)
     });
   }
 
@@ -167,23 +180,16 @@ export class AssessmentModelCalistaComponent implements OnInit {
     this.loadCalistaData(this.pantallaSeleccionada?.pantalla_id, nuevoModeloId);
   }
 
-  imageLoadFailed: boolean = false;
-
-  seleccionarPantalla(pantalla: CalistaPantallaResult): void {
-    this.pantallaSeleccionada = pantalla;
-    this.imageLoadFailed = false;
+  onScreenChange(pantallaId: number): void {
+    const p = this.calistaData?.pantallas.find(item => item.pantalla_id === pantallaId);
+    if (p) {
+      this.pantallaSeleccionada = p;
+      this.imageLoadFailed = false;
+    }
   }
 
   onImageError(): void {
     this.imageLoadFailed = true;
-  }
-
-  onScreenSelectChange(pantallaIdVal: any): void {
-    const id = Number(pantallaIdVal);
-    const p = this.calistaData?.pantallas.find(item => item.pantalla_id === id);
-    if (p) {
-      this.seleccionarPantalla(p);
-    }
   }
 
   ejecutarInferencia(): void {
@@ -243,29 +249,20 @@ export class AssessmentModelCalistaComponent implements OnInit {
     });
   }
 
-  setViewerMode(mode: 'contain' | 'width' | 'natural'): void {
+  setViewerMode(mode: 'contain' | 'width'): void {
     this.viewerMode = mode;
   }
 
-  getImageUrl(url?: string | null): string {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `${environment.apiUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+  openZoomModal(): void {
+    this.isZoomModalOpen = true;
   }
 
-  getCategoriaBadgeClass(categoria?: string | null): string {
-    switch (categoria) {
-      case 'Alta': return 'badge-calista-alta';
-      case 'Media': return 'badge-calista-media';
-      case 'Baja': return 'badge-calista-baja';
-      case 'Pendiente': return 'badge-calista-pendiente';
-      default: return 'bg-secondary text-white';
-    }
+  closeZoomModal(): void {
+    this.isZoomModalOpen = false;
   }
 
-  getPercentilWidth(score?: number | null): number {
-    if (score === null || score === undefined) return 0;
-    return Math.round(((Math.max(1, Math.min(7, score)) - 1) / (7 - 1)) * 100);
+  exportReport(): void {
+    window.print();
   }
 
   showToast(message: string): void {

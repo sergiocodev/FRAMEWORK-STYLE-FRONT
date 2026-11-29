@@ -1,0 +1,26 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="'Detalle Visual: ' + (pantalla?.pantalla_nombre || 'Pantalla de Prototipo')"
+  size="large"
+  (closeModal)="onClose()">
+
+  <div class="zoom-viewer-container d-flex flex-column align-items-center justify-content-center p-3 rounded-3 bg-dark">
+    <img *ngIf="pantalla?.imagen_url"
+      [src]="getImageUrl(pantalla?.imagen_url)"
+      [alt]="pantalla?.pantalla_nombre"
+      class="img-fluid rounded-2 shadow-sm zoom-modal-img">
+  </div>
+
+  <div class="mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2 text-muted small">
+    <div class="d-flex align-items-center gap-3">
+      <span><strong>ID:</strong> {{ pantalla?.pantalla_id }}</span>
+      <span><strong>Categoría:</strong> {{ pantalla?.categoria }}</span>
+      <span *ngIf="pantalla?.score_estetico !== null">
+        <strong>Puntuación Calista:</strong> {{ pantalla?.score_estetico?.toFixed(2) }} / 7.00
+      </span>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" (click)="onClose()">
+      Cerrar
+    </button>
+  </div>
+</app-modal>

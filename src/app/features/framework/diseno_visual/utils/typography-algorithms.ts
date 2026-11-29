@@ -1451,3 +1451,27 @@ export function getFontProfile(fontName: string): FontMorphologyProfile {
     archetypes: ['saas']
   };
 }
+
+/**
+ * Inyecta dinámicamente la hoja de estilo de Google Fonts en el <head> del documento
+ * para garantizar la disponibilidad inmediata de fuentes en cualquier componente o modal.
+ */
+export function loadGoogleFont(fontFamily: string): void {
+  if (!fontFamily || typeof document === 'undefined') return;
+  const fontNameFormatted = fontFamily.trim().replace(/\s+/g, '+');
+  const linkId = `google-font-${fontNameFormatted.toLowerCase()}`;
+  if (!document.getElementById(linkId)) {
+    const link = document.createElement('link');
+    link.id = linkId;
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${fontNameFormatted}:wght@300;400;500;600;700;800&display=swap`;
+    document.head.appendChild(link);
+  }
+}
+
+export function ensureGoogleFontsLoaded(fonts: (string | undefined | null)[]): void {
+  fonts.forEach(f => {
+    if (f) loadGoogleFont(f);
+  });
+}
+

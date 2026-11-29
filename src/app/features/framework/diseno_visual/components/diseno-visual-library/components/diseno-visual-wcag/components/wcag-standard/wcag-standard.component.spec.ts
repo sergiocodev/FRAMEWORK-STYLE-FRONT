@@ -28,7 +28,6 @@ describe('WcagStandardComponent', () => {
 
   it('debe inicializar filtros por defecto en "todos"', () => {
     expect(component.filtroEstado()).toBe('todos');
-    expect(component.mostrarTodasLasCombinaciones()).toBeFalse();
+    expect(component.showContrastFixModal).toBeFalse();
   });
 });
-

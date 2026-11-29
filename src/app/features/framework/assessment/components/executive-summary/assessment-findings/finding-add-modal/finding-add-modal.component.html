@@ -1,0 +1,64 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="'Registrar Hallazgo Estético'"
+  size="medium"
+  (closeEvent)="onClose()">
+
+  <div modal-body *ngIf="newFinding" class="d-flex flex-column gap-3">
+    <div class="form-group">
+      <label class="form-label small fw-semibold text-muted mb-1">Descripción del problema:</label>
+      <textarea
+        class="form-control"
+        rows="3"
+        [(ngModel)]="newFinding.problema"
+        placeholder="Ej. El contraste de texto secundario no cumple con accesibilidad WCAG...">
+      </textarea>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-6">
+        <label class="form-label small fw-semibold text-muted mb-1">Severidad:</label>
+        <select class="form-select form-select-sm" [(ngModel)]="newFinding.severidad">
+          <option value="menor">Menor (Aceptable con sugerencias)</option>
+          <option value="mayor">Mayor (Inconformidad notable)</option>
+          <option value="critico">Crítico (Bloqueante para producción)</option>
+        </select>
+      </div>
+
+      <div class="col-6">
+        <label class="form-label small fw-semibold text-muted mb-1">Fase de Origen:</label>
+        <select
+          class="form-select form-select-sm"
+          [ngModel]="newFinding.fase_origen"
+          (ngModelChange)="onFaseChange($event)">
+          <option [ngValue]="1">Fase 1 (Investigación)</option>
+          <option [ngValue]="2">Fase 2 (Diseño Conceptual)</option>
+          <option [ngValue]="3">Fase 3 (Diseño Visual)</option>
+          <option [ngValue]="4">Fase 4 (Diseño Detallado)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div modal-footer class="d-flex align-items-center gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-secondary rounded-pill btn-sm px-3"
+      (click)="onClose()"
+      [disabled]="isSaving">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary rounded-pill btn-sm px-4 fw-semibold"
+      (click)="onSave()"
+      [disabled]="isSaving || !isValid">
+      @if (isSaving) {
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+        <span>Guardando...</span>
+      } @else {
+        <span>Guardar Hallazgo</span>
+      }
+    </button>
+  </div>
+</app-modal>

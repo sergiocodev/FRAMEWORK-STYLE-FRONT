@@ -1,0 +1,48 @@
+<div [class]="containerClass">
+  <div [class]="cardClass">
+    <div class="d-flex align-items-center gap-2 flex-wrap"
+      [class.justify-content-center]="centered"
+      [class.justify-content-start]="!centered">
+      
+      @for (tab of effectiveTabs; track tab.id) {
+        @if (tab.routerLink) {
+          <a [routerLink]="tab.routerLink"
+            [routerLinkActiveOptions]="{ exact: tab.exact ?? false }"
+            routerLinkActive="active"
+            [class.active]="isTabActive(tab)"
+            [class.disabled]="tab.disabled"
+            (click)="onTabClick(tab, $event)"
+            class="eval-nav-tab btn btn-sm py-1 px-3 rounded-pill text-decoration-none">
+            @if (tab.icon) {
+              <i [class]="tab.icon + ' me-1'"></i>
+            }
+            <span>{{ tab.label }}</span>
+            @if (tab.badge !== undefined && tab.badge !== null) {
+              <span class="badge ms-1.5" [class]="tab.badgeClass || 'bg-light text-secondary border'">
+                {{ tab.badge }}
+              </span>
+            }
+          </a>
+        } @else {
+          <button type="button"
+            [class.active]="isTabActive(tab)"
+            [disabled]="tab.disabled"
+            (click)="onTabClick(tab, $event)"
+            class="eval-nav-tab btn btn-sm py-1 px-3 rounded-pill text-decoration-none">
+            @if (tab.icon) {
+              <i [class]="tab.icon + ' me-1'"></i>
+            }
+            <span>{{ tab.label }}</span>
+            @if (tab.badge !== undefined && tab.badge !== null) {
+              <span class="badge ms-1.5" [class]="tab.badgeClass || 'bg-light text-secondary border'">
+                {{ tab.badge }}
+              </span>
+            }
+          </button>
+        }
+      }
+
+      <ng-content select="[extra-actions]"></ng-content>
+    </div>
+  </div>
+</div>

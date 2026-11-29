@@ -1,0 +1,48 @@
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <span class="text-uppercase tracking-wider text-muted fw-bold small d-block">Evaluación Neuronal</span>
+      <h5 class="fw-bold mb-0">Calista Aesthetic Score</h5>
+    </div>
+    <span class="badge badge-calista-pendiente rounded-pill px-3 py-1 fs-6">
+      Pendiente
+    </span>
+  </div>
+
+  <!-- Box Neutro Pendiente -->
+  <div class="score-display-box text-center p-4 rounded-4 bg-light my-2 border">
+    <div class="display-4 fw-bold text-muted mb-1">
+      --- <span class="fs-4 text-secondary">/ 7.00</span>
+    </div>
+    <div class="text-secondary small fw-medium">
+      <i class="bi bi-hourglass-split me-1"></i> Pendiente de Captura en Fase 4
+    </div>
+  </div>
+
+  <!-- Mensaje de Diagnóstico -->
+  <div class="alert alert-light border rounded-3 text-start small my-3">
+    <div class="d-flex align-items-center gap-2 fw-semibold text-secondary mb-1">
+      <i class="bi bi-info-circle-fill text-primary"></i> Estado de la Pantalla
+    </div>
+    <p class="text-muted mb-0">
+      {{ pantalla?.diagnostico }}
+    </p>
+  </div>
+
+  <!-- Guía para el usuario -->
+  <div class="card bg-light border-0 rounded-3 p-3 text-start mb-3">
+    <h6 class="fw-bold small text-dark mb-2">
+      <i class="bi bi-check2-circle text-success me-1"></i> ¿Cómo evaluar esta pantalla?
+    </h6>
+    <ol class="small text-muted ps-3 mb-0">
+      <li class="mb-1">Accede a <strong>Fase 4: Diseño Detallado</strong>.</li>
+      <li class="mb-1">Sube la captura de pantalla o prototipo visual para este nodo.</li>
+      <li>Vuelve aquí y presiona <strong>Re-evaluar con Calista</strong>.</li>
+    </ol>
+  </div>
+
+  <a [routerLink]="['/framework/projects', projectId, 'diseno-detallado']"
+    class="btn btn-outline-primary rounded-pill btn-sm w-100 py-2 fw-semibold text-decoration-none text-center">
+    <i class="bi bi-box-arrow-up-right me-1"></i> Ir a Fase 4: Diseño Detallado
+  </a>
+</div>

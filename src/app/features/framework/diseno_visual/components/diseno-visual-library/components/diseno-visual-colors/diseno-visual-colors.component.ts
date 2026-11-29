@@ -1,11 +1,14 @@
-import { Component, Input, computed, inject } from '@angular/core';
+import { Component, Input, computed, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   DisenoVisualService,
   ColorItem,
   MSSBOAOptimizeRequest,
-  MSSBOAOptimizeResponse
+  MSSBOAOptimizeResponse,
+  MaterialYouGenerateRequest,
+  MaterialYouGenerateResponse,
+  MaterialYouColorToken
 } from '../../../../services/diseno-visual.service';
 import {
   contrastRatio,
@@ -33,12 +36,29 @@ export class DisenoVisualColorsComponent {
     'Advertencia', 'Error', 'Información', 'Personalizado'
   ];
 
-  // Modals state
+  // Modals and Generator State
   showColorModal = false;
   showDeleteModal = false;
+  showGeneradoresDropdown = false;
   editingColor: Partial<ColorItem> = {};
   colorToDelete: ColorItem | null = null;
   isNewColor = false;
+
+  toggleGeneradoresDropdown() {
+    this.showGeneradoresDropdown = !this.showGeneradoresDropdown;
+  }
+
+  cerrarGeneradoresDropdown() {
+    this.showGeneradoresDropdown = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.dropdown')) {
+      this.showGeneradoresDropdown = false;
+    }
+  }
 
   // MSSBOA Optimizer State
   showMssboaModal = false;
@@ -61,6 +81,38 @@ export class DisenoVisualColorsComponent {
   mssboaResult: MSSBOAOptimizeResponse | null = null;
   mssboaApplyMode: 'replace' | 'append' = 'replace';
   mssboaFeedbackMessage: string = '';
+
+  // Material You (Material Design 3 / HCT) State
+  showMaterialYouModal = false;
+  myIsGenerating = false;
+  myBaseHex = '#2563EB';
+  myVariant = 'TONAL_SPOT';
+  myVariants = [
+    { id: 'TONAL_SPOT', label: 'Tonal Spot (Equilibrado / Android M3 Estándar)' },
+    { id: 'VIBRANT', label: 'Vibrante (Máxima saturación y dinamismo visual)' },
+    { id: 'EXPRESSIVE', label: 'Expresivo (Complementarios lúdicos y cálidos)' },
+    { id: 'FIDELITY', label: 'Fidelidad (Estricto apego al color de marca)' },
+    { id: 'CONTENT', label: 'Contenido (Alineado finamente a la fuente)' },
+    { id: 'NEUTRAL', label: 'Neutral (Elegante y sutileza cromática)' },
+    { id: 'MONOCHROME', label: 'Monocromático (Escala de grises minimalista)' },
+    { id: 'FRUIT_SALAD', label: 'Fruit Salad (Contraste fresco y audaz)' },
+    { id: 'RAINBOW', label: 'Rainbow (Cromática diversa y viva)' }
+  ];
+  myThemeMode: 'light' | 'dark' = 'light';
+  myContrastLevel: number = 0.0;
+  myContrastOptions = [
+    { val: 0.0, label: 'Normal (0.0)' },
+    { val: 0.5, label: 'Medio (+0.5)' },
+    { val: 1.0, label: 'Alto Contraste (+1.0)' },
+    { val: -0.5, label: 'Suave (-0.5)' }
+  ];
+  myResult: MaterialYouGenerateResponse | null = null;
+  myApplyMode: 'replace' | 'append' = 'replace';
+  myFeedbackMessage = '';
+  myImageFileName = '';
+  myImageBase64: string | null = null;
+  myActiveTab: 'tokens' | 'tonal' = 'tokens';
+  myTonalKeys: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100];
 
   // Color utilities re-exposed for templates
   contrastRatio = contrastRatio;
@@ -194,6 +246,7 @@ export class DisenoVisualColorsComponent {
 
   // --- MSSBOA Optimizer ---
   abrirModalMSSBOA() {
+    this.showGeneradoresDropdown = false;
     this.showMssboaModal = true;
     this.mssboaFeedbackMessage = '';
 
@@ -274,19 +327,194 @@ export class DisenoVisualColorsComponent {
         }
       });
     } else {
-      nuevosColores.forEach((col) => {
-        this.disenoVisualService.agregarColor(col).subscribe();
-      });
-      this.mssboaFeedbackMessage = '¡Nuevos tokens optimizados agregados al Design System!';
-      setTimeout(() => {
-        this.cerrarModalMSSBOA();
-      }, 1200);
-    }
+        // Modo Append Inteligente: Fusiona tokens existentes por rol/token sin duplicar la paleta
+        const actuales = [...(this.colores() || [])];
+        nuevosColores.forEach((nuevo) => {
+          const existenteIdx = actuales.findIndex((c) =>
+            (nuevo.token_name && c.token_name && nuevo.token_name.toLowerCase() === c.token_name.toLowerCase()) ||
+            (!nuevo.token_name && nuevo.uso === c.uso)
+          );
+          if (existenteIdx >= 0) {
+            actuales[existenteIdx] = { ...actuales[existenteIdx], hex_code: nuevo.hex_code, nombre: nuevo.nombre };
+          } else {
+            actuales.push({ ...nuevo, orden: actuales.length });
+          }
+        });
+
+        this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, actuales).subscribe({
+          next: () => {
+            this.mssboaFeedbackMessage = '¡Tokens cromáticos fusionados y actualizados en el Design System!';
+            setTimeout(() => {
+              this.cerrarModalMSSBOA();
+            }, 1200);
+          },
+          error: (err) => {
+            console.error('Error fusionando paleta MSSBOA:', err);
+            this.mssboaFeedbackMessage = 'Error al persistir los colores en el servidor.';
+          }
+        });
+      }
   }
 
-  onSelectMSSBOABase(hex: string) {
-    this.mssboaBaseHex = hex;
-    this.ejecutarMSSBOA();
+    onSelectMSSBOABase(hex: string) {
+      this.mssboaBaseHex = hex;
+      this.ejecutarMSSBOA();
+    }
+
+    // --- Material Design 3 (Material You / HCT) ---
+    abrirModalMaterialYou() {
+      this.showGeneradoresDropdown = false;
+      this.showMaterialYouModal = true;
+      this.myFeedbackMessage = '';
+
+      if (
+        this.identidadMarca?.colores &&
+        Array.isArray(this.identidadMarca.colores) &&
+        this.identidadMarca.colores.length > 0
+      ) {
+        const brandCol = this.identidadMarca.colores[0];
+        this.myBaseHex =
+          (typeof brandCol === 'string' ? brandCol : brandCol.hex || brandCol.codigo) || '#2563EB';
+      } else {
+        const primaryCol = this.colores().find((c: ColorItem) => c.uso === 'Principal');
+        this.myBaseHex =
+          primaryCol?.hex_code ||
+          (this.colores().length > 0 ? this.colores()[0].hex_code : '#2563EB');
+      }
+
+      if (!this.myResult) {
+        this.ejecutarMaterialYou();
+      }
+    }
+
+    cerrarModalMaterialYou() {
+      this.showMaterialYouModal = false;
+    }
+
+    ejecutarMaterialYou() {
+      this.myIsGenerating = true;
+      this.myFeedbackMessage = '';
+
+      const req: MaterialYouGenerateRequest = {
+        base_hex: this.myBaseHex,
+        variant: this.myVariant,
+        mode: this.myThemeMode,
+        contrast_level: this.myContrastLevel,
+        image_base64: this.myImageBase64 || undefined
+      };
+
+      this.disenoVisualService.generarConMaterialYou(req).subscribe({
+        next: (res) => {
+          this.myResult = res;
+          if (res.source_hex && this.myImageBase64) {
+            this.myBaseHex = res.source_hex;
+          }
+          this.myIsGenerating = false;
+        },
+        error: (err) => {
+          console.error('Error generando paleta con Material You:', err);
+          this.myIsGenerating = false;
+          this.myFeedbackMessage = 'Ocurrió un error al contactar al motor de Material You en el servidor.';
+        }
+      });
+    }
+
+    onSelectMaterialYouBase(hex: string) {
+      this.myBaseHex = hex;
+      this.myImageBase64 = null;
+      this.myImageFileName = '';
+      this.ejecutarMaterialYou();
+    }
+
+    onUploadBrandImage(event: Event) {
+      const input = event.target as HTMLInputElement;
+      if (input.files && input.files.length > 0) {
+        const file = input.files[0];
+        this.myImageFileName = file.name;
+        const reader = new FileReader();
+        reader.onload = (e: ProgressEvent<FileReader>) => {
+          this.myImageBase64 = e.target?.result as string;
+          this.ejecutarMaterialYou();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    limpiarImagen() {
+      this.myImageBase64 = null;
+      this.myImageFileName = '';
+      this.ejecutarMaterialYou();
+    }
+
+    aplicarPaletaMaterialYou() {
+      if (!this.myResult || !this.myResult.colores) return;
+
+      const nuevosColores: ColorItem[] = this.myResult.colores.map((c, idx) => ({
+        proyecto_id: this.proyectoId,
+        hex_code: c.hex_code,
+        nombre: c.nombre,
+        token_name: c.token_name,
+        uso: c.uso,
+        orden: idx
+      }));
+
+      if (this.myApplyMode === 'replace') {
+        this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, nuevosColores).subscribe({
+          next: () => {
+            this.myFeedbackMessage =
+              '¡Paleta de tokens Material Design 3 (Material You) aplicada con éxito al Design System!';
+            setTimeout(() => {
+              this.cerrarModalMaterialYou();
+            }, 1200);
+          },
+          error: (err) => {
+            console.error('Error aplicando paleta Material You:', err);
+            this.myFeedbackMessage = 'Error al persistir los colores en el servidor.';
+          }
+        });
+      } else {
+          // Modo Append Inteligente: Fusiona tokens existentes por rol/token sin duplicar la paleta
+          const actuales = [...(this.colores() || [])];
+          nuevosColores.forEach((nuevo) => {
+            const existenteIdx = actuales.findIndex((c) =>
+              (nuevo.token_name && c.token_name && nuevo.token_name.toLowerCase() === c.token_name.toLowerCase()) ||
+              (!nuevo.token_name && nuevo.uso === c.uso)
+            );
+            if (existenteIdx >= 0) {
+              actuales[existenteIdx] = { ...actuales[existenteIdx], hex_code: nuevo.hex_code, nombre: nuevo.nombre };
+            } else {
+              actuales.push({ ...nuevo, orden: actuales.length });
+            }
+          });
+
+          this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, actuales).subscribe({
+            next: () => {
+              this.myFeedbackMessage = '¡Tokens Material Design 3 fusionados y actualizados en el Design System!';
+              setTimeout(() => {
+                this.cerrarModalMaterialYou();
+              }, 1200);
+            },
+            error: (err) => {
+              console.error('Error aplicando paleta Material You:', err);
+              this.myFeedbackMessage = 'Error al persistir los colores en el servidor.';
+            }
+          });
+        }
   }
-}
+
+      getTonalPalettesKeys(): string[] {
+        return this.myResult?.tonal_palettes ? Object.keys(this.myResult.tonal_palettes) : [];
+      }
+
+      getTokenHex(id: string, fallback: string = '#000000'): string {
+        if (this.myResult?.tokens && this.myResult.tokens[id]) {
+          return this.myResult.tokens[id];
+        }
+        const cleanId = id.replace(/_/g, '-');
+        const found = this.myResult?.colores.find(
+          c => c.token_name === `md.sys.color.${cleanId}` || c.token_name.endsWith(cleanId)
+        );
+        return found?.hex_code || fallback;
+      }
+    }
 

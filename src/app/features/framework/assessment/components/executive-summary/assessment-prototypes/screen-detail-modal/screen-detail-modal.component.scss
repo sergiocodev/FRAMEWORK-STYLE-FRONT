@@ -1,0 +1,15 @@
+.preview-container {
+  min-height: 380px;
+  max-height: 480px;
+  overflow: hidden;
+}
+
+.preview-image {
+  max-height: 450px;
+  object-fit: contain;
+}
+
+.alerts-list {
+  max-height: 300px;
+  overflow-y: auto;
+}

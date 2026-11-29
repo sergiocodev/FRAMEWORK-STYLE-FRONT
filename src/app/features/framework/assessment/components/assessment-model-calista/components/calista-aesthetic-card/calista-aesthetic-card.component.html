@@ -1,0 +1,55 @@
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <span class="text-uppercase tracking-wider text-muted fw-bold small d-block">Evaluación Neuronal</span>
+      <h5 class="fw-bold mb-0">Calista Aesthetic Score</h5>
+    </div>
+    <span class="badge rounded-pill px-3 py-1 fs-6"
+      [ngClass]="getCategoriaBadge(pantalla?.categoria || 'Media')">
+      {{ pantalla?.categoria }}
+    </span>
+  </div>
+
+  <!-- Gauge Numérico Central -->
+  <div class="score-display-box text-center p-3 rounded-4 bg-light my-2 border">
+    <div class="display-3 fw-bold score-gradient" [style.color]="pantalla?.color_hex">
+      {{ pantalla?.score_estetico?.toFixed(2) }}
+    </div>
+    <div class="text-muted small fw-medium">
+      de <strong>7.00</strong> puntos posibles (Escala Likert de Calidad)
+    </div>
+  </div>
+
+  <!-- Barra Gráfica de Semáforo Segmentado -->
+  <div class="semaforo-container my-3">
+    <div class="d-flex justify-content-between small text-muted mb-1 fw-semibold">
+      <span>1.00</span>
+      <span>3.00</span>
+      <span>5.00</span>
+      <span>7.00</span>
+    </div>
+
+    <!-- Barra con 3 Zonas de Color -->
+    <div class="semaforo-bar position-relative rounded-pill overflow-hidden">
+      <div class="zone zone-baja" title="Baja: 1.00 - 3.00"></div>
+      <div class="zone zone-media" title="Media: 3.01 - 5.00"></div>
+      <div class="zone zone-alta" title="Alta: 5.01 - 7.00"></div>
+
+      <!-- Marcador de Posición Actual -->
+      <div class="score-pointer"
+        [style.left.%]="getPercentil(pantalla?.score_estetico)">
+        <div class="pointer-pin"></div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between small text-muted mt-1 fw-medium text-center">
+      <span class="text-danger flex-fill">🔴 Baja</span>
+      <span class="text-warning flex-fill">🟡 Media</span>
+      <span class="text-success flex-fill">🟢 Alta</span>
+    </div>
+  </div>
+
+  <p class="small text-muted mb-0">
+    {{ pantalla?.diagnostico }}
+  </p>
+</div>

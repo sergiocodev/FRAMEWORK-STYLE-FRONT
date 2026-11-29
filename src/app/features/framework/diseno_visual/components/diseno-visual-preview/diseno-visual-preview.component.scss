@@ -8,11 +8,11 @@
 }
 
 .preview-container {
-  background-color: var(--preview-bg-color, #f8fafc);
-  border-radius: var(--preview-radius-base, 14px);
+  background-color: #f8fafc;
+  border-radius: 16px;
   position: relative;
-  font-family: var(--preview-font-secondary, sans-serif);
-  color: var(--preview-text-color, #1f2937);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #0f172a;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
   display: flex;
   flex-direction: column;
@@ -60,81 +60,23 @@
    ========================================================================== */
 .preview-navbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1rem;
-  padding: 0.85rem 1.25rem;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: var(--preview-radius-base, 12px);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  gap: 0.75rem;
+  padding: 0.25rem 0 0.5rem 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 
   @media (max-width: 640px) {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 0.75rem;
+    justify-content: center;
+    width: 100%;
 
-    .navbar-brand {
+    .d-flex {
       width: 100%;
-      justify-content: space-between;
+      justify-content: center;
     }
-
-    .d-flex.align-items-center.gap-2 {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-
-      .btn-action-tool {
-        flex: 1;
-        justify-content: center;
-      }
-
-      .view-mode-toggle {
-        flex: 1;
-        justify-content: center;
-      }
-    }
-  }
-}
-
-.navbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  .brand-icon-circle {
-    width: 38px;
-    height: 38px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-  }
-
-  .brand-title {
-    font-family: var(--preview-font-primary, sans-serif);
-    font-weight: 800;
-    font-size: 1.15rem;
-    letter-spacing: -0.02em;
-    color: var(--preview-text-color, #1f2937);
-    line-height: 1.1;
-  }
-
-  .version-tag {
-    font-size: 0.65rem;
-    font-weight: 700;
-    padding: 0.1rem 0.45rem;
-    background: rgba(37, 99, 235, 0.1);
-    color: var(--preview-primary-color, #2563eb);
-    border-radius: 9999px;
-  }
-
-  .brand-subtitle {
-    font-size: 0.72rem;
-    color: var(--preview-text-secondary-color, #6b7280);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 600;
   }
 }
 
@@ -143,30 +85,33 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.45rem 0.85rem;
+  padding: 0.45rem 0.95rem;
   border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
   background: #ffffff;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--preview-text-color, #374151);
+  color: #334155;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: #f9fafb;
-    border-color: rgba(0, 0, 0, 0.15);
+    background: #f8fafc;
+    border-color: #cbd5e1;
     transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
   }
 }
 
 .view-mode-toggle {
   display: inline-flex;
   align-items: center;
-  background: rgba(0, 0, 0, 0.05);
+  background: #e2e8f0;
   padding: 3px;
   border-radius: 9999px;
   gap: 3px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
 
   .toggle-btn {
     display: inline-flex;
@@ -178,18 +123,18 @@
     background: transparent;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--preview-text-secondary-color, #6b7280);
+    color: #64748b;
     cursor: pointer;
     transition: all 0.2s ease;
 
     &:hover {
-      color: var(--preview-text-color, #111827);
+      color: #0f172a;
     }
 
     &.active {
       background: #ffffff;
-      color: var(--preview-primary-color, #2563eb);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
   }
 }
@@ -205,11 +150,12 @@
 }
 
 .bento-item {
-  background: var(--preview-surface-color, #ffffff);
-  border-radius: var(--preview-radius-base, 14px);
+  background: #ffffff;
+  border-radius: 16px;
   padding: 1.35rem;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  color: #0f172a;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
   display: flex;
   flex-direction: column;
@@ -285,12 +231,12 @@
 }
 
 .bento-title {
-  font-family: var(--preview-font-secondary, sans-serif);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--preview-text-secondary-color, #6b7280);
+  color: #475569;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -299,8 +245,8 @@
 .badge-token-count {
   font-size: 0.72rem;
   font-weight: 600;
-  background: rgba(0, 0, 0, 0.04);
-  color: var(--preview-text-secondary-color, #6b7280);
+  background: #f1f5f9;
+  color: #475569;
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
 }
@@ -319,6 +265,39 @@
 /* ==========================================================================
    1. PALETA DE COLORES: CHROMATIC RAMPS & DUAL THEME SPLIT
    ========================================================================== */
+.color-filter-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.btn-filter-pill {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.02);
+  color: var(--preview-text-secondary-color, #64748b);
+  font-size: 0.73rem;
+  font-weight: 500;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: rgba(var(--preview-primary-rgb, 37, 99, 235), 0.08);
+    color: var(--preview-primary-color, #2563eb);
+    border-color: var(--preview-primary-color, #2563eb);
+  }
+
+  &.active {
+    background: var(--preview-primary-color, #2563eb);
+    color: var(--preview-on-primary-color, #ffffff);
+    border-color: var(--preview-primary-color, #2563eb);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(var(--preview-primary-rgb, 37, 99, 235), 0.25);
+  }
+}
+
 .colors-chromatic-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
@@ -1225,8 +1204,10 @@
 
 /* 10. BIG ELEMENTS: BROWSER WINDOW SHELL */
 .saas-browser-window {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-family: var(--preview-font-secondary, sans-serif);
+  background: var(--preview-surface-color, #ffffff);
+  border: 1px solid var(--preview-border-color, rgba(0, 0, 0, 0.08));
+  color: var(--preview-text-color, #0f172a);
   box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03);
   overflow: hidden;
   display: flex;
@@ -1236,6 +1217,23 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
+
+  // Tipografía Principal para todos los títulos y números destacados
+  h1, h2, h3, h4, h5, h6,
+  .brand-title,
+  .saas-page-title,
+  .stat-metric-number,
+  .table-heading,
+  .form-card-title,
+  .price-val,
+  .stat-card-title {
+    font-family: var(--preview-font-primary, sans-serif) !important;
+  }
+
+  // Tipografía Secundaria para textos de lectura continua, controles y tablas
+  button, input:not(.font-monospace), select, textarea, table, td, th, p, a, label {
+    font-family: var(--preview-font-secondary, sans-serif);
+  }
 
   &.viewport-desktop {
     max-width: 100%;
@@ -1940,7 +1938,7 @@
 /* 08. BUTTONS: SAAS BUTTON STYLES */
 .btn-saas-primary {
   background: var(--preview-primary-color, #2563eb);
-  color: #ffffff;
+  color: var(--preview-on-primary-color, #ffffff);
   border: none;
   font-weight: 600;
   font-size: 0.82rem;

@@ -1,0 +1,211 @@
+:host {
+  display: block;
+}
+
+.heuristic-tabs-strip {
+  scrollbar-width: thin;
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  .heuristic-tab-btn {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    padding: 6px 14px;
+
+    &:hover:not(.active) {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    &.active {
+      background: #ffffff !important;
+      border-color: #2563eb !important;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+      
+      .tab-title {
+        color: #0f172a !important;
+      }
+    }
+
+    .tab-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+
+      &.dot-cumple {
+        background: #10b981;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+      }
+
+      &.dot-parcial {
+        background: #f59e0b;
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+      }
+
+      &.dot-nocumple {
+        background: #ef4444;
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+      }
+
+      &.dot-na {
+        background: #94a3b8;
+      }
+    }
+  }
+}
+
+.heuristic-item-card {
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  }
+
+  &.border-success-subtle {
+    border-left: 4px solid #10b981 !important;
+  }
+
+  &.border-warning-subtle {
+    border-left: 4px solid #f59e0b !important;
+  }
+
+  &.border-danger-subtle {
+    border-left: 4px solid #ef4444 !important;
+  }
+}
+
+.heuristic-rating-segmented {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #e2e8f0;
+
+  .btn-segment {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+
+    &:hover:not(.active) {
+      background: rgba(0, 0, 0, 0.04);
+      color: #334155;
+    }
+
+    &.segment-cumple.active {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(16, 185, 129, 0.35);
+    }
+
+    &.segment-parcial.active {
+      background: #f59e0b;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(245, 158, 11, 0.35);
+    }
+
+    &.segment-nocumple.active {
+      background: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(239, 68, 68, 0.35);
+    }
+
+    &.segment-na.active {
+      background: #64748b;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(100, 116, 139, 0.35);
+    }
+  }
+}
+
+.btn-convert-finding {
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+  }
+}
+
+.heuristic-drawer {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.subcriterio-row {
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  .form-check-input {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+
+    &:checked {
+      background-color: #2563eb;
+      border-color: #2563eb;
+    }
+  }
+}
+
+.observation-view-box {
+  min-height: 38px;
+  line-height: 1.45;
+  border-color: #e2e8f0 !important;
+}
+
+.heuristic-nav-footer {
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    transition: all 0.2s ease;
+
+    &.dot-active {
+      width: 18px;
+      border-radius: 6px;
+      background: #2563eb !important;
+    }
+
+    &.step-cumple:not(.dot-active) {
+      background: #10b981;
+    }
+
+    &.step-parcial:not(.dot-active) {
+      background: #f59e0b;
+    }
+
+    &.step-nocumple:not(.dot-active) {
+      background: #ef4444;
+    }
+  }
+}

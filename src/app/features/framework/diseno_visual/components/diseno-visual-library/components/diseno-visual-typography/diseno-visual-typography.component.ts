@@ -21,7 +21,9 @@ import {
   LayoutDensity,
   TypographicArchetype,
   FontPairingEvaluation,
-  TypographyHierarchyScore
+  TypographyHierarchyScore,
+  loadGoogleFont,
+  ensureGoogleFontsLoaded
 } from '../../../../utils/typography-algorithms';
 
 import { TypographyHeaderComponent } from './components/typography-header/typography-header.component';
@@ -254,16 +256,7 @@ export class DisenoVisualTypographyComponent {
   }
 
   loadGoogleFont(fontFamily: string) {
-    if (!fontFamily) return;
-    const fontNameFormatted = fontFamily.trim().replace(/ /g, '+');
-    const linkId = `google-font-${fontNameFormatted.toLowerCase()}`;
-    if (!document.getElementById(linkId)) {
-      const link = document.createElement('link');
-      link.id = linkId;
-      link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?family=${fontNameFormatted}:wght@300;400;500;600;700;800&display=swap`;
-      document.head.appendChild(link);
-    }
+    loadGoogleFont(fontFamily);
   }
 
   // =========================================================================

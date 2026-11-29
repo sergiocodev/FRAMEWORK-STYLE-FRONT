@@ -1,0 +1,44 @@
+<!-- Card: Hallazgo Sugerido e Integración a la Matriz Central -->
+<div *ngIf="pantalla?.hallazgo_sugerido"
+  class="card border-0 shadow-sm rounded-4 p-4 border-start border-4 mb-3"
+  [ngClass]="pantalla?.categoria === 'Baja' ? 'border-danger bg-danger-subtle' : 'border-warning bg-warning-subtle'">
+
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <i class="bi fs-5"
+      [ngClass]="pantalla?.categoria === 'Baja' ? 'bi-exclamation-octagon-fill text-danger' : 'bi-exclamation-triangle-fill text-warning'"></i>
+    <h6 class="fw-bold mb-0"
+      [ngClass]="pantalla?.categoria === 'Baja' ? 'text-danger' : 'text-dark'">
+      Oportunidad de Mejora Estética
+    </h6>
+  </div>
+
+  <p class="small text-secondary mb-2">
+    {{ pantalla?.hallazgo_sugerido?.problema }}
+  </p>
+
+  <div class="bg-white p-2.5 rounded-3 border mb-3 small">
+    <span class="fw-bold d-block text-muted" style="font-size: 0.72rem;">SUGERENCIA DEL MODELO:</span>
+    <span class="text-dark">{{ pantalla?.hallazgo_sugerido?.sugerencia }}</span>
+  </div>
+
+  <button class="btn btn-sm rounded-pill d-flex align-items-center justify-content-center gap-2 fw-medium"
+    [ngClass]="pantalla?.categoria === 'Baja' ? 'btn-danger' : 'btn-dark'"
+    (click)="onApply()" [disabled]="isApplyingFinding">
+    <i class="bi" [ngClass]="isApplyingFinding ? 'bi-arrow-repeat spin-icon' : 'bi-plus-circle-fill'"></i>
+    <span>{{ isApplyingFinding ? 'Transfiriendo...' : 'Agregar a la Matriz de Hallazgos' }}</span>
+  </button>
+</div>
+
+<!-- Card: Recomendaciones Generales -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <h6 class="fw-bold mb-2 small text-uppercase text-muted">
+    <i class="bi bi-lightbulb me-1 text-warning"></i> Recomendaciones de Calidad
+  </h6>
+  <ul class="list-unstyled mb-0 small">
+    <li *ngFor="let rec of pantalla?.recomendaciones"
+      class="d-flex align-items-start gap-2 mb-2 text-secondary">
+      <i class="bi bi-check2 text-primary mt-1 flex-shrink-0"></i>
+      <span>{{ rec }}</span>
+    </li>
+  </ul>
+</div>

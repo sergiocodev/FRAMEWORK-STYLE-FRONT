@@ -1,10 +1,11 @@
-import { Component, inject, computed, OnInit } from '@angular/core';
+import { Component, inject, computed, effect, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { DisenoVisualService } from '../../services/diseno-visual.service';
 import { ICON_LIBRARIES } from '../../utils/icon-libraries';
-import { hexToRgb, hexToHsl, hslToHex } from '../../utils/color-utils';
+import { hexToRgb, hexToHsl, hslToHex, contrastRatio } from '../../utils/color-utils';
+import { ensureGoogleFontsLoaded, loadGoogleFont } from '../../utils/typography-algorithms';
 
 @Component({
   selector: 'app-diseno-visual-preview',
@@ -22,9 +23,89 @@ export class DisenoVisualPreviewComponent implements OnInit {
   config = this.disenoVisualService.config;
   iconosPersonales = this.disenoVisualService.iconos;
 
+  constructor() {
+    // Garantiza que las fuentes Google Fonts estén cargadas en el documento de forma inmediata
+    effect(() => {
+      const cfg = this.config();
+      if (cfg) {
+        ensureGoogleFontsLoaded([cfg.fuente_principal, cfg.fuente_secundaria]);
+      }
+    });
+  }
+
   // View state
   currentView: 'tokens' | 'ui' = 'tokens';
   copiedHex: string | null = null;
+  colorCategoryFilter: string = 'all';
+
+  setColorCategoryFilter(filter: string) {
+    this.colorCategoryFilter = filter;
+  }
+
+  // Identificador dinámico del motor cromático activo en el Design System
+  motorColorActivo = computed(() => {
+    const cols = this.colores() || [];
+    if (cols.length === 0) return 'Sin Paleta';
+    const hasM3 = cols.some((c: any) => (c.token_name || '').startsWith('md.sys.color'));
+    const hasMssboa = cols.some((c: any) => (c.token_name || '').startsWith('color.'));
+    if (hasM3 && hasMssboa) return 'Híbrido (M3 + MSSBOA)';
+    if (hasM3) return 'Material Design 3 (HCT)';
+    if (hasMssboa) return 'MSSBOA Bioinspirado';
+    return 'Tokens Personalizados';
+  });
+
+  // Filtro de tokens por capa de diseño para visualización fluida
+  coloresFiltrados = computed(() => {
+    const cols = this.colores() || [];
+    const f = this.colorCategoryFilter;
+    if (f === 'all') return cols;
+
+    return cols.filter((c: any) => {
+      const uso = (c.uso || '').toLowerCase();
+      const token = (c.token_name || '').toLowerCase();
+
+      if (f === 'brand') {
+        return (
+          uso === 'principal' ||
+          uso === 'secundario' ||
+          uso === 'acento' ||
+          token.includes('primary') ||
+          token.includes('secondary') ||
+          token.includes('tertiary')
+        );
+      }
+      if (f === 'surface') {
+        return (
+          uso === 'superficie' ||
+          uso === 'fondo' ||
+          uso === 'borde' ||
+          token.includes('surface') ||
+          token.includes('background') ||
+          token.includes('outline')
+        );
+      }
+      if (f === 'text') {
+        return (
+          uso.includes('texto') ||
+          token.includes('text') ||
+          token.includes('on-')
+        );
+      }
+      if (f === 'semantic') {
+        return (
+          uso === 'éxito' ||
+          uso === 'advertencia' ||
+          uso === 'error' ||
+          uso === 'información' ||
+          token.includes('success') ||
+          token.includes('warning') ||
+          token.includes('error') ||
+          token.includes('info')
+        );
+      }
+      return true;
+    });
+  });
 
   // SaaS Dashboard Interactive States (Elements 01 - 11)
   saasViewportMode: 'desktop' | 'tablet' | 'mobile' = 'desktop';
@@ -90,9 +171,9 @@ export class DisenoVisualPreviewComponent implements OnInit {
 
   get saasSelectedCount(): number {
     return (this.saasSelectedBtn ? 1 : 0) +
-           (this.saasSelectedInput ? 1 : 0) +
-           (this.saasSelectedSwitch ? 1 : 0) +
-           (this.saasSelectedBadge ? 1 : 0);
+      (this.saasSelectedInput ? 1 : 0) +
+      (this.saasSelectedSwitch ? 1 : 0) +
+      (this.saasSelectedBadge ? 1 : 0);
   }
 
   toggleAllSaasRows(event: Event) {
@@ -120,7 +201,7 @@ export class DisenoVisualPreviewComponent implements OnInit {
   exportTab: 'css' | 'tailwind' | 'json' | 'scss' = 'css';
   exportCopied: boolean = false;
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   // --- View Mode Controls ---
   setView(view: 'tokens' | 'ui') {
@@ -202,13 +283,25 @@ export class DisenoVisualPreviewComponent implements OnInit {
   }
 
   getInspectorTokenName(color: any): string {
-    const slug = (color.uso || color.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
+    if (color?.token_name && typeof color.token_name === 'string' && color.token_name.trim()) {
+      return color.token_name;
+    }
+    const slug = (color?.uso || color?.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
     return `color.${slug}`;
   }
 
   getInspectorCssVar(color: any): string {
-    const slug = (color.uso || color.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
-    return `--color-${slug}: ${color.hex_code};`;
+    let slug = '';
+    if (color?.token_name && typeof color.token_name === 'string' && color.token_name.trim()) {
+      slug = color.token_name
+        .trim()
+        .replace(/^md\.sys\.color\./i, 'md-')
+        .replace(/^color\./i, '')
+        .replace(/[\._\s]+/g, '-');
+    } else {
+      slug = (color?.uso || color?.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
+    }
+    return `--color-${slug}: ${color?.hex_code};`;
   }
 
   getInspectorRgb(color: any): string {
@@ -222,15 +315,27 @@ export class DisenoVisualPreviewComponent implements OnInit {
   }
 
   getInspectorTailwind(color: any): string {
-    const slug = (color.uso || color.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
-    return `'${slug}': '${color.hex_code}',`;
+    let slug = '';
+    if (color?.token_name && typeof color.token_name === 'string' && color.token_name.trim()) {
+      slug = color.token_name
+        .trim()
+        .replace(/^md\.sys\.color\./i, 'md_')
+        .replace(/^color\./i, '')
+        .replace(/[\.\-\s]+/g, '_');
+    } else {
+      slug = (color?.uso || color?.nombre || 'color').toLowerCase().replace(/\s+/g, '_');
+    }
+    return `'${slug}': '${color?.hex_code}',`;
   }
 
   getInspectorDtcg(color: any): string {
+    const tokenName = this.getInspectorTokenName(color);
     return JSON.stringify({
-      $value: color.hex_code,
-      $type: 'color',
-      $description: `Token de color para ${color.uso || color.nombre}`
+      [tokenName]: {
+        $value: color?.hex_code,
+        $type: 'color',
+        $description: `Token de diseño para ${color?.nombre || color?.uso || tokenName}`
+      }
     }, null, 2);
   }
 
@@ -275,6 +380,35 @@ export class DisenoVisualPreviewComponent implements OnInit {
     }
   }
 
+  private getColorTokenSlug(c: any, usedSlugs: Set<string>): string {
+    let base = '';
+    if (c.token_name && typeof c.token_name === 'string' && c.token_name.trim()) {
+      base = c.token_name
+        .trim()
+        .replace(/^md\.sys\.color\./i, 'md-')
+        .replace(/^color\./i, '')
+        .replace(/[\._\s]+/g, '-');
+    } else if (c.uso && typeof c.uso === 'string' && c.uso.trim()) {
+      base = c.uso.trim().toLowerCase().replace(/\s+/g, '-');
+    } else if (c.nombre && typeof c.nombre === 'string' && c.nombre.trim()) {
+      base = c.nombre.trim().toLowerCase().replace(/\s+/g, '-');
+    } else {
+      base = 'color';
+    }
+
+    base = base.toLowerCase().replace(/[^a-z0-9\-]/g, '');
+    if (!base) base = 'color';
+
+    let slug = base;
+    let counter = 2;
+    while (usedSlugs.has(slug)) {
+      slug = `${base}-${counter}`;
+      counter++;
+    }
+    usedSlugs.add(slug);
+    return slug;
+  }
+
   generateCssTokens(): string {
     const colors = this.colores() || [];
     const cfg = this.config();
@@ -290,8 +424,9 @@ export class DisenoVisualPreviewComponent implements OnInit {
       '  /* Colores */'
     ];
 
+    const usedSlugs = new Set<string>();
     colors.forEach((c: any) => {
-      const slug = (c.uso || c.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
+      const slug = this.getColorTokenSlug(c, usedSlugs);
       lines.push(`  --color-${slug}: ${c.hex_code};`);
     });
 
@@ -316,9 +451,10 @@ export class DisenoVisualPreviewComponent implements OnInit {
     const colors = this.colores() || [];
     const cfg = this.config();
 
+    const usedSlugs = new Set<string>();
     const colorEntries: string[] = [];
     colors.forEach((c: any) => {
-      const slug = (c.uso || c.nombre || 'color').toLowerCase().replace(/\s+/g, '_');
+      const slug = this.getColorTokenSlug(c, usedSlugs).replace(/-/g, '_');
       colorEntries.push(`        '${slug}': '${c.hex_code}'`);
     });
 
@@ -348,9 +484,10 @@ ${colorEntries.join(',\n')}
     const colors = this.colores() || [];
     const cfg = this.config();
 
+    const usedSlugs = new Set<string>();
     const colorObj: any = {};
     colors.forEach((c: any) => {
-      const slug = (c.uso || c.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
+      const slug = this.getColorTokenSlug(c, usedSlugs);
       colorObj[slug] = {
         $value: c.hex_code,
         $type: 'color',
@@ -383,8 +520,9 @@ ${colorEntries.join(',\n')}
       ''
     ];
 
+    const usedSlugs = new Set<string>();
     colors.forEach((c: any) => {
-      const slug = (c.uso || c.nombre || 'color').toLowerCase().replace(/\s+/g, '-');
+      const slug = this.getColorTokenSlug(c, usedSlugs);
       lines.push(`$color-${slug}: ${c.hex_code};`);
     });
 
@@ -471,9 +609,30 @@ ${colorEntries.join(',\n')}
     const cols = this.colores();
     if (!cols || !cols.length) return fallback;
     const lower = (uso || '').toLowerCase();
+
+    // Priorizar tokens específicos de lectura sobre superficies y fondos para evitar falsos positivos con on-primary
+    if (lower === 'texto principal' || lower === 'text.primary') {
+      const onSurface = cols.find((c: any) =>
+        (c.token_name || '').includes('on-surface') ||
+        (c.token_name || '').includes('text.primary') ||
+        (c.nombre || '').toLowerCase() === 'texto principal'
+      );
+      if (onSurface) return onSurface.hex_code;
+    }
+
+    if (lower === 'texto secundario' || lower === 'text.secondary') {
+      const onSurfaceVariant = cols.find((c: any) =>
+        (c.token_name || '').includes('on-surface-variant') ||
+        (c.token_name || '').includes('text.secondary') ||
+        (c.nombre || '').toLowerCase() === 'texto secundario'
+      );
+      if (onSurfaceVariant) return onSurfaceVariant.hex_code;
+    }
+
     const color = cols.find((c: any) =>
       (c.uso || '').toLowerCase() === lower ||
-      (c.nombre || '').toLowerCase() === lower
+        (c.nombre || '').toLowerCase() === lower ||
+      (c.token_name || '').toLowerCase().includes(lower)
     );
     return color ? color.hex_code : fallback;
   }
@@ -487,6 +646,15 @@ ${colorEntries.join(',\n')}
   get coloresPersonalizados(): any[] {
     const cols = this.colores() || [];
     return cols.filter((c: any) => (c.uso || '').toLowerCase() === 'personalizado');
+  }
+
+  getOnColor(bgHex: string, preferredTokenPattern: string = 'on-primary'): string {
+    const cols = this.colores() || [];
+    const found = cols.find((c: any) =>
+      (c.token_name || '').toLowerCase().includes(preferredTokenPattern.toLowerCase())
+    );
+    if (found) return found.hex_code;
+    return contrastRatio('#FFFFFF', bgHex) >= 4.5 ? '#FFFFFF' : '#0F172A';
   }
 
   get previewStyles() {
@@ -513,6 +681,9 @@ ${colorEntries.join(',\n')}
     const kpiColSpan = Math.max(1, Math.floor(gridColumns / 4));
     const halfColSpan = Math.max(1, Math.floor(gridColumns / 2));
 
+    const onPrimaryHex = this.getOnColor(primaryHex, 'on-primary');
+    const onSecondaryHex = this.getOnColor(secondaryHex, 'on-secondary');
+
     return {
       '--preview-font-primary': `'${cfg?.fuente_principal || 'Inter'}', sans-serif`,
       '--preview-font-secondary': `'${cfg?.fuente_secundaria || 'Inter'}', sans-serif`,
@@ -530,8 +701,10 @@ ${colorEntries.join(',\n')}
       '--preview-icon-stroke': `${cfg?.grosor_iconos || 1.5}px`,
       '--preview-primary-color': primaryHex,
       '--preview-primary-rgb': `${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}`,
+      '--preview-on-primary-color': onPrimaryHex,
       '--preview-secondary-color': secondaryHex,
       '--preview-secondary-rgb': `${secondaryRgb.r}, ${secondaryRgb.g}, ${secondaryRgb.b}`,
+      '--preview-on-secondary-color': onSecondaryHex,
       '--preview-accent-color': accentHex,
       '--preview-accent-rgb': `${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}`,
       '--preview-bg-color': this.getColor('Fondo', '#f8fafc'),
@@ -547,11 +720,7 @@ ${colorEntries.join(',\n')}
       '--preview-error-color': errorHex,
       '--preview-error-rgb': `${errorRgb.r}, ${errorRgb.g}, ${errorRgb.b}`,
       '--preview-info-color': infoHex,
-      '--preview-info-rgb': `${infoRgb.r}, ${infoRgb.g}, ${infoRgb.b}`,
-      'font-family': `var(--preview-font-secondary)`,
-      'background-color': 'var(--preview-bg-color)',
-      'color': 'var(--preview-text-color)',
-      'border-radius': `var(--preview-radius-base)`
+      '--preview-info-rgb': `${infoRgb.r}, ${infoRgb.g}, ${infoRgb.b}`
     };
   }
 

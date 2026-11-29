@@ -1,26 +1,12 @@
 <!-- ESPACIADO, LAYOUT Y FORMA -->
 <div class="mb-5">
-  <div class="d-flex justify-content-between align-items-end border-bottom pb-3 mb-4">
+  <div class="border-bottom pb-3">
     <div>
       <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-          class="bi bi-distribute-horizontal text-primary-blue" viewBox="0 0 16 16">
-          <path fill-rule="evenodd"
-            d="M14.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 1 0v-13a.5.5 0 0 0-.5-.5m-13 0a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 1 0v-13a.5.5 0 0 0-.5-.5" />
-          <path d="M6 13a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" />
-        </svg>
         Espaciado, Forma y Grids
       </h5>
       <div class="text-muted small mt-1">Configura la escala geométrica, márgenes y la grilla base de diseño.</div>
     </div>
-    <button class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-medium shadow-sm"
-      (click)="resetearEscalaEspaciado()">
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="me-1" viewBox="0 0 16 16">
-        <path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2v1z"/>
-        <path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466z"/>
-      </svg>
-      Resetear a Estándar
-    </button>
   </div>
 
   <!-- Validador Estético: Sistema de 8 Puntos -->
@@ -135,8 +121,10 @@
               <li>
                 <h6 class="dropdown-header text-primary fw-bold">Proporciones Matemáticas</h6>
               </li>
-              <li><a class="dropdown-item cursor-pointer" (click)="aplicarProporcionAurea()"><span class="me-2 text-muted">📐</span>Proporción Áurea (8 Col)</a></li>
-              <li><a class="dropdown-item cursor-pointer" (click)="aplicarReglaTercios()"><span class="me-2 text-muted">🔲</span>Regla de los Tercios (12 Col)</a></li>
+              <li><a class="dropdown-item cursor-pointer" (click)="aplicarProporcionAurea()"><span
+                    class="me-2 text-muted">📐</span>Proporción Áurea (8 Col)</a></li>
+              <li><a class="dropdown-item cursor-pointer" (click)="aplicarReglaTercios()"><span
+                    class="me-2 text-muted">🔲</span>Regla de los Tercios (12 Col)</a></li>
             </ul>
           </div>
         </div>
@@ -186,4 +174,3 @@
     </div>
   </div>
 </div>
-

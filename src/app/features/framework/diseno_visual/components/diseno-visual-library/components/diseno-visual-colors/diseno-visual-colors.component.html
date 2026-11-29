@@ -2,28 +2,92 @@
 <div class="bg-white rounded p-4 mb-4 shadow-sm border border-light">
   <div class="d-flex justify-content-between align-items-center mb-1">
     <h6 class="fw-bold d-flex align-items-center gap-2 mb-0">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="text-primary-blue"
-        viewBox="0 0 16 16">
-        <path
-          d="M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm4 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5.5 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm.5 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />
-        <path
-          d="M16 8c0 3.15-1.866 2.585-3.567 2.07C11.42 9.763 10.465 9.473 10 10c-.603.683-.475 1.819-.351 2.92C9.826 14.495 9.996 16 8 16a8 8 0 1 1 8-8zm-8 7c.611 0 .654-.171.655-.176.078-.146.124-.464.07-1.119-.014-.168-.037-.37-.061-.591-.052-.464-.112-1.005-.118-1.462-.01-.707.083-1.61.704-2.314.369-.417.845-.578 1.272-.618.404-.038.812.026 1.16.104.343.077.702.186 1.025.284l.028.008c.346.105.658.199.953.266.653.148.904.083.991.024C14.717 9.38 15 9.161 15 8a7 7 0 1 0-7 7z" />
-      </svg>
       Paleta de colores
     </h6>
-    <button class="btn btn-sm text-white d-flex align-items-center gap-2 shadow-sm rounded-2 px-3 fw-medium"
-      style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border: none;" (click)="abrirModalMSSBOA()">
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path
-          d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-        <path d="M5 3v4" />
-        <path d="M19 17v4" />
-        <path d="M3 5h4" />
-        <path d="M17 19h4" />
-      </svg>
-      Generar Paleta con MSSBOA
-    </button>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <!-- Selector Unificado de Motores de Generación y Optimización de Paletas -->
+      <div class="dropdown position-relative">
+        <button
+          class="btn btn-sm text-white d-flex align-items-center gap-2 shadow-sm rounded-2 px-3 fw-medium dropdown-toggle"
+          type="button" (click)="$event.stopPropagation(); toggleGeneradoresDropdown()"
+          style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border: 1px solid rgba(255,255,255,0.15);"
+          aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-info">
+            <path
+              d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+            <path d="M5 3v4" />
+            <path d="M19 17v4" />
+            <path d="M3 5h4" />
+            <path d="M17 19h4" />
+          </svg>
+          <span>Generar o Calibrar Paleta</span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 p-2 mt-2"
+          [class.show]="showGeneradoresDropdown"
+          style="min-width: 350px; right: 0 !important; left: auto !important; z-index: 1055; background-color: #ffffff; border: 1px solid #e2e8f0 !important;"
+          (click)="$event.stopPropagation()">
+          <li class="px-2 py-1 mb-1 border-bottom">
+            <span class="text-muted fw-bold"
+              style="font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase;">
+              Motores de Color Disponibles
+            </span>
+          </li>
+          <li>
+            <button type="button" class="dropdown-item rounded-2 p-2 d-flex align-items-start gap-2 mb-1"
+              (click)="abrirModalMaterialYou()">
+              <div class="rounded-2 text-white flex-shrink-0 mt-1 shadow-xs"
+                style="background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                  <path d="M2 12h20" />
+                </svg>
+              </div>
+              <div class="overflow-hidden">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-semibold text-dark" style="font-size: 0.82rem;">Material Design 3 (M3)</span>
+                  <span class="badge bg-info-subtle text-info-emphasis border rounded-pill px-1 py-0"
+                    style="font-size: 0.62rem;">Google HCT</span>
+                </div>
+                <p class="text-muted mb-0 small" style="font-size: 0.72rem; line-height: 1.25;">
+                  Extrae paletas dinámicas desde logotipos/imágenes y genera escalas tonales completas (0 a 100).
+                </p>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="dropdown-item rounded-2 p-2 d-flex align-items-start gap-2"
+              (click)="abrirModalMSSBOA()">
+              <div class="rounded-2 text-white flex-shrink-0 mt-1 shadow-xs"
+                style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                  <path d="M5 3v4" />
+                  <path d="M19 17v4" />
+                  <path d="M3 5h4" />
+                  <path d="M17 19h4" />
+                </svg>
+              </div>
+              <div class="overflow-hidden">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-semibold text-dark" style="font-size: 0.82rem;">Optimizador MSSBOA</span>
+                  <span class="badge bg-warning-subtle text-warning-emphasis border rounded-pill px-1 py-0"
+                    style="font-size: 0.62rem;">Bioinspirado</span>
+                </div>
+                <p class="text-muted mb-0 small" style="font-size: 0.72rem; line-height: 1.25;">
+                  Equilibrio geométrico de Matsuda con contraste WCAG garantizado y los 12 roles web canónicos.
+                </p>
+              </div>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
   <div class="text-muted small mb-4">Define los colores principales de tu interfaz y verifica el contraste y la
     accesibilidad.</div>
@@ -50,78 +114,78 @@
   </div>
 
   <div class="row gx-3 align-items-stretch">
-        <!-- Color Cards (4 por fila) -->
-        <div class="col-md-3 col-sm-6 mb-4" *ngFor="let color of colores()">
-          <div class="card h-100 border-light shadow-sm rounded-4 overflow-hidden">
-            <div class="color-swatch-header p-2 position-relative d-flex flex-column justify-content-end"
-              [style.background-color]="color.hex_code" style="height: 85px;">
-              <button
-                class="btn btn-sm position-absolute top-0 end-0 m-1 text-white border-0 opacity-75 hover-opacity-100 p-1"
-                (click)="abrirModalEliminar(color)" title="Eliminar"
-                [style.color]="contrastRatio(color.hex_code, '#ffffff') > 2.5 ? '#ffffff' : '#000000'">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                  <path
-                    d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z" />
-                  <path fill-rule="evenodd"
-                    d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z" />
-                </svg>
-              </button>
-              <div class="fw-bold font-monospace" style="font-size: 0.85rem;"
-                [style.color]="contrastRatio(color.hex_code, '#ffffff') > 2.5 ? '#ffffff' : '#000000'">
-                {{color.hex_code}}</div>
-            </div>
-            <div class="card-body p-2 d-flex flex-column justify-content-between">
-              <div>
-                <div class="mb-2">
-                  <div class="fw-bold text-dark text-truncate" style="font-size: 0.85rem;" [title]="color.nombre">
-                    {{color.nombre}}
-                  </div>
-                  <div class="mt-1">
-                    <span class="badge bg-light text-primary-blue border rounded-pill px-2 py-0 fw-normal text-truncate d-inline-block"
-                      style="font-size: 0.65rem; border-color: #e2e8f0 !important; background-color: #f1f5f9 !important; max-width: 100%;"
-                      [title]="color.token_name || 'color.token'">
-                      {{color.token_name || 'color.token'}}
-                    </span>
-                  </div>
-                </div>
-                <div class="d-flex align-items-center mb-2 border rounded px-2 py-1">
-                  <div class="rounded-circle me-1 flex-shrink-0 border" [style.background-color]="color.hex_code"
-                    style="width: 12px; height: 12px;"></div>
-                  <select class="form-select form-select-sm text-muted border-0 shadow-none p-0 w-100"
-                    style="font-size: 0.75rem;"
-                    [(ngModel)]="color.uso" (change)="actualizarUsoColor(color)">
-                    <option *ngFor="let rol of rolesDisponibles" [value]="rol">{{rol}}</option>
-                  </select>
-                </div>
-              </div>
-              <button class="btn btn-outline-secondary btn-sm px-2 py-1 d-flex align-items-center justify-content-center gap-1 w-100 mt-1"
-                style="font-size: 0.75rem;"
-                (click)="abrirModalColor(color)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
-                  <path
-                    d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z" />
-                </svg>
-                Editar
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Agregar Color card (4 por fila) -->
-        <div class="col-md-3 col-sm-6 mb-4">
-          <div
-            class="card h-100 dash-border bg-white cursor-pointer d-flex flex-column align-items-center justify-content-center py-4"
-            (click)="abrirModalColor()" style="border-radius: 0.75rem; min-height: 180px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor"
-              class="mb-2 text-primary-blue" viewBox="0 0 16 16">
+    <!-- Color Cards (4 por fila) -->
+    <div class="col-md-3 col-sm-6 mb-4" *ngFor="let color of colores()">
+      <div class="card h-100 border-light shadow-sm rounded-4 overflow-hidden">
+        <div class="color-swatch-header p-2 position-relative d-flex flex-column justify-content-end"
+          [style.background-color]="color.hex_code" style="height: 85px;">
+          <button
+            class="btn btn-sm position-absolute top-0 end-0 m-1 text-white border-0 opacity-75 hover-opacity-100 p-1"
+            (click)="abrirModalEliminar(color)" title="Eliminar"
+            [style.color]="contrastRatio(color.hex_code, '#ffffff') > 2.5 ? '#ffffff' : '#000000'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
               <path
-                d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z" />
+                d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z" />
+              <path fill-rule="evenodd"
+                d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z" />
             </svg>
-            <span class="text-primary-blue fw-bold small">Agregar color</span>
+          </button>
+          <div class="fw-bold font-monospace" style="font-size: 0.85rem;"
+            [style.color]="contrastRatio(color.hex_code, '#ffffff') > 2.5 ? '#ffffff' : '#000000'">
+            {{color.hex_code}}</div>
+        </div>
+        <div class="card-body p-2 d-flex flex-column justify-content-between">
+          <div>
+            <div class="mb-2">
+              <div class="fw-bold text-dark text-truncate" style="font-size: 0.85rem;" [title]="color.nombre">
+                {{color.nombre}}
+              </div>
+              <div class="mt-1">
+                <span
+                  class="badge bg-light text-primary-blue border rounded-pill px-2 py-0 fw-normal text-truncate d-inline-block"
+                  style="font-size: 0.65rem; border-color: #e2e8f0 !important; background-color: #f1f5f9 !important; max-width: 100%;"
+                  [title]="color.token_name || 'color.token'">
+                  {{color.token_name || 'color.token'}}
+                </span>
+              </div>
+            </div>
+            <div class="d-flex align-items-center mb-2 border rounded px-2 py-1">
+              <div class="rounded-circle me-1 flex-shrink-0 border" [style.background-color]="color.hex_code"
+                style="width: 12px; height: 12px;"></div>
+              <select class="form-select form-select-sm text-muted border-0 shadow-none p-0 w-100"
+                style="font-size: 0.75rem;" [(ngModel)]="color.uso" (change)="actualizarUsoColor(color)">
+                <option *ngFor="let rol of rolesDisponibles" [value]="rol">{{rol}}</option>
+              </select>
+            </div>
           </div>
+          <button
+            class="btn btn-outline-secondary btn-sm px-2 py-1 d-flex align-items-center justify-content-center gap-1 w-100 mt-1"
+            style="font-size: 0.75rem;" (click)="abrirModalColor(color)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+              <path
+                d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z" />
+            </svg>
+            Editar
+          </button>
         </div>
       </div>
     </div>
+
+    <!-- Agregar Color card (4 por fila) -->
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div
+        class="card h-100 dash-border bg-white cursor-pointer d-flex flex-column align-items-center justify-content-center py-4"
+        (click)="abrirModalColor()" style="border-radius: 0.75rem; min-height: 180px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor"
+          class="mb-2 text-primary-blue" viewBox="0 0 16 16">
+          <path
+            d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z" />
+        </svg>
+        <span class="text-primary-blue fw-bold small">Agregar color</span>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Modales -->
 <!-- Modal Agregar/Editar Color -->
@@ -510,7 +574,8 @@
               Maqueta de Interfaz en Vivo (Comprobación de Jerarquía y Estética)
             </h6>
             <p class="text-muted small mb-3" style="font-size: 0.78rem;">
-              Verificación directa de cómo interactúan las superficies, bordes, estados semánticos y textos generados por MSSBOA.
+              Verificación directa de cómo interactúan las superficies, bordes, estados semánticos y textos generados
+              por MSSBOA.
             </p>
 
             <!-- Dynamic UI Canvas -->
@@ -587,7 +652,8 @@
                       </div>
                       <p class="small mb-0" [style.color]="mssboaResult.colores[7].hex_code || '#64748B'"
                         style="font-size: 0.75rem;">
-                        12 Tokens de sistema calibrados en equilibrio cromático multiobjetivo mediante el algoritmo MSSBOA.
+                        12 Tokens de sistema calibrados en equilibrio cromático multiobjetivo mediante el algoritmo
+                        MSSBOA.
                       </p>
                     </div>
                     <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center"
@@ -653,3 +719,392 @@
   </div>
 </div>
 
+<!-- ======================================================== -->
+<!-- MODAL: MOTOR MATERIAL DESIGN 3 (MATERIAL YOU / HCT)      -->
+<!-- ======================================================== -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="showMaterialYouModal"
+  style="background-color: rgba(15, 23, 42, 0.65); z-index: 1060; backdrop-filter: blur(4px);">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
+
+      <!-- Modal Header with Teal/Blue Gradient -->
+      <div class="modal-header border-0 text-white px-4 py-3"
+        style="background: linear-gradient(135deg, #042f2e 0%, #0f766e 50%, #0369a1 100%);">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-3 p-2 bg-white bg-opacity-10 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-info">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </svg>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h5 class="modal-title fw-bold mb-0 text-white" style="font-size: 1.15rem;">Motor de Color Material Design
+                3 (Material You)</h5>
+              <span class="badge rounded-pill bg-info text-dark fw-semibold px-2 py-0"
+                style="font-size: 0.68rem;">Google HCT &bull; Algoritmo Perceptual CAM16</span>
+            </div>
+            <p class="text-white-50 small mb-0" style="font-size: 0.78rem;">
+              Genera tokens de diseño accesibles (WCAG) y escalas tonales dinámicas a partir de un color semilla o
+              logotipo.
+            </p>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalMaterialYou()"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body p-4 bg-light bg-opacity-50">
+
+        <!-- Param Controls Card -->
+        <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
+          <div class="row g-3 align-items-end">
+
+            <!-- Base Color Picker -->
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold text-secondary mb-1 d-flex justify-content-between">
+                <span>Color Semilla / Ancla</span>
+                <span class="text-muted font-monospace" style="font-size: 0.75rem;">{{ myBaseHex }}</span>
+              </label>
+              <div class="d-flex align-items-center gap-2">
+                <input type="color" class="form-control form-control-color border-0 p-1 rounded-2 shadow-sm"
+                  style="width: 42px; height: 38px; cursor: pointer;" [(ngModel)]="myBaseHex"
+                  (change)="ejecutarMaterialYou()">
+                <input type="text" class="form-control form-control-sm font-monospace uppercase" [(ngModel)]="myBaseHex"
+                  (change)="ejecutarMaterialYou()" placeholder="#2563EB" style="max-width: 100px;">
+              </div>
+              <!-- Quick Brand Color pills -->
+              <div class="d-flex align-items-center gap-1 mt-1 flex-wrap" *ngIf="colores().length > 0">
+                <span class="text-muted" style="font-size: 0.65rem;">Sugeridos:</span>
+                <button *ngFor="let c of colores().slice(0, 4)" type="button"
+                  class="btn p-0 rounded-circle border shadow-xs" [style.background-color]="c.hex_code"
+                  style="width: 16px; height: 16px;" [title]="c.nombre + ' (' + c.hex_code + ')'"
+                  (click)="onSelectMaterialYouBase(c.hex_code)">
+                </button>
+              </div>
+            </div>
+
+            <!-- Image / Logo Upload -->
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold text-secondary mb-1">
+                Extraer desde Imagen / Logo
+              </label>
+              <div class="d-flex align-items-center gap-2">
+                <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 mb-0 w-100"
+                  style="font-size: 0.78rem;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor"
+                    viewBox="0 0 16 16">
+                    <path
+                      d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
+                    <path
+                      d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z" />
+                  </svg>
+                  <span class="text-truncate">{{ myImageFileName || 'Subir Logo / Fondo' }}</span>
+                  <input type="file" accept="image/*" class="d-none" (change)="onUploadBrandImage($event)">
+                </label>
+                <button *ngIf="myImageBase64" type="button" class="btn btn-sm btn-outline-danger p-1"
+                  title="Quitar imagen" (click)="limpiarImagen()">
+                  &times;
+                </button>
+              </div>
+            </div>
+
+            <!-- Scheme Variant Selector -->
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold text-secondary mb-1">Variante M3</label>
+              <select class="form-select form-select-sm shadow-xs" [(ngModel)]="myVariant"
+                (change)="ejecutarMaterialYou()">
+                <option *ngFor="let v of myVariants" [value]="v.id">{{ v.label }}</option>
+              </select>
+            </div>
+
+            <!-- Theme Mode -->
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold text-secondary mb-1">Tema UI</label>
+              <div class="btn-group w-100 btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="myTheme" id="myLight" value="light"
+                  [(ngModel)]="myThemeMode" (change)="ejecutarMaterialYou()">
+                <label class="btn btn-outline-secondary" for="myLight">Claro</label>
+
+                <input type="radio" class="btn-check" name="myTheme" id="myDark" value="dark" [(ngModel)]="myThemeMode"
+                  (change)="ejecutarMaterialYou()">
+                <label class="btn btn-outline-secondary" for="myDark">Oscuro</label>
+              </div>
+            </div>
+
+            <!-- Contrast Level -->
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold text-secondary mb-1">Nivel Contraste</label>
+              <select class="form-select form-select-sm shadow-xs" [(ngModel)]="myContrastLevel"
+                (change)="ejecutarMaterialYou()">
+                <option *ngFor="let c of myContrastOptions" [value]="c.val">{{ c.label }}</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Alert messages -->
+        <div
+          class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 small rounded-3 mb-3 border-0 shadow-sm"
+          *ngIf="myFeedbackMessage">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="text-success"
+            viewBox="0 0 16 16">
+            <path
+              d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+          </svg>
+          <span>{{ myFeedbackMessage }}</span>
+        </div>
+
+        <!-- Loading State Indicator -->
+        <div class="card border-0 shadow-sm rounded-3 p-5 text-center bg-white" *ngIf="myIsGenerating">
+          <div class="spinner-grow text-info mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+          <h6 class="fw-bold mb-1 text-dark">Calculando Esquema Material Design 3 (HCT)</h6>
+          <p class="text-muted small mb-0">
+            Traduciendo coordenadas en el espacio CAM16 perceptual y calculando las paletas tonales...
+          </p>
+        </div>
+
+        <!-- Material You Results View -->
+        <div *ngIf="!myIsGenerating && myResult" class="d-flex flex-column gap-3">
+
+          <!-- HCT Perceptual Metrics Card -->
+          <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-3 col-6 border-end">
+                <div class="text-muted small fw-medium" style="font-size: 0.7rem;">COLOR SEMILLA DETECTADO</div>
+                <div class="d-flex align-items-center gap-2 mt-1">
+                  <div class="rounded-circle border shadow-xs" [style.background-color]="myResult.source_hex"
+                    style="width: 22px; height: 22px;"></div>
+                  <span class="fw-bold font-monospace text-dark" style="font-size: 0.95rem;">{{ myResult.source_hex
+                    }}</span>
+                </div>
+              </div>
+
+              <div class="col-md-3 col-6 border-end">
+                <div class="text-muted small fw-medium" style="font-size: 0.7rem;">COORDENADAS HCT (CAM16)</div>
+                <div class="d-flex align-items-baseline gap-2 mt-1">
+                  <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.75rem;">H: {{
+                    myResult.hct.hue }}&deg;</span>
+                  <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.75rem;">C: {{
+                    myResult.hct.chroma }}</span>
+                  <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.75rem;">T: {{
+                    myResult.hct.tone }}%</span>
+                </div>
+              </div>
+
+              <div class="col-md-3 col-6 border-end">
+                <div class="text-muted small fw-medium" style="font-size: 0.7rem;">ESQUEMA DINÁMICO &bull; MODO</div>
+                <div class="d-flex align-items-center gap-2 mt-1">
+                  <span class="badge bg-primary-subtle text-primary border-0 rounded-pill px-2"
+                    style="font-size: 0.75rem;">
+                    {{ myResult.variant }}
+                  </span>
+                  <span class="badge bg-secondary-subtle text-secondary border-0 rounded-pill px-2"
+                    style="font-size: 0.75rem;">
+                    {{ myResult.mode | titlecase }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-md-3 col-6">
+                <div class="text-muted small fw-medium" style="font-size: 0.7rem;">GARANTÍA DE ACCESIBILIDAD</div>
+                <div class="d-flex align-items-center gap-1 mt-1 text-success fw-bold small">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                    viewBox="0 0 16 16">
+                    <path
+                      d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z" />
+                  </svg>
+                  <span>WCAG Compliant (Delta Tonal)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs: Tokens vs Tonal Palettes -->
+          <div class="d-flex align-items-center justify-content-between border-bottom pb-2">
+            <ul class="nav nav-pills gap-2">
+              <li class="nav-item">
+                <button class="nav-link btn-sm py-1 px-3" [class.active]="myActiveTab === 'tokens'"
+                  (click)="myActiveTab = 'tokens'">
+                  Tokens del Sistema UI ({{ myResult.colores.length }})
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link btn-sm py-1 px-3" [class.active]="myActiveTab === 'tonal'"
+                  (click)="myActiveTab = 'tonal'">
+                  Paletas Tonales HCT (0 a 100)
+                </button>
+              </li>
+            </ul>
+
+            <span class="text-muted small" style="font-size: 0.75rem;">
+              Tokens listos para inyección en el Design System
+            </span>
+          </div>
+
+          <!-- TAB 1: SYSTEM TOKENS VIEW -->
+          <div *ngIf="myActiveTab === 'tokens'" class="row g-2">
+            <div class="col-md-4 col-sm-6" *ngFor="let t of myResult.colores">
+              <div class="card border rounded-3 p-2 h-100 bg-white shadow-xs d-flex flex-row align-items-center gap-2">
+                <div class="rounded-2 shadow-xs border flex-shrink-0" [style.background-color]="t.hex_code"
+                  style="width: 38px; height: 38px;"></div>
+                <div class="flex-grow-1 overflow-hidden">
+                  <div class="d-flex align-items-center justify-content-between mb-0">
+                    <span class="fw-bold text-dark text-truncate small" [title]="t.nombre">{{ t.nombre }}</span>
+                    <span class="font-monospace fw-semibold text-secondary" style="font-size: 0.72rem;">{{ t.hex_code
+                      }}</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-1 mt-1">
+                    <span class="badge bg-light text-muted border font-monospace text-truncate px-1 py-0"
+                      style="font-size: 0.62rem; max-width: 140px;" [title]="t.token_name">
+                      {{ t.token_name }}
+                    </span>
+                    <span class="badge bg-primary-subtle text-primary border-0 rounded-pill px-1 py-0 ms-auto"
+                      style="font-size: 0.62rem;">
+                      {{ t.uso }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: TONAL PALETTES STRIPS -->
+          <div *ngIf="myActiveTab === 'tonal' && myResult.tonal_palettes"
+            class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+            <div class="d-flex flex-column gap-3">
+              <div *ngFor="let palName of getTonalPalettesKeys()">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold small text-uppercase" style="font-size: 0.78rem;">Paleta {{ palName | titlecase
+                    }}</span>
+                  <span class="text-muted font-monospace" style="font-size: 0.68rem;">Tono 0 (Negro) &rarr; Tono 100
+                    (Blanco)</span>
+                </div>
+                <div class="d-flex rounded-2 overflow-hidden border shadow-xs" style="height: 34px;">
+                  <div *ngFor="let tone of myTonalKeys"
+                    class="flex-grow-1 d-flex flex-column align-items-center justify-content-center cursor-pointer position-relative"
+                    [style.background-color]="myResult.tonal_palettes[palName][tone]"
+                    [title]="palName + ' Tone ' + tone + ' (' + myResult.tonal_palettes[palName][tone] + ')'">
+                    <span style="font-size: 0.58rem; font-weight: 600;"
+                      [style.color]="contrastRatio(myResult.tonal_palettes[palName][tone], '#ffffff') > 2.5 ? '#ffffff' : '#000000'">
+                      {{ tone }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- UI Interactive Preview Card (Mockup de Componentes) -->
+          <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+            <h6 class="fw-bold text-dark mb-2" style="font-size: 0.85rem;">Vista Previa de Componentes en Vivo (Material
+              You)</h6>
+            <div class="p-4 rounded-3 border" [style.background-color]="getTokenHex('surface', '#FAF8FE')">
+              <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                  <div class="card border-0 shadow-sm p-3 rounded-3"
+                    [style.background-color]="getTokenHex('surface_container', '#EEEDF6')">
+                    <span class="fw-bold small mb-1" [style.color]="getTokenHex('on_surface', '#1B1B1F')">
+                      Tarjeta de Superficie Elevada
+                    </span>
+                    <p class="small mb-3" style="font-size: 0.78rem;"
+                      [style.color]="getTokenHex('on_surface_variant', '#45464F')">
+                      El contraste y la legibilidad de este texto sobre la superficie se han ajustado automáticamente
+                      mediante el tono HCT.
+                    </p>
+                    <div class="d-flex align-items-center gap-2">
+                      <button class="btn btn-sm fw-semibold shadow-xs border-0 px-3 py-1"
+                        [style.background-color]="getTokenHex('primary', '#4F5D8C')"
+                        [style.color]="getTokenHex('on_primary', '#FAF8FF')">
+                        Acción Primaria
+                      </button>
+                      <button class="btn btn-sm fw-semibold shadow-xs border-0 px-3 py-1"
+                        [style.background-color]="getTokenHex('primary_container', '#B3C2F7')"
+                        [style.color]="getTokenHex('on_primary_container', '#2D3C68')">
+                        Contenedor
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex flex-column gap-2">
+                    <div class="p-2 rounded-2 border d-flex justify-content-between align-items-center"
+                      [style.border-color]="getTokenHex('outline', '#797A84')"
+                      [style.background-color]="getTokenHex('surface_container_highest', '#FAF8FE')">
+                      <span class="small font-monospace" [style.color]="getTokenHex('on_surface', '#1B1B1F')">
+                        Campo de Entrada / Input
+                      </span>
+                      <span class="badge border-0" [style.background-color]="getTokenHex('secondary', '#595E72')"
+                        [style.color]="getTokenHex('on_secondary', '#FAF8FF')">
+                        Secundario
+                      </span>
+                    </div>
+
+                    <div class="p-2 rounded-2 d-flex justify-content-between align-items-center"
+                      [style.background-color]="getTokenHex('tertiary', '#6D567F')"
+                      [style.color]="getTokenHex('on_tertiary', '#FFF6FE')">
+                      <span class="small fw-semibold">Alerta / Terciario</span>
+                      <span class="badge bg-white bg-opacity-25" style="font-size: 0.65rem;">M3 Tonal</span>
+                    </div>
+
+                    <div class="p-2 rounded-2 d-flex justify-content-between align-items-center"
+                      [style.background-color]="getTokenHex('error', '#A83836')"
+                      [style.color]="getTokenHex('on_error', '#FFF7F6')">
+                      <span class="small fw-semibold">Estado de Error / Alerta Crítica</span>
+                      <span class="badge bg-white bg-opacity-25" style="font-size: 0.65rem;">Error Tonal</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Application Options -->
+          <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div>
+                <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.9rem;">Modo de Inserción en el Design System</h6>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="myApplyMode" id="myApplyReplace" value="replace"
+                      [(ngModel)]="myApplyMode">
+                    <label class="form-check-label small" for="myApplyReplace">
+                      <strong>Reemplazar paleta activa</strong> (Recomendado para tokens completos Material 3)
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="myApplyMode" id="myApplyAppend" value="append"
+                      [(ngModel)]="myApplyMode">
+                    <label class="form-check-label small" for="myApplyAppend">
+                      Añadir como nuevos tokens adicionales
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer bg-white border-top px-4 py-3 d-flex justify-content-between">
+        <button type="button" class="btn btn-outline-secondary px-4" (click)="cerrarModalMaterialYou()">Cerrar</button>
+        <button type="button" class="btn btn-success d-flex align-items-center gap-2 px-4 shadow-sm fw-semibold"
+          [disabled]="!myResult || myIsGenerating" (click)="aplicarPaletaMaterialYou()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path
+              d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z" />
+          </svg>
+          Aplicar al Design System
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

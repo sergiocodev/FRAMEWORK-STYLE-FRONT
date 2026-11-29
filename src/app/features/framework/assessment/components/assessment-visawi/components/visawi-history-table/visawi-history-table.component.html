@@ -1,0 +1,164 @@
+<div class="row g-4 mt-1">
+  <div class="col-12">
+    <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+          <div class="card-icon"
+            style="width: 42px; height: 42px; background: rgba(16, 185, 129, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; border-radius: 12px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+          </div>
+          <div>
+            <h5 class="fw-bold fs-6 text-dark mb-0">Historial de Evaluaciones VisAWI Registradas</h5>
+            <p class="text-muted small mb-0">
+              Respuestas de participantes guardadas. Los promedios se calculan automáticamente y actualizan el Radar.
+            </p>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-medium">
+            {{ encuestas.length }} Evaluaciones Guardadas
+          </span>
+          <button class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1 px-3 py-2 rounded-3"
+            (click)="copyUrl.emit()" title="Copiar enlace para que usuarios externos respondan">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>Copiar Link Público</span>
+          </button>
+          <button
+            class="btn btn-sm btn-primary d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-white border-0"
+            (click)="openSurvey.emit()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span class="fw-semibold">Nueva Evaluación (Presencial)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table of Surveys -->
+      @if (encuestas && encuestas.length > 0) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light text-muted small">
+            <tr>
+              <th scope="col" style="width: 60px;">N°</th>
+              <th scope="col">Participante Anónimo</th>
+              <th scope="col">Fecha de Envío</th>
+              <th scope="col" class="text-center">Simplicidad</th>
+              <th scope="col" class="text-center">Claridad</th>
+              <th scope="col" class="text-center">Diversidad</th>
+              <th scope="col" class="text-center">Armonía</th>
+              <th scope="col" class="text-center">Score Global</th>
+              <th scope="col" class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (encuesta of encuestas; track encuesta.id) {
+            <tr>
+              <td class="text-muted small fw-bold">{{ encuesta.id }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-circle small bg-light text-muted border">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-dark">Participante Anónimo #{{ encuesta.id }}</div>
+                    <div class="text-muted small" style="font-size: 0.75rem;">Evaluación VisAWI Anónima</div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-muted small">
+                {{ encuesta.creado_en ? (encuesta.creado_en | date:'dd/MM/yyyy, hh:mm a') : 'Reciente' }}
+              </td>
+              <td class="text-center">
+                <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_simplicidad).badgeClass">
+                  {{ encuesta.score_simplicidad }} / 7.0
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_claridad).badgeClass">
+                  {{ encuesta.score_claridad }} / 7.0
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_diversidad).badgeClass">
+                  {{ encuesta.score_diversidad }} / 7.0
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_armonia).badgeClass">
+                  {{ encuesta.score_armonia }} / 7.0
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="fw-bold fs-6 text-dark">{{ encuesta.score_global }}</span>
+                <span class="text-muted small" style="font-size: 0.72rem;">/ 7.0</span>
+              </td>
+              <td class="text-end">
+                <div class="d-flex align-items-center justify-content-end gap-1">
+                  <button class="btn btn-sm btn-outline-primary py-1 px-2 d-inline-flex align-items-center gap-1"
+                    (click)="viewDetails.emit(encuesta)" title="Ver respuestas individuales de los 18 ítems">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Detalle</span>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger py-1 px-2 d-inline-flex align-items-center gap-1"
+                    (click)="onDelete(encuesta.id, $event)" [disabled]="isDeletingSurveyId === encuesta.id"
+                    title="Eliminar este registro de la base de datos">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18" />
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <div class="text-center py-5 px-3 bg-light rounded-3 border border-dashed">
+        <div class="mb-3 text-muted">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="opacity-50">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+        </div>
+        <h6 class="fw-bold text-dark mb-1">Aún no hay evaluaciones registradas</h6>
+        <p class="text-muted small mb-3" style="max-width: 520px; margin: 0 auto;">
+          Responde el cuestionario psicométrico oficial con las opiniones de tus evaluadores. Cada respuesta se almacena y calcula los promedios del Radar en tiempo real.
+        </p>
+        <button
+          class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 text-white rounded-3 border-0"
+          (click)="openSurvey.emit()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span class="fw-semibold">Registrar Primera Evaluación VisAWI</span>
+        </button>
+      </div>
+      }
+    </div>
+  </div>
+</div>

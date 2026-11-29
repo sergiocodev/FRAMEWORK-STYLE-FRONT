@@ -1,0 +1,61 @@
+@if (tdaResult) {
+<div class="row g-3 mb-4">
+  <!-- Score Gestalt Global -->
+  <div class="col-md-3">
+    <div class="card p-3 border-0 rounded-4 bg-white shadow-sm h-100">
+      <span class="text-muted small fw-semibold d-block mb-1">Score Gestalt Global</span>
+      <div class="d-flex align-items-baseline gap-2">
+        <span class="fs-2 fw-bold" [ngClass]="tdaResult.score_gestalt_global >= 80 ? 'text-success' : (tdaResult.score_gestalt_global >= 60 ? 'text-warning' : 'text-danger')">
+          {{ tdaResult.score_gestalt_global }}%
+        </span>
+        <span class="badge" [ngClass]="tdaResult.score_gestalt_global >= 80 ? 'bg-success-subtle text-success' : (tdaResult.score_gestalt_global >= 60 ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger')">
+          {{ tdaResult.nivel_cohesion }}
+        </span>
+      </div>
+      <span class="text-muted small mt-auto" style="font-size: 0.75rem;">Ponderación matemática unificada de las 5 leyes</span>
+    </div>
+  </div>
+
+  <!-- Silhouette Score 0-PD (H0) -->
+  <div class="col-md-3">
+    <div class="card p-3 border-0 rounded-4 bg-white shadow-sm h-100">
+      <span class="text-muted small fw-semibold d-block mb-1">Silhouette Score 0-PD (H0)</span>
+      <div class="d-flex align-items-baseline gap-2">
+        <span class="fs-2 fw-bold text-primary">{{ tdaResult.silhouette_score_0pd }}</span>
+        <span class="badge bg-primary-subtle text-primary">Escala [-1, +1]</span>
+      </div>
+      <span class="text-muted small mt-auto" style="font-size: 0.75rem;">Nitidez de separación espacial y estilo entre bloques</span>
+    </div>
+  </div>
+
+  <!-- Umbral Óptimo epsilon_g -->
+  <div class="col-md-3">
+    <div class="card p-3 border-0 rounded-4 bg-white shadow-sm h-100">
+      <span class="text-muted small fw-semibold d-block mb-1">Umbral Óptimo &epsilon;_g</span>
+      <div class="d-flex align-items-baseline gap-2">
+        <span class="fs-2 fw-bold" style="color: #6366f1;">{{ tdaResult.epsilon_g_0pd }}</span>
+        <span class="small text-muted">radio filtración</span>
+      </div>
+      <span class="text-muted small mt-auto" style="font-size: 0.75rem;">Escala perceptual óptima de agrupación visual</span>
+    </div>
+  </div>
+
+  <!-- Estructuras Topológicas -->
+  <div class="col-md-3">
+    <div class="card p-3 border-0 rounded-4 bg-white shadow-sm h-100">
+      <span class="text-muted small fw-semibold d-block mb-1">Estructuras Topológicas</span>
+      <div class="d-flex align-items-center gap-3">
+        <div>
+          <span class="fw-bold fs-3 text-dark">{{ tdaResult.total_componentes }}</span>
+          <span class="small text-muted d-block" style="font-size: 0.72rem;">Grupos Conexos (H0)</span>
+        </div>
+        <div class="border-start ps-3">
+          <span class="fw-bold fs-3 text-dark">{{ tdaResult.total_lazos }}</span>
+          <span class="small text-muted d-block" style="font-size: 0.72rem;">Lazos de Cierre (H1)</span>
+        </div>
+      </div>
+      <span class="text-muted small mt-auto" style="font-size: 0.75rem;">Componentes asimilados por la corteza visual</span>
+    </div>
+  </div>
+</div>
+}

@@ -1,0 +1,265 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="'Evaluación Psicométrica VisAWI Oficial (18 Reactivos)'"
+  size="full"
+  (closeEvent)="onClose()">
+
+  <div modal-body class="modal-split-body p-0">
+    <!-- COLUMNA 1 (IZQUIERDA): IMAGEN / PANTALLA EN EVALUACIÓN -->
+    <div class="visawi-col-screen">
+      <!-- Barra de Control del Visor de Pantalla -->
+      <div class="screen-control-bar p-3 d-flex align-items-center justify-content-between gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 220px; max-width: 320px;">
+          <div style="color: #2563eb; display: flex; align-items: center;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+          </div>
+          @if (assessment?.pantallas_fase4 && assessment!.pantallas_fase4!.length > 1) {
+            <select class="form-select form-select-sm border bg-light fw-medium flex-grow-1"
+              [ngModel]="selectedScreenId" (ngModelChange)="onScreenChange($event)">
+              @for (scr of assessment?.pantallas_fase4; track scr.id) {
+                <option [value]="scr.id">{{ scr.nombre_pantalla }}</option>
+              }
+            </select>
+          } @else {
+            <span class="small fw-bold text-dark text-truncate"
+              [title]="selectedScreen?.nombre_pantalla || 'Diseño UI'">
+              {{ selectedScreen?.nombre_pantalla || 'Diseño UI de Fase 4' }}
+            </span>
+          }
+        </div>
+
+        <!-- Controles de Modo de Visualización -->
+        <div class="d-flex align-items-center gap-2">
+          @if (selectedScreen?.archivo_url) {
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2"
+                [class.active]="screenViewerMode === 'contain'" (click)="setScreenViewerMode('contain')"
+                title="Ajustar imagen completa al visor">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                </svg>
+                <span class="d-none d-sm-inline ms-1" style="font-size: 0.72rem;">Ajustar</span>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2"
+                [class.active]="screenViewerMode === 'width'" (click)="setScreenViewerMode('width')"
+                title="Expandir al 100% del ancho">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m15 3 6 6-6 6" />
+                  <path d="m9 21-6-6 6-6" />
+                </svg>
+                <span class="d-none d-sm-inline ms-1" style="font-size: 0.72rem;">Ancho 100%</span>
+              </button>
+            </div>
+
+            <!-- Botón Zoom Pantalla Completa -->
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 d-flex align-items-center gap-1"
+              (click)="toggleScreenZoomModal(true)" title="Ver en pantalla completa">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Canvas / Viewport de la Imagen -->
+      <div class="visawi-screen-canvas">
+        @if (selectedScreen?.archivo_url) {
+          <div class="w-100 text-center">
+            <img [src]="getImageUrl(selectedScreen?.archivo_url)"
+              [alt]="selectedScreen?.nombre_pantalla || 'Pantalla en evaluación'"
+              class="visawi-screen-img rounded-3 shadow" [class.img-contain]="screenViewerMode === 'contain'"
+              [class.img-width]="screenViewerMode === 'width'" (click)="toggleScreenZoomModal(true)"
+              title="Haz clic para ver pantalla completa">
+          </div>
+        } @else {
+          <div class="text-center p-5 text-white-50">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.5" class="mb-3 opacity-50">
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+            <h6 class="text-white fw-bold mb-1">Sin captura gráfica cargada</h6>
+            <p class="small text-white-50 mb-0">Esta pantalla de Fase 4 no tiene archivo visual cargado.</p>
+          </div>
+        }
+      </div>
+
+      <!-- Barra Inferior de Miniaturas -->
+      <div class="screen-bottom-bar p-2">
+        @if (assessment?.pantallas_fase4 && assessment!.pantallas_fase4!.length > 1) {
+          <div class="d-flex align-items-center gap-2 overflow-auto py-1 px-1">
+            <span class="small text-muted fw-bold text-nowrap" style="font-size: 0.72rem;">Pantallas:</span>
+            @for (scr of assessment?.pantallas_fase4; track scr.id) {
+              <button type="button"
+                class="btn btn-sm p-1 rounded-2 border d-flex align-items-center gap-2 text-start screen-mini-btn"
+                [class.btn-primary]="selectedScreen?.id === scr.id" [class.btn-light]="selectedScreen?.id !== scr.id"
+                (click)="onScreenChange(scr.id)">
+                @if (scr.archivo_url) {
+                  <img [src]="getImageUrl(scr.archivo_url)" class="rounded"
+                    style="width: 22px; height: 22px; object-fit: cover;">
+                }
+                <span class="small fw-semibold text-truncate" style="max-width: 100px; font-size: 0.7rem;">
+                  {{ scr.nombre_pantalla }}
+                </span>
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="d-flex align-items-center gap-2 text-muted small px-2 py-1" style="font-size: 0.75rem;">
+            <span>Observa detenidamente la interfaz visual de la izquierda mientras respondes los reactivos a la derecha.</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- COLUMNA 2 (DERECHA): FORMULARIO Y PREGUNTAS VISAWI -->
+    <div class="visawi-col-questions p-3 d-flex flex-column gap-3">
+      <!-- Progress Bar & Live Scores Strip -->
+      <div class="p-3 bg-white rounded-3 border shadow-xs">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="small fw-semibold text-dark">Progreso de Respuesta:</span>
+          <span class="small fw-bold" [class.text-success]="totalAnsweredCount === 18"
+            [class.text-muted]="totalAnsweredCount < 18">
+            {{ totalAnsweredCount }} de 18 reactivos respondidos ({{ (totalAnsweredCount / 18 * 100) | number:'1.0-0' }}%)
+          </span>
+        </div>
+        <div class="progress" style="height: 6px; border-radius: 3px; background-color: #e2e8f0;">
+          <div class="progress-bar bg-success transition-all" [style.width.%]="(totalAnsweredCount / 18) * 100">
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Live Calculation Score Strip -->
+      <div class="p-3 rounded-3 border d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-xs"
+        style="background: #f0fdf4; border-color: #bbf7d0 !important;">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-success text-white px-2 py-1 small">Cálculo en Vivo</span>
+          <span class="small text-muted">Ajustado con inversión psicométrica:</span>
+        </div>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <span class="small text-dark">Simplicidad: <strong>{{ liveSurveySimplicidad ? (liveSurveySimplicidad + '/7.0') : '-' }}</strong></span>
+          <span class="small text-dark">Claridad: <strong>{{ liveSurveyClaridad ? (liveSurveyClaridad + '/7.0') : '-' }}</strong></span>
+          <span class="small text-dark">Diversidad: <strong>{{ liveSurveyDiversidad ? (liveSurveyDiversidad + '/7.0') : '-' }}</strong></span>
+          <span class="small text-dark">Armonía: <strong>{{ liveSurveyArmonia ? (liveSurveyArmonia + '/7.0') : '-' }}</strong></span>
+          <span class="badge bg-primary text-white fs-6 px-3 py-1">Score: {{ liveSurveyGlobal ? (liveSurveyGlobal + ' / 7.0') : 'Pendiente' }}</span>
+        </div>
+      </div>
+
+      <!-- 18 Questions by Dimension -->
+      <div class="survey-dimensions-container d-flex flex-column gap-3">
+        @for (dim of visawiDimensions; track dim.name) {
+          <div class="dimension-block border rounded-3 p-3 bg-white shadow-xs">
+            <div class="dimension-block-header d-flex align-items-center justify-content-between mb-2">
+              <div>
+                <h6 class="fw-bold text-primary mb-0">{{ dim.name | uppercase }}</h6>
+                <p class="text-muted small mb-0 fst-italic" style="font-size: 0.78rem;">{{ dim.descripcion }}</p>
+              </div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ dim.itemsCount }} preguntas</span>
+            </div>
+
+            <div class="d-flex flex-column gap-3 mt-3">
+              @for (it of getItemsByDimension(dim.name); track it.id) {
+                <div class="survey-question-card p-3 rounded-3 border bg-light-subtle shadow-xs">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge bg-secondary-subtle text-secondary border fw-semibold">Ítem #{{ it.id }}</span>
+                      @if (it.inverso) {
+                        <span class="badge bg-warning-subtle text-warning-emphasis border" style="font-size: 0.68rem;"
+                          title="Este ítem se codifica invertido: score = 8 - respuesta">
+                          Ítem Inverso (8 - valor)
+                        </span>
+                      }
+                    </div>
+                    <div>
+                      @if (surveyItemAnswers[it.id]) {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.72rem;">
+                          Seleccionado: {{ surveyItemAnswers[it.id] }} / 7
+                        </span>
+                      } @else {
+                        <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">Pendiente</span>
+                      }
+                    </div>
+                  </div>
+
+                  <p class="survey-question-text fw-medium fs-6 text-dark mb-3">
+                    "{{ it.pregunta }}"
+                  </p>
+
+                  <!-- 7 Likert Radio Options -->
+                  <div class="likert-scale-options d-flex justify-content-between align-items-center gap-1 flex-wrap">
+                    @for (opt of likertScale7; track opt.value) {
+                      <label class="likert-option flex-grow-1 text-center py-2 px-1 rounded-2 border cursor-pointer"
+                        [class.selected]="surveyItemAnswers[it.id] === opt.value" [title]="opt.label">
+                        <input type="radio" class="d-none" [name]="'survey_item_' + it.id" [value]="opt.value"
+                          [(ngModel)]="surveyItemAnswers[it.id]">
+                        <span class="likert-caption d-block text-muted" style="font-size: 0.65rem; line-height: 1.15;">
+                          {{ opt.label }}
+                        </span>
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div modal-footer class="d-flex justify-content-between align-items-center w-100">
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-muted small">{{ totalAnsweredCount }}/18 respondidos.</span>
+      @if (totalAnsweredCount < 18) {
+        <span class="badge bg-warning-subtle text-warning-emphasis border" style="font-size: 0.72rem;">
+          Faltan {{ 18 - totalAnsweredCount }} reactivos
+        </span>
+      } @else {
+        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.72rem;">
+          ¡Completo! Listo para guardar
+        </span>
+      }
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-secondary rounded-pill btn-sm px-3" (click)="onClose()" [disabled]="isSavingSurvey">
+        Cancelar
+      </button>
+      <button class="btn btn-primary rounded-pill btn-sm px-4 fw-semibold" (click)="onSubmit()"
+        [disabled]="isSavingSurvey || totalAnsweredCount < 18"
+        style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">
+        @if (isSavingSurvey) {
+          <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+          <span>Guardando...</span>
+        } @else {
+          <span>Guardar Evaluación</span>
+        }
+      </button>
+    </div>
+  </div>
+</app-modal>
+
+<!-- Modal Zoom Pantalla Completa -->
+@if (isScreenZoomModalOpen && selectedScreen?.archivo_url) {
+  <div class="modal-backdrop" style="z-index: 10001;" (click)="toggleScreenZoomModal(false)">
+    <div class="modal-card screen-zoom-modal" (click)="$event.stopPropagation()">
+      <div class="screen-zoom-header p-3 d-flex align-items-center justify-content-between text-white bg-dark">
+        <span class="fw-bold fs-6">{{ selectedScreen?.nombre_pantalla }}</span>
+        <button class="btn-close btn-close-white" (click)="toggleScreenZoomModal(false)">&times;</button>
+      </div>
+      <div class="screen-zoom-body text-center bg-dark p-2">
+        <img [src]="getImageUrl(selectedScreen?.archivo_url)" [alt]="selectedScreen?.nombre_pantalla"
+          style="max-height: 85vh; max-width: 100%; object-fit: contain;">
+      </div>
+    </div>
+  </div>
+}

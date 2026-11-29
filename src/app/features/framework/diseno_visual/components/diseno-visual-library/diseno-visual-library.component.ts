@@ -62,7 +62,7 @@ export class DisenoVisualLibraryComponent implements OnInit {
     {
       id: 'wcag',
       stepNumber: 3,
-      label: 'Contraste WCAG',
+      label: 'Contraste',
       icon: 'contrast',
       description: 'Matriz y Accesibilidad'
     },

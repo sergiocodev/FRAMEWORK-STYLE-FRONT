@@ -1,0 +1,67 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="survey ? 'Detalle de Evaluación #' + survey.id : 'Detalle de Evaluación'"
+  size="large"
+  (closeEvent)="onClose()">
+
+  <div modal-body *ngIf="survey" class="p-1">
+    <!-- Dimension Scores Summary -->
+    <div class="row g-2 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border bg-light text-center">
+          <span class="text-muted small d-block">Simplicidad</span>
+          <span class="fs-5 fw-bold text-dark">{{ survey.score_simplicidad }}</span>
+          <span class="text-muted small">/ 7.0</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border bg-light text-center">
+          <span class="text-muted small d-block">Claridad</span>
+          <span class="fs-5 fw-bold text-dark">{{ survey.score_claridad }}</span>
+          <span class="text-muted small">/ 7.0</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border bg-light text-center">
+          <span class="text-muted small d-block">Diversidad</span>
+          <span class="fs-5 fw-bold text-dark">{{ survey.score_diversidad }}</span>
+          <span class="text-muted small">/ 7.0</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border bg-light text-center">
+          <span class="text-muted small d-block">Armonía</span>
+          <span class="fs-5 fw-bold text-dark">{{ survey.score_armonia }}</span>
+          <span class="text-muted small">/ 7.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- All 18 Items List with exact answers -->
+    <h6 class="fw-bold text-dark mb-2">Desglose de los 18 Reactivos Evaluados:</h6>
+    <div class="d-flex flex-column gap-2" style="max-height: 400px; overflow-y: auto;">
+      @for (item of visawiOfficialItems; track item.id) {
+      <div class="p-3 rounded-2 border bg-white d-flex align-items-center justify-content-between gap-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-secondary-subtle text-secondary small">#{{ item.id }} ({{ item.dimension }})</span>
+            @if (item.inverso) {
+              <span class="badge bg-warning-subtle text-warning-emphasis small">Inverso</span>
+            }
+          </div>
+          <div class="small text-dark fw-medium">"{{ item.pregunta }}"</div>
+        </div>
+        <div class="text-end flex-shrink-0">
+          <span class="badge bg-primary px-3 py-2 fs-6">
+            {{ survey.respuestas[item.id] || survey.respuestas['' + item.id] || '-' }} / 7
+          </span>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+
+  <div modal-footer class="d-flex justify-content-end">
+    <button class="btn btn-outline-secondary rounded-pill px-4" (click)="onClose()">Cerrar</button>
+  </div>
+</app-modal>

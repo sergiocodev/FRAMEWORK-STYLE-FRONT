@@ -1,0 +1,26 @@
+.score-badge-circle {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  line-height: 1;
+  color: white;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+
+  .score-number {
+    font-size: 1.25rem;
+  }
+
+  .score-scale {
+    font-size: 0.65rem;
+    opacity: 0.85;
+  }
+}
+
+.shadow-xs {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}

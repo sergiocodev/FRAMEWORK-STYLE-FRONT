@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, BehaviorSubject } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
+import { ensureGoogleFontsLoaded } from '../utils/typography-algorithms';
 
 export interface DisenoVisualConfig {
   id?: number;
@@ -99,6 +100,40 @@ export interface MSSBOAOptimizeResponse {
   convergence_history: number[];
 }
 
+export interface MaterialYouGenerateRequest {
+  base_hex: string;
+  variant?: string; // TONAL_SPOT, VIBRANT, EXPRESSIVE, FIDELITY, CONTENT, NEUTRAL, MONOCHROME, FRUIT_SALAD, RAINBOW
+  mode?: string; // light, dark
+  contrast_level?: number; // -1.0 to 1.0
+  image_base64?: string;
+}
+
+export interface MaterialYouColorToken {
+  hex_code: string;
+  nombre: string;
+  token_name: string;
+  uso: string;
+  orden: number;
+  group?: string;
+}
+
+export interface MaterialYouHCT {
+  hue: number;
+  chroma: number;
+  tone: number;
+}
+
+export interface MaterialYouGenerateResponse {
+  source_hex: string;
+  hct: MaterialYouHCT;
+  variant: string;
+  mode: string;
+  contrast_level: number;
+  colores: MaterialYouColorToken[];
+  tokens?: { [key: string]: string };
+  tonal_palettes?: { [paletteName: string]: { [tone: number]: string } };
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -138,13 +173,23 @@ export class DisenoVisualService {
         this.colores.set(res.colores || []);
         this.tipografias.set(res.tipografias || []);
         this.iconos.set(res.iconos || []);
+
+        // Precargar inmediatamente las fuentes tipográficas en el documento HTML
+        if (res.config) {
+          ensureGoogleFontsLoaded([res.config.fuente_principal, res.config.fuente_secundaria]);
+        }
       })
     );
   }
 
   actualizarConfig(config: DisenoVisualConfig): Observable<DisenoVisualConfig> {
     return this.http.put<DisenoVisualConfig>(`${this.apiUrl}/config`, config).pipe(
-      tap(res => this.config.set(res))
+      tap(res => {
+        this.config.set(res);
+        if (res) {
+          ensureGoogleFontsLoaded([res.fuente_principal, res.fuente_secundaria]);
+        }
+      })
     );
   }
 
@@ -227,6 +272,11 @@ export class DisenoVisualService {
   // ---- MSSBOA Optimizer (Bio-inspired Aesthetic Color Harmony) ----
   optimizarConMSSBOA(request: MSSBOAOptimizeRequest): Observable<MSSBOAOptimizeResponse> {
     return this.http.post<MSSBOAOptimizeResponse>(`${this.apiUrl}/optimizador/mssboa`, request);
+  }
+
+  // ---- Material Design 3 (Material You / HCT) ----
+  generarConMaterialYou(request: MaterialYouGenerateRequest): Observable<MaterialYouGenerateResponse> {
+    return this.http.post<MaterialYouGenerateResponse>(`${this.apiUrl}/optimizador/material-you`, request);
   }
 
   reemplazarColoresBatch(proyectoId: number, colores: ColorItem[]): Observable<ColorItem[]> {

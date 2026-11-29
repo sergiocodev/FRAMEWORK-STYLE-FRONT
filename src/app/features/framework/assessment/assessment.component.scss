@@ -43,8 +43,17 @@
   z-index: 1020;
 }
 
+.eval-nav-tabs-card,
 .eval-nav-tabs-wrapper {
   background: #ffffff;
+  border-color: rgba(226, 232, 240, 0.85) !important;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: rgba(203, 213, 225, 0.95) !important;
+  }
 }
 
 .eval-nav-tab {

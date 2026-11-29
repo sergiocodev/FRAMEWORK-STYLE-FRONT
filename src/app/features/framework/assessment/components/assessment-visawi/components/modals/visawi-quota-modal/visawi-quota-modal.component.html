@@ -1,0 +1,93 @@
+<app-modal
+  [isOpen]="isOpen"
+  [title]="'Configurar Cupo de Respuestas'"
+  size="medium"
+  (closeEvent)="onClose()">
+
+  <div modal-body class="p-1">
+    <!-- Progreso y Estado de la Muestra -->
+    <div class="p-3 bg-light rounded-3 border mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small text-muted fw-semibold">Progreso de Respuestas Recibidas:</span>
+        <span class="small fw-bold text-dark">
+          {{ currentResponses }} de {{ tempQuota }}
+        </span>
+      </div>
+      <div class="progress" style="height: 8px; border-radius: 4px;">
+        <div class="progress-bar bg-primary"
+          [style.width.%]="tempQuota > 0 ? mathMin(100, (currentResponses / tempQuota) * 100) : 0">
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-2 small text-muted">
+        <span>
+          @if ((tempQuota - currentResponses) > 0) {
+            Faltan <strong>{{ tempQuota - currentResponses }}</strong> respuestas para alcanzar la meta.
+          } @else {
+            <span class="text-warning-emphasis fw-bold">¡Meta de participantes completada!</span>
+          }
+        </span>
+      </div>
+    </div>
+
+    <!-- Input de Cupo Límite -->
+    <div class="mb-3">
+      <label class="form-label fw-bold text-dark small mb-1" for="quotaInput">
+        Límite de Participantes (Cupo Máximo)
+      </label>
+      <div class="input-group">
+        <button class="btn btn-outline-secondary" type="button"
+          (click)="adjustQuota(-5)" [disabled]="tempQuota <= 5">-5</button>
+        <button class="btn btn-outline-secondary" type="button"
+          (click)="adjustQuota(-1)" [disabled]="tempQuota <= 1">-1</button>
+        <input type="number" id="quotaInput" class="form-control text-center fw-bold fs-5"
+          min="1" max="1000" [(ngModel)]="tempQuota">
+        <button class="btn btn-outline-secondary" type="button"
+          (click)="adjustQuota(1)" [disabled]="tempQuota >= 1000">+1</button>
+        <button class="btn btn-outline-secondary" type="button"
+          (click)="adjustQuota(5)" [disabled]="tempQuota >= 1000">+5</button>
+      </div>
+
+      <!-- Botones de Acceso Rápido -->
+      <div class="d-flex align-items-center gap-1 mt-2 flex-wrap">
+        <span class="text-muted small me-1">Sugeridos:</span>
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill small"
+          [class.active]="tempQuota === 10" (click)="tempQuota = 10">10</button>
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill small"
+          [class.active]="tempQuota === 15" (click)="tempQuota = 15">15</button>
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill small"
+          [class.active]="tempQuota === 20" (click)="tempQuota = 20">20</button>
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill small"
+          [class.active]="tempQuota === 30" (click)="tempQuota = 30">30</button>
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill small"
+          [class.active]="tempQuota === 50" (click)="tempQuota = 50">50</button>
+      </div>
+    </div>
+
+    <!-- Opción de Auto-Cierre -->
+    <div class="form-check form-switch p-3 bg-white border rounded-3 mt-3">
+      <input class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="autoCloseSwitchModal"
+        [(ngModel)]="tempAutoClose">
+      <label class="form-check-label fw-bold text-dark small cursor-pointer" for="autoCloseSwitchModal">
+        Cerrar automáticamente la encuesta al alcanzar el cupo
+      </label>
+      <p class="text-muted small mb-0 mt-1" style="font-size: 0.78rem;">
+        Al activarse, cuando se alcance este número de respuestas el cuestionario se pausará automáticamente para que no ingresen participantes no contemplados en la muestra.
+      </p>
+    </div>
+  </div>
+
+  <div modal-footer class="d-flex align-items-center gap-2">
+    <button class="btn btn-outline-secondary rounded-pill btn-sm px-3" (click)="onClose()" [disabled]="isSaving">Cancelar</button>
+    <button class="btn btn-primary rounded-pill btn-sm px-4 d-flex align-items-center gap-2 fw-semibold" (click)="onSave()" [disabled]="isSaving">
+      @if (isSaving) {
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span>Guardando...</span>
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Guardar Configuración</span>
+      }
+    </button>
+  </div>
+</app-modal>

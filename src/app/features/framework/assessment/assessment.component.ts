@@ -11,13 +11,19 @@ import {
   PantallaFase4Item
 } from '../../../models/assessment.model';
 import { BreadcrumbItem } from '../../../shared/components/page-header/page-header.component';
-import { AssessmentHeaderComponent } from './components/assessment-header/assessment-header.component';
-import { AssessmentHeroComponent } from './components/assessment-hero/assessment-hero.component';
-import { AssessmentPillarsComponent } from './components/assessment-pillars/assessment-pillars.component';
-import { AssessmentPrototypesComponent } from './components/assessment-prototypes/assessment-prototypes.component';
-import { AssessmentFindingsComponent } from './components/assessment-findings/assessment-findings.component';
-import { AssessmentConclusionComponent } from './components/assessment-conclusion/assessment-conclusion.component';
-import { AssessmentModalsComponent } from './components/assessment-modals/assessment-modals.component';
+import { AssessmentHeaderComponent } from './components/shared/assessment-header/assessment-header.component';
+import { NavTabsComponent } from '../../../shared/components/nav-tabs/nav-tabs.component';
+import { AssessmentPillarsComponent } from './components/executive-summary/assessment-pillars/assessment-pillars.component';
+import {
+  AssessmentPrototypesComponent,
+  ScreenDetailModalComponent
+} from './components/executive-summary/assessment-prototypes/assessment-prototypes.component';
+import {
+  AssessmentFindingsComponent,
+  FindingAddModalComponent,
+  FindingEditModalComponent
+} from './components/executive-summary/assessment-findings/assessment-findings.component';
+import { AssessmentConclusionComponent } from './components/executive-summary/assessment-conclusion/assessment-conclusion.component';
 
 @Component({
   selector: 'app-assessment',
@@ -27,12 +33,14 @@ import { AssessmentModalsComponent } from './components/assessment-modals/assess
     FormsModule,
     RouterModule,
     AssessmentHeaderComponent,
-    AssessmentHeroComponent,
+    NavTabsComponent,
     AssessmentPillarsComponent,
     AssessmentPrototypesComponent,
     AssessmentFindingsComponent,
     AssessmentConclusionComponent,
-    AssessmentModalsComponent
+    FindingAddModalComponent,
+    FindingEditModalComponent,
+    ScreenDetailModalComponent
   ],
   templateUrl: './assessment.component.html',
   styleUrls: ['./assessment.component.scss']

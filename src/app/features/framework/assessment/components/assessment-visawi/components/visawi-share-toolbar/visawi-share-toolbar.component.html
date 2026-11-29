@@ -1,0 +1,119 @@
+<div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-3">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <!-- Switch Habilitar / Desactivar Cuestionario -->
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="form-check form-switch d-flex align-items-center gap-2 m-0 px-2 py-1 bg-white border rounded-3 shadow-xs cursor-pointer"
+        [title]="isSurveyActive ? 'El cuestionario está abierto. Clic para cerrarlo y bloquear nuevos ingresos.' : 'El cuestionario está cerrado. Clic para activarlo y permitir respuestas.'"
+        (click)="toggleSurvey.emit()">
+        <input class="form-check-input ms-0 cursor-pointer" type="checkbox" role="switch" id="toggleSurveySwitch"
+          [checked]="isSurveyActive" [disabled]="isTogglingSurvey" (click)="$event.stopPropagation()" (change)="toggleSurvey.emit()">
+        <label class="form-check-label small fw-bold cursor-pointer user-select-none mb-0" for="toggleSurveySwitch"
+          [class.text-success]="isSurveyActive" [class.text-danger]="!isSurveyActive">
+          @if (isTogglingSurvey) {
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+          }
+          {{ isSurveyActive ? 'Recepción Abierta' : 'Recepción Cerrada' }}
+        </label>
+      </div>
+
+      <!-- Cupo y Progreso de Respuestas -->
+      <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-1 px-2 py-1 bg-white rounded-3 shadow-xs cursor-pointer text-decoration-none"
+        (click)="openQuota.emit()"
+        [title]="'Clic para configurar límite de cupos y cierre automático (actual: ' + (assessment?.respuestas_completadas || 0) + '/' + (assessment?.total_respuestas || 30) + ')'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" class="text-primary">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span class="small fw-semibold text-dark" style="font-size: 0.75rem;">
+          Cupo: {{ assessment?.respuestas_completadas || 0 }}/{{ assessment?.total_respuestas || 30 }}
+        </span>
+        @if (assessment?.auto_cerrar_cupo !== false && (assessment?.respuestas_completadas || 0) >= (assessment?.total_respuestas || 30) && (assessment?.total_respuestas || 30) > 0) {
+          <span class="badge bg-warning text-dark border ms-1" style="font-size: 0.65rem;">Lleno</span>
+        }
+        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" class="text-muted ms-1" title="Configurar cupo">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          <path d="m15 5 4 4"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Input Group con URL, Copiar, Compartir, Revocar y Abrir -->
+    <div class="input-group input-group-sm shadow-xs flex-grow-1" style="max-width: 600px;">
+      <span class="input-group-text bg-white border-end-0 fw-semibold"
+        [class.text-success]="isSurveyActive" [class.text-muted]="!isSurveyActive"
+        [title]="isSharingViaNetworkIp ? 'Enlace configurado con IP de red local para compartir con personas en tu misma WiFi' : (isSurveyActive ? 'Enlace Público Activo' : 'Enlace Pausado / Inactivo')">
+        @if (isSurveyActive) {
+          <span class="spinner-grow spinner-grow-sm text-success me-1" style="width: 8px; height: 8px;" role="status"></span>
+        } @else {
+          <span class="badge bg-secondary-subtle text-muted me-1 p-1" style="font-size: 0.65rem;">⏸</span>
+        }
+        {{ isSharingViaNetworkIp ? 'WiFi Local' : 'Público' }}
+      </span>
+      <input type="text" class="form-control border-start-0 small bg-light" [value]="publicSurveyUrl" readonly
+        [class.opacity-50]="!isSurveyActive"
+        [title]="isSurveyActive ? 'Enlace seguro del cuestionario' : 'La encuesta está cerrada temporalmente'">
+
+      <!-- Botón Copiar -->
+      <button class="btn btn-outline-primary d-flex align-items-center gap-1" (click)="copyUrl.emit()"
+        [disabled]="!isSurveyActive"
+        [title]="isSurveyActive ? 'Copiar enlace al portapapeles' : 'Activa la recepción para habilitar el enlace'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </svg>
+        <span>Copiar</span>
+      </button>
+
+      <!-- Botón Compartir Destacado -->
+      <button class="btn btn-success text-white d-flex align-items-center gap-1"
+        (click)="openShare.emit()"
+        [disabled]="!isSurveyActive"
+        [title]="isSurveyActive ? 'Compartir cuestionario por WhatsApp, Correo o QR' : 'Activa la recepción para habilitar el enlace'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18" cy="5" r="3"/>
+          <circle cx="6" cy="12" r="3"/>
+          <circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span class="fw-semibold">Compartir</span>
+      </button>
+
+      <!-- Botón Revocar / Nuevo Enlace -->
+      <button class="btn btn-outline-secondary d-flex align-items-center gap-1"
+        (click)="regenerateLink.emit()"
+        [disabled]="isRegeneratingLink"
+        title="Revocar enlace actual y generar uno nuevo e impredecible (invalida el link anterior)">
+        @if (isRegeneratingLink) {
+          <span class="spinner-border spinner-border-sm" role="status"></span>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 2v6h-6" />
+            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+            <path d="M3 22v-6h6" />
+            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+          </svg>
+        }
+        <span>Revocar</span>
+      </button>
+
+      <!-- Botón Abrir -->
+      <button class="btn d-flex align-items-center gap-1"
+        [class.btn-primary]="isSurveyActive" [class.text-white]="isSurveyActive"
+        [class.btn-light]="!isSurveyActive" [class.text-muted]="!isSurveyActive"
+        (click)="openPublicSurvey.emit()"
+        [title]="isSurveyActive ? 'Abrir formulario en nueva pestaña' : 'Cuestionario cerrado (al abrir mostrará aviso de cerrado)'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <polyline points="15 3 21 3 21 9" />
+          <line x1="10" y1="14" x2="21" y2="3" />
+        </svg>
+        <span>Abrir</span>
+      </button>
+    </div>
+  </div>
+</div>

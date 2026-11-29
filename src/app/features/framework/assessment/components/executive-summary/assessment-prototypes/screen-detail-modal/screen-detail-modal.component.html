@@ -1,0 +1,78 @@
+<app-modal
+  [isOpen]="isOpen"
+  size="large"
+  (closeEvent)="onClose()">
+
+  <div modal-header *ngIf="selectedPantalla" class="d-flex flex-column gap-1">
+    <h5 class="fw-bold mb-0 text-dark">{{ selectedPantalla.nombre_pantalla }}</h5>
+    <div>
+      <span class="badge"
+        [ngClass]="selectedPantalla.estado_diseno === 'verificado' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border'">
+        Estado: {{ selectedPantalla.estado_diseno === 'verificado' ? 'Verificado en Fase 4' : 'En Revisión' }}
+      </span>
+    </div>
+  </div>
+
+  <div modal-body *ngIf="selectedPantalla" class="p-1">
+    <div class="row g-3">
+      <div class="col-md-7 text-center">
+        <div class="border rounded-3 p-2 bg-light d-flex align-items-center justify-content-center preview-container">
+          @if (selectedPantalla.archivo_url) {
+            <img [src]="getImageUrl(selectedPantalla.archivo_url)" [alt]="selectedPantalla.nombre_pantalla"
+              class="img-fluid rounded shadow-sm preview-image">
+          } @else {
+            <p class="text-muted mb-0">No hay archivo gráfico cargado aún para esta pantalla.</p>
+          }
+        </div>
+      </div>
+
+      <div class="col-md-5 d-flex flex-column gap-3">
+        <div class="card p-3 border rounded-3 bg-white shadow-none">
+          <h6 class="fw-bold fs-6 mb-2 text-dark">Alertas Visuales Detectadas</h6>
+          @if (selectedPantalla.alertas.length > 0) {
+            <div class="d-flex flex-column gap-2 alerts-list">
+              @for (al of selectedPantalla.alertas; track al.id) {
+                <div class="p-2 border rounded-2"
+                  [ngClass]="al.tipo === 'error' ? 'bg-danger-subtle border-danger' : (al.tipo === 'warning' ? 'bg-warning-subtle border-warning' : 'bg-info-subtle border-info')">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="small">{{ al.elemento }}</strong>
+                    <span class="badge"
+                      [ngClass]="al.tipo === 'error' ? 'bg-danger' : (al.tipo === 'warning' ? 'bg-warning text-dark' : 'bg-info')">
+                      {{ al.tipo | uppercase }}
+                    </span>
+                  </div>
+                  <p class="small mb-1 text-dark">{{ al.mensaje }}</p>
+                  @if (al.detectado || al.esperado) {
+                    <div class="text-muted" style="font-size: 0.75rem;">
+                      <span>Detectado: <code>{{ al.detectado || 'N/A' }}</code></span> |
+                      <span>Esperado: <code>{{ al.esperado || 'N/A' }}</code></span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="text-success small mb-0">✓ No se detectaron alertas o discrepancias visuales en esta pantalla.</p>
+          }
+        </div>
+
+        <div class="d-flex gap-2 mt-auto pt-2">
+          <a class="btn btn-outline-info btn-sm d-flex align-items-center gap-1 text-decoration-none rounded-pill"
+            [routerLink]="['/framework/projects', projectId, 'evaluacion', 'topologia-gestalt']"
+            [queryParams]="{ pantallaId: selectedPantalla.id }" (click)="onClose()">
+            <i class="bi bi-diagram-3"></i>
+            <span>Topología TDA</span>
+          </a>
+          <button class="btn btn-outline-primary btn-sm flex-grow-1 rounded-pill"
+            (click)="onFilterByScreen()">
+            Filtrar en Matriz
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div modal-footer class="d-flex justify-content-end">
+    <button type="button" class="btn btn-secondary rounded-pill btn-sm px-3" (click)="onClose()">Cerrar</button>
+  </div>
+</app-modal>

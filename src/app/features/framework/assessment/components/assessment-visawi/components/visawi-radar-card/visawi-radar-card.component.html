@@ -1,0 +1,121 @@
+<!-- Radar Chart Card -->
+<div class="card p-4 border-0 shadow-sm rounded-4 bg-white mb-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h5 class="fw-bold fs-6 text-dark mb-0">Diagrama Radar Multidimensional</h5>
+      <p class="text-muted small mb-0">Comparativa 2D: Percepción observada vs. Meta Benchmark</p>
+    </div>
+    <button class="btn btn-sm btn-light border p-1 px-2" (click)="openGoals.emit()" title="Editar metas">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Radar SVG Container -->
+  <div class="radar-chart-container position-relative py-3">
+    <svg viewBox="0 0 400 370" class="radar-chart">
+      <!-- Background Polygons (Scale 1 to 7 - Rhombus/Diamonds) -->
+      <polygon points="200,60 325,185 200,310 75,185" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+      <polygon points="200,78 307,185 200,292 93,185" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+      <polygon points="200,96 289,185 200,274 111,185" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+      <polygon points="200,114 271,185 200,256 129,185" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+      <polygon points="200,131 254,185 200,239 146,185" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+      <polygon points="200,149 236,185 200,221 164,185" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+      <polygon points="200,167 218,185 200,203 182,185" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+
+      <!-- Axis lines for 4 dimensions -->
+      <line x1="200" y1="60" x2="200" y2="310" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4" />
+      <line x1="75" y1="185" x2="325" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4" />
+
+      <!-- Dynamic Axis Labels & Values -->
+      <!-- Top: Simplicidad -->
+      <text x="200" y="38" text-anchor="middle" class="chart-label fw-bold">{{ assessment?.visawi_metricas?.[0]?.dimension || 'Simplicidad' }}</text>
+      <text x="200" y="53" text-anchor="middle" class="chart-value">{{ assessment?.visawi_metricas?.[0]?.puntaje || 5.8 }} <tspan fill="#d97706" font-size="0.75em">(Meta: {{ assessment?.visawi_metricas?.[0]?.target || 6.0 }})</tspan></text>
+
+      <!-- Right: Claridad -->
+      <text x="335" y="180" text-anchor="start" class="chart-label fw-bold">{{ assessment?.visawi_metricas?.[1]?.dimension || 'Claridad' }}</text>
+      <text x="335" y="195" text-anchor="start" class="chart-value">{{ assessment?.visawi_metricas?.[1]?.puntaje || 6.1 }} <tspan fill="#d97706" font-size="0.75em">(Meta: {{ assessment?.visawi_metricas?.[1]?.target || 6.0 }})</tspan></text>
+
+      <!-- Bottom: Diversidad -->
+      <text x="200" y="332" text-anchor="middle" class="chart-label fw-bold">{{ assessment?.visawi_metricas?.[2]?.dimension || 'Diversidad' }}</text>
+      <text x="200" y="347" text-anchor="middle" class="chart-value">{{ assessment?.visawi_metricas?.[2]?.puntaje || 5.2 }} <tspan fill="#d97706" font-size="0.75em">(Meta: {{ assessment?.visawi_metricas?.[2]?.target || 5.5 }})</tspan></text>
+
+      <!-- Left: Armonía -->
+      <text x="65" y="180" text-anchor="end" class="chart-label fw-bold">{{ assessment?.visawi_metricas?.[3]?.dimension || 'Armonía' }}</text>
+      <text x="65" y="195" text-anchor="end" class="chart-value">{{ assessment?.visawi_metricas?.[3]?.puntaje || 5.9 }} <tspan fill="#d97706" font-size="0.75em">(Meta: {{ assessment?.visawi_metricas?.[3]?.target || 6.0 }})</tspan></text>
+
+      <!-- Numbers inside the chart (Scale 1 to 7) -->
+      <text x="195" y="170" text-anchor="end" class="chart-scale">1</text>
+      <text x="195" y="152" text-anchor="end" class="chart-scale">2</text>
+      <text x="195" y="134" text-anchor="end" class="chart-scale">3</text>
+      <text x="195" y="117" text-anchor="end" class="chart-scale">4</text>
+      <text x="195" y="99" text-anchor="end" class="chart-scale">5</text>
+      <text x="195" y="81" text-anchor="end" class="chart-scale">6</text>
+      <text x="195" y="63" text-anchor="end" class="chart-scale">7</text>
+
+      <!-- Layer 1: Benchmark / Target Polygon (Dashed Amber) -->
+      <polygon [attr.points]="radarBenchmarkPolygonPoints" fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b"
+        stroke-width="2" stroke-dasharray="5 3" />
+      @for (p of radarBenchmarkDataPoints; track p.label) {
+        <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" fill="#f59e0b" />
+      }
+
+      <!-- Layer 2: Actual Score Polygon (Solid Blue) -->
+      <polygon [attr.points]="radarPolygonPoints" fill="rgba(37, 99, 235, 0.2)" stroke="#2563eb"
+        stroke-width="2.5" />
+      @for (p of radarDataPoints; track p.label) {
+        <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4.5" fill="#2563eb" />
+      }
+    </svg>
+
+    <!-- Radar Legend -->
+    <div class="radar-legend d-flex align-items-center justify-content-center gap-4 py-2 border-top bg-light-subtle rounded-3 small">
+      <span class="d-inline-flex align-items-center gap-2 fw-medium text-primary">
+        <span class="legend-box actual-box"></span>
+        Puntaje Actual (Promedio: {{ averageVisawi }}/7.0)
+      </span>
+      <span class="d-inline-flex align-items-center gap-2 fw-medium text-warning-emphasis">
+        <span class="legend-box target-box"></span>
+        Meta Benchmark (Promedio: {{ averageBenchmark }}/7.0)
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Critical Bottleneck & Actionable Recommendation Banner -->
+@if (lowestVisawiMetric) {
+<div class="visawi-diagnosis-card p-4 rounded-4 border border-warning-subtle bg-warning-subtle shadow-xs d-flex flex-column gap-3 mb-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="diagnosis-badge bg-warning text-dark fw-bold rounded px-2 py-1 small">
+        Foco de Mejora Detectado
+      </span>
+      <span class="fw-bold text-dark fs-6">
+        {{ lowestVisawiMetric.dimension }} ({{ lowestVisawiMetric.puntaje }}/7.0)
+      </span>
+    </div>
+    @if (lowestVisawiMetric.gap > 0) {
+      <span class="badge bg-danger text-white fw-semibold">
+        Brecha: -{{ lowestVisawiMetric.gap }} pts vs Meta
+      </span>
+    }
+  </div>
+
+  <p class="mb-0 text-dark small" style="line-height: 1.5;">
+    <strong>Recomendación UI/UX:</strong> {{ lowestVisawiMetric.recommendation }}
+  </p>
+
+  <div class="d-flex justify-content-end">
+    <button type="button"
+      class="btn btn-sm btn-outline-danger btn-convert-finding py-1 px-3 d-inline-flex align-items-center gap-2"
+      (click)="onConvertFinding(lowestVisawiMetric, $event)"
+      title="Crear un hallazgo en la matriz de la Fase 5 a partir de esta subescala">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      <span>Convertir a Hallazgo en Matriz</span>
+    </button>
+  </div>
+</div>
+}

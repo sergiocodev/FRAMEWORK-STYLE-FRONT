@@ -1,0 +1,53 @@
+<div class="calista-toolbar card border-0 shadow-sm rounded-4 p-3 bg-white d-flex flex-column gap-2">
+  <!-- Top header row -->
+  <div class="d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <div class="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center"
+           style="width: 32px; height: 32px;">
+        <i class="bi bi-cpu-fill" style="font-size: 0.95rem;"></i>
+      </div>
+      <div>
+        <span class="fw-bold small text-dark d-block lh-1">Motor Neuronal IA</span>
+        <span class="text-muted" style="font-size: 0.72rem;">Inferencia CNN</span>
+      </div>
+    </div>
+    <span *ngIf="modeloActivoInfo?.es_recomendado"
+          class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1"
+          style="font-size: 0.72rem;">
+      <i class="bi bi-star-fill me-1"></i>Recomendado
+    </span>
+  </div>
+
+  <!-- Middle: Select Dropdown -->
+  <div class="py-1">
+    <label class="form-label text-muted small fw-semibold mb-1" style="font-size: 0.75rem;">
+      Modelo de Evaluación Activo:
+    </label>
+    <select class="form-select form-select-sm fw-semibold rounded-3 border-secondary-subtle bg-light text-dark shadow-xs py-1.5"
+      style="font-size: 0.82rem;"
+      [ngModel]="modeloSeleccionado"
+      (ngModelChange)="onSelectModel($event)"
+      title="Seleccionar red neuronal convolucional para inferencia estética">
+      <option *ngFor="let m of modelosDisponibles" [value]="m.id" [disabled]="!m.es_valido">
+        {{ m.es_recomendado ? '⭐ ' : '' }}{{ m.nombre }}
+      </option>
+    </select>
+  </div>
+
+  <!-- Bottom: Badges & Model specs -->
+  <div class="d-flex flex-column gap-1 pt-2 border-top">
+    <div *ngIf="modeloActivoInfo" class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="badge bg-light text-dark border rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
+        <i class="bi bi-diagram-2 me-1 text-primary"></i>
+        {{ modeloActivoInfo.arquitectura }}
+      </span>
+      <span *ngIf="modeloActivoInfo.parametros" class="badge bg-light text-secondary border rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
+        <i class="bi bi-layers me-1"></i>
+        {{ modeloActivoInfo.parametros | number }} params
+      </span>
+    </div>
+    <p *ngIf="modeloActivoInfo?.descripcion" class="text-muted mb-0 small text-truncate" style="font-size: 0.72rem;" [title]="modeloActivoInfo?.descripcion">
+      {{ modeloActivoInfo?.descripcion }}
+    </p>
+  </div>
+</div>

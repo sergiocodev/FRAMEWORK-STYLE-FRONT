@@ -1,0 +1,7 @@
+// Styles for topology-anomalies-conflicts
+.list-group-item {
+  transition: background-color 0.2s ease;
+  &:hover {
+    background-color: #f8fafc;
+  }
+}

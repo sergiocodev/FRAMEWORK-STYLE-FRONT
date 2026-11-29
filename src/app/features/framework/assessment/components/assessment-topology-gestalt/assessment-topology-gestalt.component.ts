@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule, Router, ParamMap } from '@angular/router';
 import { AssessmentService } from '../../../services/assessment.service';
 import { ProjectService } from '../../../../../core/services/project.service';
-import { environment } from '../../../../../../environments/environment';
 import {
   EvaluacionEsteticaResponse,
   PantallaFase4Item,
@@ -13,17 +12,33 @@ import {
 } from '../../../../../models/assessment.model';
 import {
   GestaltTdaResponse,
-  SimplexVertex,
-  SimplexEdge,
-  SimplexCycle,
   HallazgoSugerido
 } from '../../../../../models/gestalt-tda.model';
-import { PageHeaderComponent, BreadcrumbItem } from '../../../../../shared/components/page-header/page-header.component';
+import { AssessmentHeaderComponent } from '../shared/assessment-header/assessment-header.component';
+import { NavTabsComponent } from '../../../../../shared/components/nav-tabs/nav-tabs.component';
+import {
+  TopologyMetricsSummaryComponent,
+  TopologySimplicialViewerComponent,
+  TopologyPersistenceDiagramComponent,
+  TopologyHeuristicsGridComponent,
+  TopologyAnomaliesConflictsComponent
+} from './components';
 
 @Component({
   selector: 'app-assessment-topology-gestalt',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PageHeaderComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    AssessmentHeaderComponent,
+    NavTabsComponent,
+    TopologyMetricsSummaryComponent,
+    TopologySimplicialViewerComponent,
+    TopologyPersistenceDiagramComponent,
+    TopologyHeuristicsGridComponent,
+    TopologyAnomaliesConflictsComponent
+  ],
   templateUrl: './assessment-topology-gestalt.component.html',
   styleUrl: './assessment-topology-gestalt.component.scss'
 })
@@ -46,20 +61,6 @@ export class AssessmentTopologyGestaltComponent implements OnInit {
     { number: 5, name: 'Evaluación Estética', subtext: 'Validación y ajustes', status: 'active' }
   ];
 
-  headerBreadcrumbs: BreadcrumbItem[] = [
-    { label: 'Inicio', url: '/' },
-    { label: 'Proyectos', url: '/projects' },
-    { label: 'Evaluación Estética', url: '/framework/projects/1/evaluacion' },
-    { label: 'Topología Gestalt (TDA)', active: true }
-  ];
-
-  get formattedStatus(): string {
-    const status = this.project?.status || this.project?.estado;
-    if (!status) return 'En progreso';
-    const formatted = status.replace(/_/g, ' ');
-    return formatted.charAt(0).toUpperCase() + formatted.slice(1).toLowerCase();
-  }
-
   // TDA State
   isLoadingTda: boolean = true;
   isApplyingTda: boolean = false;
@@ -80,13 +81,6 @@ export class AssessmentTopologyGestaltComponent implements OnInit {
       if (idParam) {
         this.projectId = Number(idParam);
       }
-      this.headerBreadcrumbs = [
-        { label: 'Inicio', url: '/' },
-        { label: 'Proyectos', url: '/projects' },
-        { label: 'Evaluación Estética', url: `/framework/projects/${this.projectId}/evaluacion` },
-        { label: 'Topología Gestalt (TDA)', active: true }
-      ];
-
       this.loadProject();
       this.loadAssessmentAndTda();
     });
@@ -113,7 +107,6 @@ export class AssessmentTopologyGestaltComponent implements OnInit {
         this.assessment = data;
         this.pantallasFase4 = data.pantallas_fase4 || [];
 
-        // Verificar si vino un queryParam pantallaId
         this.route.queryParamMap.subscribe((qParams: ParamMap) => {
           const qPantallaId = qParams.get('pantallaId');
           if (qPantallaId) {
@@ -194,37 +187,8 @@ export class AssessmentTopologyGestaltComponent implements OnInit {
     });
   }
 
-  getImageUrl(path?: string): string {
-    if (!path) return '';
-    if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `${environment.apiUrl}${cleanPath}`;
-  }
-
-  getVertexById(id: number): SimplexVertex | undefined {
-    return this.tdaResult?.vertices.find((v: SimplexVertex) => v.id === id);
-  }
-
-  getSvgLineCoords(edge: SimplexEdge): { x1: number; y1: number; x2: number; y2: number } | null {
-    const v1 = this.getVertexById(edge.source);
-    const v2 = this.getVertexById(edge.target);
-    if (!v1 || !v2) return null;
-    return {
-      x1: v1.x * 100,
-      y1: v1.y * 100,
-      x2: v2.x * 100,
-      y2: v2.y * 100
-    };
-  }
-
-  getCyclePointsSvg(cycle: SimplexCycle): string {
-    return cycle.vertices
-      .map((id: number) => {
-        const v = this.getVertexById(id);
-        return v ? `${v.x * 100},${v.y * 100}` : '';
-      })
-      .filter((p: string) => !!p)
-      .join(' ');
+  exportReport(): void {
+    window.print();
   }
 
   showToast(message: string): void {

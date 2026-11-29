@@ -65,6 +65,7 @@ export class DisenoVisualComponent implements OnInit {
       const idParam = params.get('id');
       this.currentProjectId = idParam ? Number(idParam) : 1;
       this.fetchProject(this.currentProjectId);
+      this.disenoVisualService.cargarDisenoVisualCompleto(this.currentProjectId).subscribe();
     });
   }
 

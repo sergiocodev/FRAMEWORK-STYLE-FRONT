@@ -15,11 +15,27 @@ import {
   PantallaFase4Item
 } from '../../../../../models/assessment.model';
 import { PageHeaderComponent, BreadcrumbItem } from '../../../../../shared/components/page-header/page-header.component';
+import { AssessmentHeaderComponent } from '../shared/assessment-header/assessment-header.component';
+import { NavTabsComponent } from '../../../../../shared/components/nav-tabs/nav-tabs.component';
+import { FindingAddModalComponent } from '../executive-summary/assessment-findings/assessment-findings.component';
+import { ScreenDetailModalComponent } from '../executive-summary/assessment-prototypes/assessment-prototypes.component';
+import { HeuristicScreenViewerComponent } from './components/heuristic-screen-viewer/heuristic-screen-viewer.component';
+import { HeuristicPrinciplesEvaluatorComponent } from './components/heuristic-principles-evaluator/heuristic-principles-evaluator.component';
 
 @Component({
   selector: 'app-assessment-heuristic-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PageHeaderComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    AssessmentHeaderComponent,
+    NavTabsComponent,
+    FindingAddModalComponent,
+    ScreenDetailModalComponent,
+    HeuristicScreenViewerComponent,
+    HeuristicPrinciplesEvaluatorComponent
+  ],
   templateUrl: './assessment-heuristic-review.component.html',
   styleUrl: './assessment-heuristic-review.component.scss'
 })
@@ -34,7 +50,6 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
   assessment: EvaluacionEsteticaResponse | null = null;
   isLoading: boolean = true;
   isSaving: boolean = false;
-  isSyncingFase4: boolean = false;
 
   phases: any[] = [
     { number: 1, name: 'Investigación', subtext: 'Entradas del proyecto', status: 'completed' },
@@ -281,9 +296,14 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
     this.tempObservacionText = '';
   }
 
-  saveHeuristicObservacion(item: ChecklistItem, event?: MouseEvent): void {
+  exportReport(): void {
+    window.print();
+  }
+
+  saveHeuristicObservacion(item: ChecklistItem, text?: string, event?: MouseEvent): void {
     if (event) event.stopPropagation();
     if (!this.assessment) return;
+    if (text !== undefined) this.tempObservacionText = text;
     item.observacion = this.tempObservacionText.trim();
     this.editingObservacionId = null;
 
@@ -304,12 +324,12 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
     if (event) event.stopPropagation();
 
     const note = item.observacion?.trim();
-    const problemText = note 
+    const problemText = note
       ? `[Gestalt - ${item.titulo}] ${note}`
       : `[Gestalt - ${item.titulo}] Se identificaron desviaciones visuales en el principio de ${item.titulo}: ${item.descripcion}`;
 
-    const severidad: 'critico' | 'mayor' | 'menor' = item.estado === 'no_cumple' 
-      ? 'critico' 
+    const severidad: 'critico' | 'mayor' | 'menor' = item.estado === 'no_cumple'
+      ? 'critico'
       : (item.estado === 'parcial' ? 'mayor' : 'menor');
 
     let faseOrigen = 4;
@@ -333,16 +353,6 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
   }
 
   // --- Hallazgos Modal ---
-  openAddFindingModal(): void {
-    this.newFinding = {
-      problema: '',
-      severidad: 'mayor',
-      fase_origen: 3,
-      fase_origen_nombre: 'Diseño Visual'
-    };
-    this.isAddModalOpen = true;
-  }
-
   closeAddFindingModal(): void {
     this.isAddModalOpen = false;
   }
@@ -431,22 +441,6 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
     if (!url) return '';
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     return `${environment.apiUrl}${url.startsWith('/') ? '' : '/'}${url}`;
-  }
-
-  syncWithFase4(): void {
-    this.isSyncingFase4 = true;
-    this.assessmentService.syncFase4(this.projectId).subscribe({
-      next: (res: EvaluacionEsteticaResponse) => {
-        this.assessment = res;
-        this.isSyncingFase4 = false;
-        this.showToast('Alertas de Fase 4 sincronizadas en la Matriz de Hallazgos');
-      },
-      error: (err: any) => {
-        console.error('Error al sincronizar con Fase 4:', err);
-        this.isSyncingFase4 = false;
-        alert('Ocurrió un error al sincronizar con los resultados de Fase 4.');
-      }
-    });
   }
 
   // --- Getters Estadísticos Gestalt ---
