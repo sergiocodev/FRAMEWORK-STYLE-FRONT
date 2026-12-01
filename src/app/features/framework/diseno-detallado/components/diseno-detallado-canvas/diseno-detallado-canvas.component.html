@@ -1,4 +1,5 @@
-<div class="bg-white rounded-4 shadow-sm border p-3 p-md-4 h-100 d-flex flex-column" style="min-height: 680px;">
+<div class="bg-white rounded-4 shadow-sm border p-3 p-md-4 d-flex flex-column">
+  <input type="file" #fileInput (change)="onFileInput($event)" accept=".png,.jpg,.jpeg" style="display: none;">
   
   <!-- Canvas Header & View Switcher (Standard SVG Icons) -->
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
@@ -49,41 +50,58 @@
   </div>
 
   <!-- Canvas Interactive Area -->
-  <div class="flex-grow-1 bg-light rounded-3 border overflow-hidden position-relative d-flex flex-column align-items-center justify-content-center p-2" style="min-height: 540px;">
+  <div class="bg-light rounded-3 border overflow-hidden position-relative d-flex flex-column p-2">
     
     @if (screen?.isAnalyzing) {
       <!-- Loading Overlay -->
-      <div class="position-absolute w-100 h-100 bg-white bg-opacity-75 d-flex flex-column align-items-center justify-content-center" style="z-index: 10;">
+      <div class="position-absolute top-0 start-0 w-100 h-100 bg-white bg-opacity-75 d-flex flex-column align-items-center justify-content-center" style="z-index: 10;">
         <div class="spinner-border text-primary mb-3" style="width: 2.5rem; height: 2.5rem;" role="status">
           <span class="visually-hidden">Analizando...</span>
         </div>
-        <h6 class="fw-bold text-dark mb-1">Analizando diseño con IA...</h6>
-        <p class="text-secondary small">Evaluando aplicación de tokens de la Fase 3.</p>
+        <h6 class="fw-bold text-dark mb-1">Analizando diseño...</h6>
+        <p class="text-secondary small">Evaluando aplicación de estilos de la Fase 3.</p>
       </div>
     }
 
     <!-- MODE 1: PROTOTYPE -->
     @if (activeViewMode === 'prototype') {
       @if (screen?.image) {
-        <!-- Prototipo Cargado -->
-        <div class="w-100 h-100 position-relative group d-flex align-items-center justify-content-center">
-          <img [src]="screen?.image" alt="Prototipo de {{ screen?.title }}" class="img-fluid w-100 h-100 object-fit-contain p-2">
-          <div class="position-absolute top-0 end-0 p-3 group-hover-opacity-100 transition-all">
-            <button class="btn btn-sm btn-danger shadow d-flex align-items-center gap-2 rounded-pill px-3 py-1.5" (click)="clearImage.emit()" style="font-size: 0.75rem;">
-              <svg class="me-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-              <span>Borrar y resubir</span>
+        <!-- Toolbar limpia para Prototipo Cargado -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 w-100 bg-white border rounded-3 p-2 px-3 mb-2 shadow-xs">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-medium d-inline-flex align-items-center gap-1" style="font-size: 0.72rem;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon></svg>
+              <span>Prototipo Fase 4</span>
+            </span>
+            <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">Alta Fidelidad</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-xs btn-outline-primary d-inline-flex align-items-center gap-1 rounded-pill px-2.5 py-1" (click)="fileInput.click()" style="font-size: 0.72rem;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Resubir</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-outline-danger d-inline-flex align-items-center gap-1 rounded-pill px-2.5 py-1" (click)="clearImage.emit()" style="font-size: 0.72rem;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Borrar</span>
             </button>
           </div>
         </div>
+
+        <!-- Prototipo Cargado (ajustado sin espacios muertos) -->
+        <div class="w-100 bg-white rounded-3 border p-2 p-md-3 d-flex align-items-center justify-content-center shadow-xs">
+          <img [src]="screen?.image" alt="Prototipo de {{ screen?.title }}"
+               class="rounded"
+               style="max-width: 100%; max-height: calc(100vh - 280px); width: auto; height: auto; object-fit: contain; display: block;">
+        </div>
       } @else {
         <!-- Estado Vacío: Dropzone para subir prototipo -->
-        <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center p-4 cursor-pointer transition-all border-2 border-dashed rounded-3"
+        <div class="w-100 d-flex flex-column align-items-center justify-content-center p-4 cursor-pointer transition-all border-2 border-dashed rounded-3"
+             style="min-height: 380px;"
              (click)="fileInput.click()"
              (dragover)="onDragOver($event)"
              (dragleave)="onDragLeave($event)"
              (drop)="onDrop($event)"
              [ngClass]="isDragging ? 'bg-primary bg-opacity-10 border-primary' : 'bg-white border-secondary-subtle'">
-          <input type="file" #fileInput (change)="onFileInput($event)" accept=".png,.jpg,.jpeg" style="display: none;">
           
           <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex p-3.5 mb-3 transition-all" [class.scale-110]="isDragging">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -170,16 +188,18 @@
           </div>
         </div>
 
-        <!-- Imagen del wireframe -->
-        <div class="w-100 flex-grow-1 position-relative d-flex align-items-center justify-content-center p-2">
-          <img [src]="screen?.wireframeUrl" alt="Wireframe Fase 2 de {{ screen?.title }}" class="img-fluid w-100 h-100 object-fit-contain bg-white rounded border p-2 shadow-xs">
+        <!-- Imagen del wireframe (proporcional y visible completa) -->
+        <div class="w-100 bg-white rounded-3 border p-2 p-md-3 d-flex align-items-center justify-content-center shadow-xs">
+          <img [src]="screen?.wireframeUrl" alt="Wireframe Fase 2 de {{ screen?.title }}"
+               class="rounded"
+               style="max-width: 100%; max-height: calc(100vh - 280px); width: auto; height: auto; object-fit: contain; display: block;">
         </div>
       }
     }
 
     <!-- MODE 3: COMPARATIVA LADO A LADO -->
     @else if (activeViewMode === 'split') {
-      <div class="w-100 d-flex flex-column flex-lg-row gap-3 p-2" style="height: 500px; max-height: calc(100vh - 280px);">
+      <div class="w-100 d-flex flex-column flex-lg-row gap-3" style="height: min(500px, calc(100vh - 240px)); min-height: 360px;">
         <!-- Left: Wireframe Fase 2 -->
         <div class="bg-white border rounded-3 p-2 d-flex flex-column position-relative overflow-hidden" style="flex: 1 1 0%; min-width: 0; height: 100%;">
           <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom flex-shrink-0">
@@ -217,7 +237,7 @@
             } @else {
               <div class="text-center p-3">
                 <span class="text-muted small d-block mb-2">Sin prototipo cargado aún</span>
-                <button class="btn btn-xs btn-outline-primary" (click)="onViewMode('prototype')">Subir diseño</button>
+                <button type="button" class="btn btn-xs btn-outline-primary" (click)="fileInput.click()">Subir diseño</button>
               </div>
             }
           </div>

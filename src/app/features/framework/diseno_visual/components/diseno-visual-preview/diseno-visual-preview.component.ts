@@ -1,4 +1,4 @@
-import { Component, inject, computed, effect, OnInit, Input } from '@angular/core';
+import { Component, inject, computed, effect, signal, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -44,11 +44,55 @@ export class DisenoVisualPreviewComponent implements OnInit {
   // View state
   currentView: 'tokens' | 'ui' = 'tokens';
   copiedHex: string | null = null;
-  colorCategoryFilter: string = 'all';
+  colorCategoryFilter = signal<'all' | 'brand' | 'surface' | 'text' | 'semantic'>('all');
 
-  setColorCategoryFilter(filter: string) {
-    this.colorCategoryFilter = filter;
+  setColorCategoryFilter(filter: 'all' | 'brand' | 'surface' | 'text' | 'semantic') {
+    this.colorCategoryFilter.set(filter);
   }
+
+  private getColorCategory(c: any): 'brand' | 'surface' | 'text' | 'semantic' {
+    const uso = (c.uso || '').toLowerCase();
+    const token = (c.token_name || '').toLowerCase();
+
+    if (uso.includes('texto') || token.includes('on-') || token.includes('text')) {
+      return 'text';
+    }
+    if (
+      uso === 'éxito' ||
+      uso === 'exito' ||
+      uso === 'advertencia' ||
+      uso === 'error' ||
+      uso === 'información' ||
+      uso === 'informacion' ||
+      token.includes('success') ||
+      token.includes('warning') ||
+      token.includes('error') ||
+      token.includes('info')
+    ) {
+      return 'semantic';
+    }
+    if (
+      uso === 'superficie' ||
+      uso === 'fondo' ||
+      uso === 'borde' ||
+      token.includes('surface') ||
+      token.includes('background') ||
+      token.includes('outline') ||
+      token.includes('border')
+    ) {
+      return 'surface';
+    }
+    return 'brand';
+  }
+
+  colorCategoryCounts = computed(() => {
+    const cols = this.colores() || [];
+    const counts = { all: cols.length, brand: 0, surface: 0, text: 0, semantic: 0 };
+    for (const c of cols) {
+      counts[this.getColorCategory(c)]++;
+    }
+    return counts;
+  });
 
   // Identificador dinámico del motor cromático activo en el Design System
   motorColorActivo = computed(() => {
@@ -65,54 +109,9 @@ export class DisenoVisualPreviewComponent implements OnInit {
   // Filtro de tokens por capa de diseño para visualización fluida
   coloresFiltrados = computed(() => {
     const cols = this.colores() || [];
-    const f = this.colorCategoryFilter;
+    const f = this.colorCategoryFilter();
     if (f === 'all') return cols;
-
-    return cols.filter((c: any) => {
-      const uso = (c.uso || '').toLowerCase();
-      const token = (c.token_name || '').toLowerCase();
-
-      if (f === 'brand') {
-        return (
-          uso === 'principal' ||
-          uso === 'secundario' ||
-          uso === 'acento' ||
-          token.includes('primary') ||
-          token.includes('secondary') ||
-          token.includes('tertiary')
-        );
-      }
-      if (f === 'surface') {
-        return (
-          uso === 'superficie' ||
-          uso === 'fondo' ||
-          uso === 'borde' ||
-          token.includes('surface') ||
-          token.includes('background') ||
-          token.includes('outline')
-        );
-      }
-      if (f === 'text') {
-        return (
-          uso.includes('texto') ||
-          token.includes('text') ||
-          token.includes('on-')
-        );
-      }
-      if (f === 'semantic') {
-        return (
-          uso === 'éxito' ||
-          uso === 'advertencia' ||
-          uso === 'error' ||
-          uso === 'información' ||
-          token.includes('success') ||
-          token.includes('warning') ||
-          token.includes('error') ||
-          token.includes('info')
-        );
-      }
-      return true;
-    });
+    return cols.filter((c: any) => this.getColorCategory(c) === f);
   });
 
   // SaaS Dashboard Interactive States (Elements 01 - 11)

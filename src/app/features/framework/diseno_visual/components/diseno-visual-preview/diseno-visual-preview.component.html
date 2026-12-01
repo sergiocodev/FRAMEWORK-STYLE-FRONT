@@ -42,25 +42,25 @@
 
         <!-- Filtros de Categoría para Bento Grid -->
         <div class="color-filter-pills-row d-flex align-items-center gap-1 mb-3 flex-wrap">
-          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter === 'all'"
+          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter() === 'all'"
             (click)="setColorCategoryFilter('all')">
-            Todos ({{ colores().length }})
+            Todos ({{ colorCategoryCounts().all }})
           </button>
-          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter === 'brand'"
+          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter() === 'brand'"
             (click)="setColorCategoryFilter('brand')">
-            Marca & Acción
+            Marca & Acción ({{ colorCategoryCounts().brand }})
           </button>
-          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter === 'surface'"
+          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter() === 'surface'"
             (click)="setColorCategoryFilter('surface')">
-            Superficies & Fondos
+            Superficies & Fondos ({{ colorCategoryCounts().surface }})
           </button>
-          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter === 'text'"
+          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter() === 'text'"
             (click)="setColorCategoryFilter('text')">
-            Lectura & Texto
+            Lectura & Texto ({{ colorCategoryCounts().text }})
           </button>
-          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter === 'semantic'"
+          <button type="button" class="btn-filter-pill" [class.active]="colorCategoryFilter() === 'semantic'"
             (click)="setColorCategoryFilter('semantic')">
-            Semánticos
+            Semánticos ({{ colorCategoryCounts().semantic }})
           </button>
         </div>
 

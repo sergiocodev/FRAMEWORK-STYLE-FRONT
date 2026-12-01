@@ -331,9 +331,6 @@ export class DisenoDetalladoComponent implements OnInit {
     this.disenoService.updateDesignStatus(this.projectId, screen._dbId, targetEstado).subscribe({
       next: (res) => {
         screen.status = res.estado === 'verificado' ? 'Verificada' : 'En revisión';
-        if (screen.status === 'Verificada') {
-          this.checklists.forEach(c => c.checked = true);
-        }
       },
       error: (err) => console.error('Error cambiando estado de diseño:', err)
     });

@@ -57,6 +57,9 @@ export class DisenoDetalladoCanvasComponent {
     if (event.target.files && event.target.files.length > 0) {
       this.fileSelected.emit(event.target.files[0]);
     }
+    if (event?.target) {
+      event.target.value = '';
+    }
   }
 
   onWireframeSelect(val: number | null) {

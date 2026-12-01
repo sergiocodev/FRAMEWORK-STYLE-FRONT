@@ -81,7 +81,12 @@ export class InvestigationResourcesComponent {
     if (event.target.files && event.target.files.length > 0) {
       this.handleFiles(event.target.files);
     }
+    if (event?.target) {
+      event.target.value = '';
+    }
   }
+
+  private activeUploads = 0;
 
   private handleFiles(files: FileList) {
     if (!this.projectId) {
@@ -89,13 +94,15 @@ export class InvestigationResourcesComponent {
       return;
     }
 
+    const fileArray = Array.from(files);
+    this.activeUploads += fileArray.length;
     this.isUploading = true;
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const type = file.name.endsWith('.pdf') ? 'pdf' : 
-                   (file.name.endsWith('.zip') ? 'zip' : 'image');
-                   
+    for (const file of fileArray) {
+      const lowerName = file.name.toLowerCase();
+      const type = lowerName.endsWith('.pdf') ? 'pdf' :
+                   (lowerName.endsWith('.zip') ? 'zip' : 'image');
+
       const sizeMB = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
 
       const newRecurso = {
@@ -103,9 +110,9 @@ export class InvestigationResourcesComponent {
         size: sizeMB,
         type: type,
         file: file,
-        id: null
+        id: null as number | null
       };
-      
+
       this.recursos.push(newRecurso);
       this.emitRecursosChange();
 
@@ -113,13 +120,15 @@ export class InvestigationResourcesComponent {
         next: (response: any) => {
           newRecurso.id = response.id;
           this.emitRecursosChange();
-          this.isUploading = false;
+          this.activeUploads = Math.max(0, this.activeUploads - 1);
+          this.isUploading = this.activeUploads > 0;
         },
         error: (err) => {
           console.error('Error uploading recurso:', err);
           this.recursos = this.recursos.filter(r => r !== newRecurso);
           this.emitRecursosChange();
-          this.isUploading = false;
+          this.activeUploads = Math.max(0, this.activeUploads - 1);
+          this.isUploading = this.activeUploads > 0;
           this.dialogService.error('Hubo un error al subir el archivo: ' + file.name);
         }
       });

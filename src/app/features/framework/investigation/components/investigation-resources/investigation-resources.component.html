@@ -209,7 +209,7 @@
           <div
             class="file-card d-flex align-items-center justify-content-between p-3 rounded-3 border bg-light-subtle transition-all">
 
-            <div class="d-flex align-items-center gap-2 overflow-hidden">
+            <div class="d-flex align-items-center gap-2 overflow-hidden flex-grow-1" style="min-width: 0;">
               <div class="file-icon-box" [ngClass]="file.type">
                 @if (file.type === 'pdf') {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -238,7 +238,7 @@
                 }
               </div>
 
-              <div class="overflow-hidden">
+              <div class="overflow-hidden flex-grow-1" style="min-width: 0;">
                 <h6 class="file-name text-truncate mb-0 fw-medium text-dark" style="font-size: 0.85rem;"
                   [title]="file.name">
                   {{ file.name }}

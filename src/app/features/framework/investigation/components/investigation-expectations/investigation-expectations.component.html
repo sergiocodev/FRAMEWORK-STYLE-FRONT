@@ -88,7 +88,7 @@
 
         <div class="d-flex align-items-center gap-2">
           <!-- Hidden file input for screenshot upload -->
-          <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" class="d-none">
+          <input type="file" #fileInput multiple (change)="onFileSelected($event)" accept="image/*" class="d-none">
 
           <button type="button"
             class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 rounded-3 px-3 py-1-5"
@@ -138,7 +138,7 @@
         </p>
         <div class="d-flex justify-content-center gap-2">
           <button type="button" class="btn btn-sm btn-subtle-primary px-3" (click)="fileInput.click()">
-            Subir una imagen
+            Subir imágenes
           </button>
           <button type="button" class="btn btn-sm btn-outline-secondary px-3" (click)="addReferencia()">
             Pegar un enlace
@@ -243,23 +243,6 @@
           Registrado
         </span>
         }
-      </div>
-
-      <!-- Quick Suggestion Chips -->
-      <div class="prompt-chips d-flex flex-wrap gap-1 mb-2">
-        <span class="chips-label text-muted small me-1">Diagnósticos:</span>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('analisisActual', 'La interfaz actual sufre de baja legibilidad y densidad de información excesiva.')">
-          + Densidad excesiva
-        </button>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('analisisActual', 'Los usuarios reportan confusión al buscar opciones dentro del menú principal.')">
-          + Menú poco claro
-        </button>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('analisisActual', 'Diseño no adaptativo que se desconfigura en pantallas menores a 1200px.')">
-          + Problemas responsivos
-        </button>
       </div>
 
       <div class="textarea-wrapper position-relative">
