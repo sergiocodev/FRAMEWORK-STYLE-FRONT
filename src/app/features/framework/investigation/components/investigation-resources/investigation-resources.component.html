@@ -9,15 +9,6 @@
           Paso 4 de 4
         </span>
       </div>
-
-      <div class="text-muted small d-flex align-items-center gap-1" style="font-size: 0.8rem;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <span>Tiempo estimado: ~3 min</span>
-      </div>
     </div>
 
     <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
@@ -42,7 +33,7 @@
             1. Restricciones Técnicas y Tecnológicas
           </label>
           <p class="text-muted mb-0 small" style="font-size: 0.82rem;">
-            Plataformas objetivo, resoluciones mínimas, librerías frontend, accesibilidad o limitantes de red.
+            Plataformas objetivo (web, móvil), navegadores requeridos, accesibilidad o limitaciones de desarrollo.
           </p>
         </div>
 
@@ -59,31 +50,14 @@
         }
       </div>
 
-      <!-- Quick Suggestion Chips -->
-      <div class="prompt-chips d-flex flex-wrap gap-1 mb-2">
-        <span class="chips-label text-muted small me-1">Sugerencias:</span>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('Diseño adaptable a dispositivos móviles (>=375px) y escritorio (>=1440px).')">
-          + Responsive Mobile & Desktop
-        </button>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('Cumplimiento estricto de pautas de accesibilidad WCAG 2.1 nivel AA.')">
-          + Accesibilidad WCAG AA
-        </button>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('Stack frontend basado en Angular con Bootstrap / SCSS.')">
-          + Stack Angular & SCSS
-        </button>
-      </div>
-
       <div class="textarea-wrapper position-relative">
         <textarea class="form-control modern-textarea" rows="3"
-          placeholder="Ej: La aplicación debe ser 100% responsiva, soportar navegadores modernos (Chrome, Safari, Edge) y cumplir contraste mínimo 4.5:1 para accesibilidad..."
+          placeholder="Ej: El diseño debe ser responsivo (móvil y escritorio), legible con buen contraste y compatible con navegadores modernos..."
           [ngModel]="restricciones" (ngModelChange)="onRestriccionesChange($event)"></textarea>
 
         <div class="textarea-footer d-flex justify-content-between align-items-center mt-2 px-1">
           <span class="text-muted small" style="font-size: 0.75rem;">
-            Define los límites para evitar reprocesos de diseño.
+            Define los límites para evitar reprocesos en fases posteriores.
           </span>
           <span class="char-counter small text-muted" style="font-size: 0.75rem;">
             {{ restricciones.length }} caracteres
@@ -288,19 +262,6 @@
 
     </div>
 
-  </div>
-
-  <!-- Bottom Navigation & Completion Bar -->
-  <div class="section-footer mt-4 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <button type="button" class="btn btn-outline-secondary px-3 py-2 d-flex align-items-center gap-2 rounded-3"
-      (click)="onPrev()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
-      <span>Volver a Usuarios</span>
-    </button>
   </div>
 
 </div>

@@ -80,7 +80,8 @@ export class ProjectsComponent implements OnInit {
   isSubmitting = false;
   newProject = {
     nombre: '',
-    tipo: 'nuevo'
+    tipo: 'nuevo',
+    cliente_nombre: ''
   };
 
   isEditModalOpen = false;
@@ -88,7 +89,8 @@ export class ProjectsComponent implements OnInit {
     id: '',
     nombre: '',
     cliente_id: null,
-    plataforma: '',
+    cliente_nombre: '',
+    plataforma: 'web',
     nivel_diseno_objetivo: 'medio'
   };
 
@@ -102,13 +104,12 @@ export class ProjectsComponent implements OnInit {
   isClientDropdownOpen = false;
   clientSearchTerm = '';
 
-  // Default icons for generic mapping if needed
-  private iconMap = [
-    { bg: 'bg-primary-subtle', color: 'text-primary', icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' },
-    { bg: 'bg-purple-subtle', color: 'text-purple', icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z' },
-    { bg: 'bg-success-subtle', color: 'text-success', icon: 'M5 12h14M12 5v14M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
-    { bg: 'bg-orange-subtle', color: 'text-orange', icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' }
-  ];
+  // Símbolo estándar uniforme para todos los proyectos (carpeta de proyecto STYLE)
+  private readonly projectIcon = {
+    bg: 'bg-primary-subtle',
+    color: 'text-primary',
+    icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'
+  };
 
   ngOnInit() {
     this.isLoading = true;
@@ -172,9 +173,6 @@ export class ProjectsComponent implements OnInit {
   }
 
   private mapToProject(dto: ProyectoResponse, index: number): Project {
-    // Determine visual icon styling
-    const visual = this.iconMap[index % this.iconMap.length];
-
     return {
       id: dto.id.toString(),
       name: dto.nombre,
@@ -183,9 +181,9 @@ export class ProjectsComponent implements OnInit {
       status: this.mapStatus(dto.estado),
       currentPhase: dto.fase_actual_id,
       type: dto.tipo === 'nuevo' ? 'Nuevo' : 'Rediseño',
-      icon: visual.icon,
-      iconBg: visual.bg,
-      iconColor: visual.color,
+      icon: this.projectIcon.icon,
+      iconBg: this.projectIcon.bg,
+      iconColor: this.projectIcon.color,
       rawPlataforma: dto.plataforma,
       rawNivelDiseno: dto.nivel_diseno_objetivo,
       rawClienteId: dto.cliente_id
@@ -202,8 +200,21 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
-  private formatDate(dateString: string): string {
-    const d = new Date(dateString);
+  private formatDate(dateString: string | undefined | null): string {
+    if (!dateString) return 'Sin fecha';
+
+    let normalized = String(dateString).trim();
+    if (normalized.includes(' ') && !normalized.includes('T')) {
+      normalized = normalized.replace(' ', 'T');
+    }
+    // Si la fecha del servidor no contiene indicador de zona horaria ('Z' o offset +/-),
+    // se le agrega 'Z' para que el navegador la interprete en UTC y la convierta
+    // automáticamente a la hora local del usuario (sin importar su región geográfica).
+    if (!normalized.endsWith('Z') && !/[+-]\d{2}:?\d{2}$/.test(normalized)) {
+      normalized += 'Z';
+    }
+
+    const d = new Date(normalized);
     if (isNaN(d.getTime())) return 'Fecha inválida';
 
     const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -223,7 +234,7 @@ export class ProjectsComponent implements OnInit {
   getStatusClass(status: string): string {
     switch (status) {
       case 'Nuevo': return 'bg-primary-subtle text-primary border-0';
-      case 'En desarrollo': return 'bg-purple-subtle text-purple border-0';
+      case 'En desarrollo': return 'bg-primary-subtle text-primary border-0';
       case 'En espera': return 'bg-orange-subtle text-orange border-0';
       case 'Completado': return 'bg-success-subtle text-success border-0';
       default: return 'bg-light text-dark border-0';
@@ -279,7 +290,8 @@ export class ProjectsComponent implements OnInit {
       id: project.id,
       nombre: project.name,
       cliente_id: project.rawClienteId || null,
-      plataforma: project.rawPlataforma || '',
+      cliente_nombre: (project.client === 'Cliente Desconocido' || project.client === 'Sin cliente asignado') ? '' : project.client,
+      plataforma: project.rawPlataforma || 'web',
       nivel_diseno_objetivo: project.rawNivelDiseno || 'medio'
     };
     this.isEditModalOpen = true;
@@ -353,8 +365,8 @@ export class ProjectsComponent implements OnInit {
 
     // Only send fields we actually want to update
     const updateData = {
-      nombre: this.editingProject.nombre,
-      cliente_id: this.editingProject.cliente_id,
+      nombre: this.editingProject.nombre.trim(),
+      cliente_nombre: this.editingProject.cliente_nombre ? this.editingProject.cliente_nombre.trim() : null,
       plataforma: this.editingProject.plataforma,
       nivel_diseno_objetivo: this.editingProject.nivel_diseno_objetivo
     };
@@ -365,17 +377,15 @@ export class ProjectsComponent implements OnInit {
         const index = this.projects.findIndex(p => p.id === this.editingProject.id);
         if (index !== -1) {
           this.projects[index].name = updatedProj.nombre;
+          this.projects[index].client = updatedProj.cliente?.nombre || 'Sin cliente asignado';
           this.projects[index].rawClienteId = updatedProj.cliente_id;
           this.projects[index].rawPlataforma = updatedProj.plataforma;
           this.projects[index].rawNivelDiseno = updatedProj.nivel_diseno_objetivo;
-
-          // If we had a real clients endpoint, we would update the client name here too.
-          // For now, if they change the client_id, the name might not update until refresh.
-
           this.filterProjects();
         }
         this.isSubmitting = false;
         this.closeEditModal();
+        this.dialogService.success('Proyecto actualizado con éxito.');
       },
       error: (err) => {
         console.error('Error al editar:', err);
@@ -415,7 +425,8 @@ export class ProjectsComponent implements OnInit {
   openCreateModal(tipo: 'nuevo' | 'rediseño') {
     this.newProject = {
       nombre: '',
-      tipo: tipo
+      tipo: tipo,
+      cliente_nombre: ''
     };
     this.isCreateModalOpen = true;
   }
@@ -428,7 +439,12 @@ export class ProjectsComponent implements OnInit {
     if (!this.newProject.nombre.trim()) return;
 
     this.isSubmitting = true;
-    this.projectsService.createProject(this.newProject).subscribe({
+    const payload = {
+      nombre: this.newProject.nombre.trim(),
+      tipo: this.newProject.tipo,
+      cliente_nombre: this.newProject.cliente_nombre ? this.newProject.cliente_nombre.trim() : null
+    };
+    this.projectsService.createProject(payload).subscribe({
       next: (createdProject) => {
         // Map and add to the top of the list
         const newProj = this.mapToProject(createdProject, this.projects.length);

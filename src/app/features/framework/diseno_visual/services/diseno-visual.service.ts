@@ -1,6 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, effect, inject, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, BehaviorSubject } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { ensureGoogleFontsLoaded } from '../utils/typography-algorithms';
 
@@ -140,6 +140,7 @@ export interface MaterialYouGenerateResponse {
 })
 export class DisenoVisualService {
   private apiUrl = `${environment.apiUrl}/api/diseno-visual`;
+  private ngZone = inject(NgZone);
 
   // Signals for state management
   public config = signal<DisenoVisualConfig | null>(null);
@@ -147,9 +148,131 @@ export class DisenoVisualService {
   public tipografias = signal<TypographyItem[]>([]);
   public iconos = signal<IconItem[]>([]);
 
-  constructor(private http: HttpClient) { }
+  // Live Preview Cross-Tab Sync
+  private activeProjectId: number | null = null;
+  private isLiveReceiver = false;
+  private lastReceivedSnapshotTs = 0;
+  private senderChannel: BroadcastChannel | null = null;
+
+  constructor(private http: HttpClient) {
+    // Emite automáticamente cualquier cambio en los tokens/configuración hacia otras pestañas abiertas
+    effect(() => {
+      const cfg = this.config();
+      const cols = this.colores();
+      const typos = this.tipografias();
+      const icons = this.iconos();
+
+      if (!this.isLiveReceiver && this.activeProjectId && cfg) {
+        this.emitLiveSnapshot(this.activeProjectId, cfg, cols, typos, icons);
+      }
+    });
+  }
+
+  private ensureSenderChannel(proyectoId: number): void {
+    if (this.activeProjectId === proyectoId && this.senderChannel) return;
+    this.activeProjectId = proyectoId;
+    if (typeof BroadcastChannel === 'undefined') return;
+
+    if (this.senderChannel) {
+      this.senderChannel.close();
+    }
+    this.senderChannel = new BroadcastChannel(`style_ui_preview_${proyectoId}`);
+    this.senderChannel.onmessage = (event) => {
+      if (event?.data?.type === 'REQUEST_SYNC' && !this.isLiveReceiver) {
+        const cfg = this.config();
+        if (cfg) {
+          this.emitLiveSnapshot(proyectoId, cfg, this.colores(), this.tipografias(), this.iconos());
+        }
+      }
+    };
+  }
+
+  private emitLiveSnapshot(
+    proyectoId: number,
+    config: DisenoVisualConfig | null,
+    colores: ColorItem[],
+    tipografias: TypographyItem[],
+    iconos: IconItem[]
+  ): void {
+    const payload = {
+      type: 'STATE_UPDATE',
+      proyectoId,
+      config,
+      colores,
+      tipografias,
+      iconos,
+      ts: Date.now()
+    };
+
+    try {
+      this.ensureSenderChannel(proyectoId);
+      this.senderChannel?.postMessage(payload);
+    } catch {
+      // Ignorar errores de BroadcastChannel
+    }
+
+    try {
+      localStorage.setItem(`style_ui_preview_${proyectoId}`, JSON.stringify(payload));
+    } catch {
+      // Ignorar si supera cuota de almacenamiento local
+    }
+  }
+
+  public enableLivePreviewReceiver(proyectoId: number): () => void {
+    this.isLiveReceiver = true;
+    this.activeProjectId = proyectoId;
+    this.lastReceivedSnapshotTs = 0;
+
+    const applyPayload = (data: any) => {
+      if (!data || data.type !== 'STATE_UPDATE' || Number(data.proyectoId) !== Number(proyectoId)) return;
+      this.lastReceivedSnapshotTs = data.ts || Date.now();
+      this.ngZone.run(() => {
+        if (data.config) {
+          this.config.set({ ...data.config });
+          ensureGoogleFontsLoaded([data.config.fuente_principal, data.config.fuente_secundaria]);
+        }
+        if (Array.isArray(data.colores)) {
+          this.colores.set([...data.colores]);
+        }
+        if (Array.isArray(data.tipografias)) {
+          this.tipografias.set([...data.tipografias]);
+        }
+        if (Array.isArray(data.iconos)) {
+          this.iconos.set([...data.iconos]);
+        }
+      });
+    };
+
+    let rxChannel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      rxChannel = new BroadcastChannel(`style_ui_preview_${proyectoId}`);
+      rxChannel.onmessage = (event) => applyPayload(event.data);
+      // Solicitar el estado en vivo actual a la pestaña editora si está abierta
+      rxChannel.postMessage({ type: 'REQUEST_SYNC', proyectoId });
+    }
+
+    const storageHandler = (event: StorageEvent) => {
+      if (event.key === `style_ui_preview_${proyectoId}` && event.newValue) {
+        try {
+          applyPayload(JSON.parse(event.newValue));
+        } catch {
+          // Ignorar JSON inválido
+        }
+      }
+    };
+    window.addEventListener('storage', storageHandler);
+
+    return () => {
+      this.isLiveReceiver = false;
+      rxChannel?.close();
+      window.removeEventListener('storage', storageHandler);
+    };
+  }
 
   cargarDisenoVisualCompleto(proyectoId: number): Observable<DisenoVisualCompleto> {
+    if (!this.isLiveReceiver) {
+      this.ensureSenderChannel(proyectoId);
+    }
     return this.http.get<DisenoVisualCompleto>(`${this.apiUrl}/${proyectoId}/completo`).pipe(
       tap(res => {
         if (!res.config) {
@@ -167,7 +290,12 @@ export class DisenoVisualService {
             grid_gutter: 16
           };
           // Try to save it immediately
-          this.actualizarConfig(res.config).subscribe();
+          if (!this.isLiveReceiver) {
+            this.actualizarConfig(res.config).subscribe();
+          }
+        }
+        if (this.isLiveReceiver && this.lastReceivedSnapshotTs > 0) {
+          return;
         }
         this.config.set(res.config);
         this.colores.set(res.colores || []);
@@ -183,6 +311,11 @@ export class DisenoVisualService {
   }
 
   actualizarConfig(config: DisenoVisualConfig): Observable<DisenoVisualConfig> {
+    // Actualización optimista inmediata para sincronización instantánea en tiempo real
+    this.config.set({ ...config });
+    if (config) {
+      ensureGoogleFontsLoaded([config.fuente_principal, config.fuente_secundaria]);
+    }
     return this.http.put<DisenoVisualConfig>(`${this.apiUrl}/config`, config).pipe(
       tap(res => {
         this.config.set(res);

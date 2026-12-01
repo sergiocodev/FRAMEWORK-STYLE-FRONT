@@ -79,6 +79,7 @@ export class AssessmentComponent implements OnInit {
   isLoading: boolean = true;
   isSaving: boolean = false;
   isFinalizingProject: boolean = false;
+  showEvaluationModal: boolean = false;
 
   // Toast message
   toastMessage: string | null = null;
@@ -129,6 +130,12 @@ export class AssessmentComponent implements OnInit {
       }
       this.loadProject();
       this.loadAssessment();
+    });
+
+    this.route.queryParamMap.subscribe(qParams => {
+      if (qParams.get('openReport') === 'true') {
+        this.showEvaluationModal = true;
+      }
     });
   }
 
@@ -337,6 +344,14 @@ export class AssessmentComponent implements OnInit {
   }
 
   exportReport(): void {
+    this.showEvaluationModal = true;
+  }
+
+  closeEvaluationModal(): void {
+    this.showEvaluationModal = false;
+  }
+
+  printEvaluationReport(): void {
     window.print();
   }
 

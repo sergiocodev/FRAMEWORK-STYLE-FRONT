@@ -134,7 +134,7 @@ export class InvestigationPreviewComponent implements OnChanges {
         <p class="text-secondary mb-0 small">${this.objetivo || '<em>No especificado</em>'}</p>
       </div>
       <div>
-        <strong class="small d-block text-dark">Naturaleza del Producto:</strong>
+        <strong class="small d-block text-dark">Tipo de Plataforma o Producto:</strong>
         <p class="text-secondary mb-0 small">${this.producto || '<em>No especificado</em>'}</p>
       </div>
     </div>

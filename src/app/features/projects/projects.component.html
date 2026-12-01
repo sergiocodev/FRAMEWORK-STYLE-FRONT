@@ -4,32 +4,34 @@
     <!-- Header de Bienvenida Dinámico y Acción Principal -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
       <div>
-        <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.5px;">
+        <h2 class="fw-bold text-dark mb-0" style="letter-spacing: -0.5px;">
           ¡Hola, {{ userGreetingName() }}!
         </h2>
-        <p class="text-secondary mb-0">Aquí tienes el estado general de todos tus proyectos bajo el marco STYLE.</p>
       </div>
 
       <!-- Botón Nuevo Proyecto con Dropdown -->
       <div class="dropdown">
         <button
           class="btn btn-primary d-flex align-items-center gap-2 px-3 py-2 shadow-sm border-0 fw-medium text-nowrap rounded-3"
-          type="button" data-bs-toggle="dropdown" aria-expanded="false"
-          style="background-color: #2563EB;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #2563EB;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
           Nuevo Proyecto
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="ms-1">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
         <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2 py-2 rounded-3" style="min-width: 200px;">
           <li>
-            <button class="dropdown-item py-2 px-3 d-flex align-items-center gap-3 text-dark fw-medium border-0 bg-transparent"
-                    (click)="openCreateModal('nuevo')">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button
+              class="dropdown-item py-2 px-3 d-flex align-items-center gap-3 text-dark fw-medium border-0 bg-transparent"
+              (click)="openCreateModal('nuevo')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
@@ -37,9 +39,11 @@
             </button>
           </li>
           <li>
-            <button class="dropdown-item py-2 px-3 d-flex align-items-center gap-3 text-dark fw-medium border-0 bg-transparent"
-                    (click)="openCreateModal('rediseño')">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button
+              class="dropdown-item py-2 px-3 d-flex align-items-center gap-3 text-dark fw-medium border-0 bg-transparent"
+              (click)="openCreateModal('rediseño')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
               </svg>
               Rediseño
@@ -55,8 +59,11 @@
       <div class="col-12 col-md-4">
         <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white kpi-card">
           <div class="d-flex align-items-center gap-3">
-            <div class="bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div
+              class="bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+              style="width: 50px; height: 50px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
@@ -72,8 +79,11 @@
       <div class="col-12 col-md-4">
         <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white kpi-card">
           <div class="d-flex align-items-center gap-3">
-            <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div
+              class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+              style="width: 50px; height: 50px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
               </svg>
@@ -90,8 +100,11 @@
       <div class="col-12 col-md-4">
         <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white kpi-card">
           <div class="d-flex align-items-center gap-3">
-            <div class="bg-secondary bg-opacity-10 text-secondary rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div
+              class="bg-secondary bg-opacity-10 text-secondary rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+              style="width: 50px; height: 50px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 11 12 14 22 4"></polyline>
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
               </svg>
@@ -113,22 +126,19 @@
         <!-- Buscador -->
         <div class="input-group bg-white shadow-sm rounded-3 overflow-hidden border" style="width: 260px;">
           <span class="input-group-text bg-transparent border-0 text-muted pe-1">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </span>
-          <input type="text" class="form-control border-0 ps-1 shadow-none" 
-                 placeholder="Buscar proyecto..." 
-                 [(ngModel)]="searchTerm" 
-                 (ngModelChange)="filterProjects()">
+          <input type="text" class="form-control border-0 ps-1 shadow-none" placeholder="Buscar proyecto..."
+            [(ngModel)]="searchTerm" (ngModelChange)="filterProjects()">
         </div>
 
         <!-- Filtro Estado -->
-        <select class="form-select shadow-sm rounded-3 border bg-white text-dark fw-medium"
-                style="width: 150px;"
-                [(ngModel)]="statusFilter"
-                (ngModelChange)="filterProjects()">
+        <select class="form-select shadow-sm rounded-3 border bg-white text-dark fw-medium" style="width: 150px;"
+          [(ngModel)]="statusFilter" (ngModelChange)="filterProjects()">
           <option value="Todos">Todos</option>
           <option value="En desarrollo">En desarrollo</option>
           <option value="Completados">Completados</option>
@@ -206,7 +216,7 @@
               </div>
               <div class="dropdown" (click)="$event.stopPropagation()">
                 <button class="btn btn-link text-muted p-0 text-decoration-none hover-primary" type="button"
-                  data-bs-toggle="dropdown" aria-expanded="false">
+                  data-bs-toggle="dropdown" aria-expanded="false" title="Opciones">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="1"></circle>
@@ -214,7 +224,7 @@
                     <circle cx="5" cy="12" r="1"></circle>
                   </svg>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius: 8px;">
+                <ul class="dropdown-menu dropdown-menu-end project-actions-menu shadow-lg border">
                   <li>
                     <button class="dropdown-item d-flex align-items-center gap-2 py-2"
                       (click)="openEditModal(project, $event)">
@@ -251,38 +261,41 @@
             </div>
 
             <!-- Stepper -->
-            <div class="mt-auto">
-              <p class="small fw-bold text-dark mb-0">Fases del framework STYLE</p>
+            <div class="mt-auto mb-4">
+              <p class="small fw-bold text-dark mb-2">Fases del framework STYLE</p>
 
               <div class="stepper-container w-100">
                 @for (phase of phases; track $index) {
-                <div class="step-item">
+                <div class="step-item" (click)="goToPhase(project, $index, $event)"
+                  [title]="getPhaseTooltip($index, project.currentPhase, phase)">
                   @if ($index < phases.length - 1) { <div class="step-connector"
                     [class.completed]="$index < project.currentPhase - 1">
                 </div>
                 }
 
                 <div class="step-circle" [class.completed]="$index < project.currentPhase - 1"
-                  [class.current]="$index === project.currentPhase - 1"
-                  [title]="getPhaseTooltip($index, project.currentPhase, phase)"
-                  (click)="goToPhase(project, $index, $event)"
-                  style="cursor: pointer;">
-                  @if ($index < project.currentPhase - 1) { <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  [class.current]="$index === project.currentPhase - 1">
+                  @if ($index < project.currentPhase - 1) { <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
                     } @else {
                     {{$index + 1}}
                     }
                 </div>
-                <span class="step-label">{{phase}}</span>
+                <span class="step-label" [class.current]="$index === project.currentPhase - 1"
+                  [class.completed]="$index < project.currentPhase - 1">
+                  {{phase}}
+                </span>
               </div>
               }
             </div>
           </div>
 
           <!-- Footer Info -->
-          <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top border-light-subtle">
-            <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-medium" style="font-size: 0.78rem;">
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light-subtle">
+            <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-medium"
+              style="font-size: 0.78rem;">
               Tipo: {{project.type}}
             </span>
 
@@ -297,7 +310,6 @@
             </button>
           </div>
         </div>
-
       </div>
     </div>
     }
@@ -336,6 +348,22 @@
           class="form-control form-control-lg bg-light border-0 shadow-none px-3" placeholder="Ej: E-commerce Nike"
           [(ngModel)]="newProject.nombre" required autofocus>
         <div class="form-text text-muted small mt-1">Este nombre se usará en todas las fases del framework.</div>
+      </div>
+
+      <!-- Cliente (Opcional) -->
+      <div class="form-group">
+        <label for="newProjectClient" class="form-label fw-medium text-dark">Cliente (Opcional)</label>
+        <input type="text" id="newProjectClient" name="newProjectClient"
+          class="form-control bg-light border-0 shadow-none px-3"
+          placeholder="Escribe el nombre del cliente o déjalo vacío" [(ngModel)]="newProject.cliente_nombre"
+          list="projectsClientsList">
+        <datalist id="projectsClientsList">
+          @for (client of clientsList; track client.id) {
+          <option [value]="client.nombre"></option>
+          }
+        </datalist>
+        <div class="form-text text-muted small mt-1">Si no escribes un cliente, se creará como "Sin cliente asignado".
+        </div>
       </div>
 
     </form>
@@ -377,79 +405,28 @@
       <!-- Cliente -->
       <div class="form-group">
         <label for="editCliente" class="form-label fw-medium text-dark">Cliente (Opcional)</label>
-
-        @if (!isCreatingClient) {
-        <div class="d-flex gap-2 align-items-center">
-          <div class="dropdown flex-grow-1">
-            <button
-              class="btn form-select bg-light border-0 shadow-none px-3 text-start d-flex justify-content-between align-items-center w-100"
-              type="button" data-bs-toggle="dropdown" aria-expanded="false" (click)="clientSearchTerm = ''">
-              <span>{{ getClientName(editingProject.cliente_id) }}</span>
-            </button>
-
-            <div class="dropdown-menu w-100 p-2 shadow border-0 mt-1" style="max-height: 250px; overflow-y: auto;">
-              <div class="px-1 pb-2 mb-2 border-bottom">
-                <div class="position-relative">
-                  <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"
-                    style="margin-top: 1px;"></i>
-                  <input type="text" class="form-control form-control-sm bg-light border-0 shadow-none ps-4"
-                    placeholder="Buscar..." [(ngModel)]="clientSearchTerm" name="clientSearch"
-                    (click)="$event.stopPropagation()" autofocus>
-                </div>
-              </div>
-              @for (client of filteredClientsList; track client.id) {
-              <button class="dropdown-item py-2" type="button" (click)="selectClient(client.id)">{{ client.nombre
-                }}</button>
-              }
-              @if (filteredClientsList.length === 0) {
-              <div class="px-3 py-2 text-muted small text-center">No se encontraron clientes</div>
-              }
-            </div>
-          </div>
-
-          <button class="btn btn-primary rounded px-3 py-2 d-flex align-items-center justify-content-center"
-            type="button" style="aspect-ratio: 1; height: 38px;" (click)="openCreateClient()"
-            title="Crear nuevo cliente">
-            <i class="bi bi-plus-lg"></i>
-          </button>
-        </div>
-        } @else {
-        <div class="p-3 bg-white border rounded shadow-sm mt-1">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold text-primary small">Crear Nuevo Cliente</span>
-            <button type="button" class="btn-close" style="font-size: 0.6rem;"
-              (click)="cancelClientCreation()"></button>
-          </div>
-          <div class="mb-2">
-            <input type="text" class="form-control form-control-sm bg-light border-0 shadow-none"
-              placeholder="Nombre de la empresa *" [(ngModel)]="newClientData.nombre" name="newClientName" required>
-          </div>
-          <div class="mb-3">
-            <input type="email" class="form-control form-control-sm bg-light border-0 shadow-none"
-              placeholder="Correo de contacto (Opcional)" [(ngModel)]="newClientData.contacto_correo"
-              name="newClientEmail">
-          </div>
-          <div class="d-flex justify-content-end">
-            <button type="button" class="btn btn-sm btn-primary px-3 rounded-pill" (click)="createNewClientInline()"
-              [disabled]="!newClientData.nombre.trim() || isSubmittingClient">
-              @if (isSubmittingClient) {
-              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-              } @else {
-              Guardar y Seleccionar
-              }
-            </button>
-          </div>
-        </div>
-        }
+        <input type="text" id="editCliente" name="editCliente" class="form-control bg-light border-0 shadow-none px-3"
+          placeholder="Escribe el nombre del cliente (o déjalo en blanco)" [(ngModel)]="editingProject.cliente_nombre"
+          list="editClientsDatalist">
+        <datalist id="editClientsDatalist">
+          @for (client of clientsList; track client.id) {
+          <option [value]="client.nombre"></option>
+          }
+        </datalist>
       </div>
 
       <div class="row g-3">
         <!-- Plataforma -->
         <div class="col-md-6 form-group">
-          <label for="editPlataforma" class="form-label fw-medium text-dark">Plataforma (Opcional)</label>
-          <input type="text" id="editPlataforma" name="editPlataforma"
-            class="form-control bg-light border-0 shadow-none px-3" placeholder="Ej: Web, iOS"
+          <label for="editPlataforma" class="form-label fw-medium text-dark">Plataforma Objetivo</label>
+          <select id="editPlataforma" name="editPlataforma"
+            class="form-select bg-light border-0 shadow-none px-3 cursor-pointer"
             [(ngModel)]="editingProject.plataforma">
+            <option value="web">Web Responsive</option>
+            <option value="mobile">Móvil (iOS / Android)</option>
+            <option value="desktop">Desktop / Escritorio</option>
+            <option value="multiplataforma">Multiplataforma</option>
+          </select>
         </div>
 
         <!-- Nivel de Diseño -->

@@ -2,23 +2,15 @@
   <!-- Top Meta & Title Row -->
   <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
 
-    <!-- Left side: Icon, Phase Chip, Title, Client, Quick Summary -->
-    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
-      <!-- Icon Avatar Box -->
-      <div class="header-icon-box flex-shrink-0" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-        </svg>
-      </div>
-
+    <!-- Left side: Phase Chip, Title, Client -->
+    <div class="d-flex align-items-center gap-2 min-w-0">
       <!-- Phase Tag Pill -->
       <span class="badge phase-chip fw-bold flex-shrink-0">
         FASE 3
       </span>
 
       <!-- Title & Phase Name -->
-      <h2 class="header-title mb-0 fw-bold text-dark text-truncate">
+      <h2 class="header-title mb-0 fw-bold text-dark text-nowrap flex-shrink-0">
         DISEÑO VISUAL
       </h2>
 
@@ -34,42 +26,47 @@
           <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
         </svg>
         <span class="client-label text-muted me-1">Cliente:</span>
-        <strong class="text-secondary-emphasis text-truncate">{{ project?.client || 'Cliente General' }}</strong>
+        <strong class="text-secondary-emphasis text-truncate" style="max-width: 140px;">{{ project?.client || 'Cliente General' }}</strong>
       </div>
-
-      <!-- Quick Context Summary (Visible on large screens) -->
-      <span class="meta-dot d-none d-xl-inline" aria-hidden="true">•</span>
-      <span class="header-desc text-muted text-truncate d-none d-xl-inline"
-        title="Establece la paleta de color, tipografía, matrices WCAG, iconografía y escalas de espaciado.">
-        Paleta de color, tipografía, matrices WCAG, iconografía y escalas de espaciado.
-      </span>
     </div>
 
-    <!-- Right side: Systems progress counter & phase counter -->
+    <!-- Right side: Actions -->
     <div class="d-flex align-items-center gap-2 flex-shrink-0">
 
-      <!-- Preview Modal Trigger -->
-      <button type="button" class="btn btn-action-pill btn-action-secondary d-inline-flex align-items-center gap-1.5"
-        (click)="openPreview.emit()" title="Ver Guía Visual Completa (Bento Tokens)">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      <!-- Button 1: Guía Visual -->
+      <button type="button" class="btn btn-action-pill btn-action-secondary d-inline-flex align-items-center gap-2"
+        (click)="openTokens.emit()" title="Consultar Guía Visual">
+        <svg class="me-1" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
         </svg>
-        <span class="btn-text">Vista Previa</span>
+        <span class="btn-text">Guía Visual</span>
+      </button>
+
+      <!-- Button 2: UI Real -->
+      <button type="button" class="btn btn-action-pill btn-action-secondary d-inline-flex align-items-center gap-2"
+        (click)="openUIPreview.emit()" title="Vista Previa (Modo UI Real)">
+        <svg class="me-1" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span class="btn-text">UI Real</span>
       </button>
 
       <!-- Complete Phase 3 Button -->
-      <button type="button" class="btn btn-action-pill btn-action-next d-inline-flex align-items-center gap-1.5"
-        (click)="completePhase.emit()" [disabled]="isCompleting" title="Siguiente: Fase 4">
+      <button type="button" class="btn btn-action-pill btn-action-next d-inline-flex align-items-center gap-2"
+        (click)="completePhase.emit()" [disabled]="isCompleting" title="Siguiente: Fase 4 (Diseño Detallado)">
         @if (isCompleting) {
         <span class="spinner-border spinner-border-sm text-white" role="status" aria-hidden="true"
-          style="width: 11px; height: 11px;"></span>
+          style="width: 13px; height: 13px;"></span>
         }
-        <span class="btn-text">Siguiente: Fase 4</span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        <span class="btn-text">Siguiente: Fase 4 (Diseño Detallado)</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
           stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
         </svg>
       </button>
 

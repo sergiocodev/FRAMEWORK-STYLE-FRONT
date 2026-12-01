@@ -2,25 +2,15 @@
   <!-- Top Meta & Title Row -->
   <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
 
-    <!-- Left side: Icon, Phase Chip, Title, Client, Quick Summary -->
-    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
-      <!-- Icon Avatar Box -->
-      <div class="header-icon-box flex-shrink-0" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          <path d="M11 8a3 3 0 0 0-3 3"></path>
-        </svg>
-      </div>
-
+    <!-- Left side: Phase Chip, Title, Client -->
+    <div class="d-flex align-items-center gap-2 min-w-0">
       <!-- Phase Tag Pill -->
       <span class="badge phase-chip fw-bold flex-shrink-0">
         FASE 1
       </span>
 
       <!-- Title & Phase Name -->
-      <h2 class="header-title mb-0 fw-bold text-dark text-truncate">
+      <h2 class="header-title mb-0 fw-bold text-dark text-nowrap flex-shrink-0">
         INVESTIGACIÓN
       </h2>
 
@@ -36,15 +26,8 @@
           <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
         </svg>
         <span class="client-label text-muted me-1">Cliente:</span>
-        <strong class="text-secondary-emphasis text-truncate">{{ project?.client || 'Cliente General' }}</strong>
+        <strong class="text-secondary-emphasis text-truncate" style="max-width: 140px;">{{ project?.client || 'Cliente General' }}</strong>
       </div>
-
-      <!-- Quick Context Summary (Visible on large screens) -->
-      <span class="meta-dot d-none d-xl-inline" aria-hidden="true">•</span>
-      <span class="header-desc text-muted text-truncate d-none d-xl-inline"
-        title="Define el problema, objetivos, usuarios y requerimientos iniciales.">
-        Define problema, objetivos, usuarios y requerimientos iniciales.
-      </span>
     </div>
 
     <!-- Right side: Saving indicator, section counter, phase counter, actions -->
@@ -52,7 +35,7 @@
 
       <!-- Auto-saving Status -->
       @if (isSaving) {
-      <span class="save-status saving d-flex align-items-center gap-1.5" title="Guardando cambios...">
+      <span class="save-status saving d-flex align-items-center gap-2" title="Guardando cambios...">
         <span class="save-spinner spinner-border spinner-border-sm text-primary" role="status"
           aria-hidden="true"></span>
         <span class="d-none d-md-inline">Guardando...</span>
@@ -69,9 +52,9 @@
       }
 
       <!-- Preview Modal Trigger -->
-      <button type="button" class="btn btn-action-pill btn-action-secondary d-inline-flex align-items-center gap-1.5"
+      <button type="button" class="btn btn-action-pill btn-action-secondary d-inline-flex align-items-center gap-2"
         (click)="openPreview.emit()" title="Vista Previa del Informe">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <svg class="me-1" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
           <circle cx="12" cy="12" r="3"></circle>
@@ -80,16 +63,17 @@
       </button>
 
       <!-- Complete Phase 1 Button -->
-      <button type="button" class="btn btn-action-pill btn-action-next d-inline-flex align-items-center gap-1.5"
-        (click)="completePhase.emit()" [disabled]="isCompleting" title="Finalizar Fase 1">
+      <button type="button" class="btn btn-action-pill btn-action-next d-inline-flex align-items-center gap-2"
+        (click)="completePhase.emit()" [disabled]="isCompleting" title="Siguiente: Fase 2 (Diseño Conceptual)">
         @if (isCompleting) {
         <span class="spinner-border spinner-border-sm text-white" role="status" aria-hidden="true"
-          style="width: 11px; height: 11px;"></span>
+          style="width: 13px; height: 13px;"></span>
         }
-        <span class="btn-text">Finalizar Fase 1</span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        <span class="btn-text">Siguiente: Fase 2 (Diseño Conceptual)</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
           stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
         </svg>
       </button>
 

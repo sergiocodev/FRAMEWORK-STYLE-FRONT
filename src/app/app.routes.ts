@@ -14,6 +14,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/public-survey/public-visawi-survey.component').then(m => m.PublicVisawiSurveyComponent)
   },
   {
+    path: 'framework/projects/:id/ui-preview',
+    loadComponent: () => import('./features/framework/diseno_visual/pages/ui-live-preview-page/ui-live-preview-page.component').then(m => m.UiLivePreviewPageComponent),
+    canActivate: [phaseGuard],
+    data: { phase: 3 }
+  },
+  {
     path: '',
     component: MainLayoutComponent,
     children: [

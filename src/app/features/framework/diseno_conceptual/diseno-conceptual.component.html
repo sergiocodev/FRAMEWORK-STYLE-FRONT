@@ -26,7 +26,7 @@
   </app-diseno-header>
 
   <!-- WORKSPACE PRINCIPAL -->
-  <div class="container-fluid py-3 flex-grow-1 d-flex flex-column">
+  <div class="container-fluid py-3 flex-grow-1 d-flex flex-column no-print">
 
     <!-- BARRA DE CONTROL Y FILTROS DE ARQUITECTURA (UNIFICADA) -->
     <div class="bg-white rounded-4 shadow-sm border p-3 mb-3">
@@ -36,11 +36,11 @@
         <div class="d-flex align-items-center gap-2 flex-wrap">
           <!-- Todos -->
           <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
-            [ngClass]="selectedTypeFilter === 'todos' ? 'btn-dark text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
+            [ngClass]="selectedTypeFilter === 'todos' ? 'btn-primary text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             (click)="setTypeFilter('todos')">
             <span>Todos</span>
             <span class="badge rounded-pill"
-              [ngClass]="selectedTypeFilter === 'todos' ? 'bg-white text-dark' : 'bg-white border text-secondary'">
+              [ngClass]="selectedTypeFilter === 'todos' ? 'bg-white text-primary' : 'bg-white border text-secondary'">
               {{ totalElementsCount }}
             </span>
           </button>
@@ -2066,14 +2066,15 @@
 
           <div class="d-flex align-items-center gap-2">
             <button
-              class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 rounded-pill px-3 py-1 fw-medium shadow-xs"
-              (click)="printPropuesta()" title="Imprimir documento o exportar como PDF">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
+              class="btn btn-primary btn-sm d-flex align-items-center gap-2 rounded-pill px-3 py-1.5 fw-medium shadow-xs"
+              (click)="printPropuesta()" title="Guardar PDF">
+              <svg class="me-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
               </svg>
-              <span>Imprimir / PDF</span>
+              <span>Guardar PDF</span>
             </button>
             <button type="button" class="btn-close" (click)="closePropuestaConceptualModal()"></button>
           </div>
@@ -2483,16 +2484,6 @@
             </div>
 
           </div>
-        </div>
-
-        <!-- Footer del Modal (no-print) -->
-        <div class="modal-footer bg-white border-top px-3 py-2 d-flex justify-content-between no-print flex-shrink-0">
-          <span class="text-secondary small" style="font-size: 0.75rem;">
-            Puedes imprimir o exportar este entregable en PDF con el botón superior.
-          </span>
-          <button class="btn btn-secondary btn-sm rounded-pill px-4" (click)="closePropuestaConceptualModal()">
-            Cerrar
-          </button>
         </div>
 
       </div>

@@ -300,7 +300,7 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
   }
 
   exportReport(): void {
-    window.print();
+    this.router.navigate(['/framework/projects', this.projectId, 'evaluacion'], { queryParams: { openReport: 'true' } });
   }
 
   saveHeuristicObservacion(item: ChecklistItem, text?: string, event?: MouseEvent): void {

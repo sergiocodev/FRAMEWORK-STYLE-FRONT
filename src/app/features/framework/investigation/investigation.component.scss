@@ -3,92 +3,101 @@
   background-color: #F8FAFC !important;
 }
 
-// Sidebar Navigation Styling
-.investigation-sidebar {
-  border-color: rgba(226, 232, 240, 0.8) !important;
-  transition: box-shadow 0.2s ease;
+// Stepper Bar Horizontal (Estilo Fase 3)
+.flow-stepper-card {
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  background-color: #ffffff;
+}
 
-  .nav-item-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 0.85rem;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--bs-secondary-color, #64748B);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    cursor: pointer;
+.stepper-flow-container {
+  width: 100%;
+}
 
-    .nav-icon-wrapper {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--bs-tertiary-bg, #F1F5F9);
-      color: var(--bs-secondary-color, #64748B);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
+.step-flow-pill {
+  flex: 1 1 0%;
+  min-width: 0;
+  background-color: #ffffff;
+  border: 1.5px solid #E2E8F0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  .step-indicator-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    transition: all 0.2s ease;
+  }
+
+  // Estado: Pendiente
+  &.pending {
+    color: #475569;
+    background-color: #F8FAFC;
+
+    .step-indicator-circle {
+      background-color: #E2E8F0;
+      color: #64748B;
     }
 
-    .nav-title {
-      font-size: 0.88rem;
-      color: #1E293B;
-      line-height: 1.25;
-    }
-
-    .nav-subtitle {
-      font-size: 0.74rem;
-      line-height: 1.2;
-    }
-
-    .status-check-badge {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.15);
-      color: #10B981;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .badge-mandatory {
+      color: #EF4444;
+      font-weight: bold;
+      font-size: 0.9rem;
+      line-height: 1;
     }
 
     &:hover {
-      background: #F8FAFC;
-      transform: translateX(2px);
-
-      .nav-icon-wrapper {
-        background: #EDE9FE;
-        color: #7C3AED;
-      }
-    }
-
-    &.active {
-      background: linear-gradient(135deg, rgba(255, 51, 102, 0.08) 0%, rgba(124, 58, 237, 0.08) 100%);
-      box-shadow: inset 0 0 0 1.5px rgba(255, 51, 102, 0.25);
-
-      .nav-icon-wrapper {
-        background: linear-gradient(135deg, #FF3366 0%, #7C3AED 100%);
-        color: #FFFFFF;
-        box-shadow: 0 4px 10px rgba(255, 51, 102, 0.25);
-      }
-
-      .nav-title {
-        color: #0F172A;
-        font-weight: 700;
-      }
-
-      .nav-subtitle {
-        color: #7C3AED;
-        font-weight: 500;
-      }
+      background-color: #F1F5F9;
+      border-color: #CBD5E1;
+      transform: translateY(-1px);
     }
   }
 
-  .sidebar-help-card {
-    border-color: #E2E8F0 !important;
+  // Estado: Completado
+  &.completed {
+    border-color: #A7F3D0;
+    background-color: #F0FDF4;
+    color: #065F46;
+
+    .step-indicator-circle {
+      background-color: #10B981;
+      color: #FFFFFF;
+    }
+
+    &:hover {
+      background-color: #ECFDF5;
+      border-color: #6EE7B7;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+    }
   }
+
+  // Estado: Activo (Paso en curso) con azul de énfasis estándar
+  &.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    transform: translateY(-1px);
+
+    .step-indicator-circle {
+      background-color: #FFFFFF;
+      color: #2563eb;
+    }
+
+    .step-label {
+      color: #FFFFFF;
+    }
+
+    .step-sublabel {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+  }
+}
+
+.step-connector {
+  color: #CBD5E1;
 }
 
 // Active Card Container
@@ -99,7 +108,7 @@
 
 // Buttons & Utilities
 .btn-primary-gradient {
-  background: linear-gradient(135deg, #FF3366 0%, #7C3AED 100%);
+  background: #2563eb;
   color: #ffffff;
   border: none;
   font-weight: 500;
@@ -107,7 +116,8 @@
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px -2px rgba(255, 51, 102, 0.35);
+    background: #1d4ed8;
+    box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.35);
     color: #ffffff;
   }
 
@@ -142,20 +152,9 @@
   }
 }
 
-// Custom Scrollbar
-.custom-scrollbar {
-  &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
-    border-radius: 4px;
-  }
-  &::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
+// Modal Body Clean Padding (Modal body provides single scrollbar)
+:host ::ng-deep app-modal {
+  .modal-body {
+    padding: 0 !important;
   }
 }

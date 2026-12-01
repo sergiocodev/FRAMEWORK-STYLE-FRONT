@@ -191,7 +191,7 @@ export class AssessmentTopologyGestaltComponent implements OnInit {
   }
 
   exportReport(): void {
-    window.print();
+    this.router.navigate(['/framework/projects', this.projectId, 'evaluacion'], { queryParams: { openReport: 'true' } });
   }
 
   showToast(message: string): void {

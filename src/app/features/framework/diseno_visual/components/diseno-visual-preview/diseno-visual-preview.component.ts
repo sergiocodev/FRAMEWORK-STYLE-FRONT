@@ -1,4 +1,4 @@
-import { Component, inject, computed, effect, OnInit } from '@angular/core';
+import { Component, inject, computed, effect, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -17,6 +17,14 @@ import { ensureGoogleFontsLoaded, loadGoogleFont } from '../../utils/typography-
 export class DisenoVisualPreviewComponent implements OnInit {
   private disenoVisualService = inject(DisenoVisualService);
   sanitizer = inject(DomSanitizer);
+
+  @Input() set initialView(val: 'tokens' | 'ui') {
+    if (val) {
+      this.currentView = val;
+    }
+  }
+  @Input() project: any;
+  today = new Date();
 
   colores = this.disenoVisualService.colores;
   tipografias = this.disenoVisualService.tipografias;
@@ -659,6 +667,10 @@ ${colorEntries.join(',\n')}
 
   get previewStyles() {
     const cfg = this.config();
+    const cols = this.colores() || [];
+    const findToken = (pattern: string) =>
+      cols.find((c: any) => (c.token_name || '').toLowerCase() === pattern.toLowerCase())?.hex_code;
+
     const primaryHex = this.getColor('Principal', '#2563eb');
     const primaryRgb = hexToRgb(primaryHex) || { r: 37, g: 99, b: 235 };
     const secondaryHex = this.getColor('Secundario', '#475569');
@@ -673,8 +685,27 @@ ${colorEntries.join(',\n')}
     const errorRgb = hexToRgb(errorHex) || { r: 239, g: 68, b: 68 };
     const infoHex = this.getColor('Información', '#0284c7');
     const infoRgb = hexToRgb(infoHex) || { r: 2, g: 132, b: 199 };
-    const borderHex = this.getColor('Borde', '#e2e8f0');
+
+    const bgHex = this.getColor('Fondo', '#f8fafc');
+    const bgHsl = hexToHsl(bgHex);
+    const isDarkTheme = !!bgHsl && bgHsl.l < 0.4;
+
+    // En modo oscuro, usar surface-container para elevar tarjetas y sidebar sobre el fondo oscuro
+    const m3SurfaceContainer = findToken('md.sys.color.surface-container');
+    const m3SurfaceHighest = findToken('md.sys.color.surface-container-highest') || findToken('md.sys.color.surface-variant');
+    const rawSurfaceHex = this.getColor('Superficie', '#ffffff');
+    const surfaceHex = isDarkTheme && m3SurfaceContainer ? m3SurfaceContainer : rawSurfaceHex;
+    const surfaceAltHex = isDarkTheme
+      ? (m3SurfaceHighest || '#2a2e28')
+      : (findToken('md.sys.color.surface-container') || '#f1f5f9');
+
+    const borderHex = findToken('md.sys.color.outline-variant') || this.getColor('Borde', isDarkTheme ? '#3f453c' : '#e2e8f0');
     const borderRgb = hexToRgb(borderHex) || { r: 226, g: 232, b: 240 };
+
+    const textPrimaryHex = this.getColor('Texto principal', isDarkTheme ? '#f1f5f9' : '#0f172a');
+    const textPrimaryRgb = hexToRgb(textPrimaryHex) || { r: 15, g: 23, b: 42 };
+    const textSecondaryHex = this.getColor('Texto secundario', isDarkTheme ? '#94a3b8' : '#64748b');
+
     const baseSpacing = cfg?.escala_espaciado_base || 8;
     const gridGutter = cfg?.grid_gutter || 16;
     const gridColumns = cfg?.grid_columnas || 12;
@@ -707,12 +738,14 @@ ${colorEntries.join(',\n')}
       '--preview-on-secondary-color': onSecondaryHex,
       '--preview-accent-color': accentHex,
       '--preview-accent-rgb': `${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}`,
-      '--preview-bg-color': this.getColor('Fondo', '#f8fafc'),
-      '--preview-surface-color': this.getColor('Superficie', '#ffffff'),
+      '--preview-bg-color': bgHex,
+      '--preview-surface-color': surfaceHex,
+      '--preview-surface-alt-color': surfaceAltHex,
       '--preview-border-color': borderHex,
       '--preview-border-rgb': `${borderRgb.r}, ${borderRgb.g}, ${borderRgb.b}`,
-      '--preview-text-color': this.getColor('Texto principal', '#0f172a'),
-      '--preview-text-secondary-color': this.getColor('Texto secundario', '#64748b'),
+      '--preview-text-color': textPrimaryHex,
+      '--preview-text-rgb': `${textPrimaryRgb.r}, ${textPrimaryRgb.g}, ${textPrimaryRgb.b}`,
+      '--preview-text-secondary-color': textSecondaryHex,
       '--preview-success-color': successHex,
       '--preview-success-rgb': `${successRgb.r}, ${successRgb.g}, ${successRgb.b}`,
       '--preview-warning-color': warningHex,
@@ -735,6 +768,41 @@ ${colorEntries.join(',\n')}
   get halfRadius(): number {
     return Math.round((this.config()?.radio_borde_base ?? 8) / 2) || 4;
   }
+
+  contrastPairs = computed(() => {
+    const cols = this.colores() || [];
+    if (!cols.length) return [];
+
+    const surface = this.getColor('Superficie', '#FFFFFF');
+    const bg = this.getColor('Fondo', '#F8FAFC');
+    const primary = this.getColor('Principal', '#2563EB');
+    const secondary = this.getColor('Secundario', '#475569');
+    const textPrimary = this.getColor('Texto principal', '#0F172A');
+    const textSecondary = this.getColor('Texto secundario', '#64748B');
+    const onPrimary = this.getOnColor(primary, 'on-primary');
+    const onSecondary = this.getOnColor(secondary, 'on-secondary');
+
+    const evalPair = (label: string, fg: string, bgHex: string) => {
+      const ratio = contrastRatio(fg, bgHex);
+      const level = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA Grande' : 'Bajo';
+      return {
+        label,
+        fg,
+        bg: bgHex,
+        ratio: ratio.toFixed(2),
+        level,
+        passed: ratio >= 4.5
+      };
+    };
+
+    return [
+      evalPair('Texto principal sobre Superficie', textPrimary, surface),
+      evalPair('Texto secundario sobre Superficie', textSecondary, surface),
+      evalPair('Texto sobre Botón Primario', onPrimary, primary),
+      evalPair('Texto sobre Botón Secundario', onSecondary, secondary),
+      evalPair('Color Principal sobre Fondo', primary, bg)
+    ];
+  });
 
   getFontWeightValue(pesoString: string | undefined): number {
     if (!pesoString) return 400;

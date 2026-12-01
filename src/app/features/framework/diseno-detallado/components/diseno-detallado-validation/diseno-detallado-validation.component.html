@@ -103,7 +103,7 @@
     <div class="d-flex flex-column gap-2 overflow-auto" style="max-height: 220px;">
       @for (alert of screen!.alerts; track alert.id) {
         <div class="p-2 border rounded-3 bg-light bg-opacity-50">
-          <div class="d-flex gap-1.5 align-items-start mb-1">
+          <div class="d-flex gap-2 align-items-start mb-1">
             @if (alert.type === 'error') {
               <svg class="text-danger mt-0.5 flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
               <span class="text-danger fw-semibold" style="font-size: 0.75rem;">{{ alert.message }}</span>

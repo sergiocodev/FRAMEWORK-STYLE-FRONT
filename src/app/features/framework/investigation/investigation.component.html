@@ -25,7 +25,7 @@
   </div>
 </div>
 } @else {
-<div class="investigation-container min-vh-100 bg-light d-flex flex-column">
+<div class="investigation-container min-vh-100 bg-light d-flex flex-column no-print">
 
   <!-- Main Investigation Container -->
   <main class="container-fluid px-3 px-md-4 py-3 flex-grow-1 d-flex flex-column">
@@ -64,185 +64,124 @@
     </div>
     }
 
-    <!-- Two-Column Workspace Layout -->
-    <div class="row g-4 flex-grow-1">
+    <!-- Flow Stepper Bar (Estilo Fase 3 - Horizontal) -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white flow-stepper-card">
 
-      <!-- Left Column: Navigation Sidebar -->
-      <aside class="col-12 col-lg-4 col-xl-3">
-        <div class="investigation-sidebar bg-white p-3 p-md-4 rounded-4 shadow-sm border sticky-top" style="top: 85px;">
-
-          <!-- Sidebar Header & Progress Overview -->
-          <div class="d-flex align-items-center justify-content-between mb-3 px-1">
-            <span class="text-uppercase text-muted fw-bold" style="font-size: 0.72rem; letter-spacing: 0.6px;">
-              Secciones
-            </span>
-            <span class="badge rounded-pill bg-light text-primary border fw-semibold" style="font-size: 0.72rem;">
-              {{ completedSectionsCount }} / {{ sectionsOrder.length }} completas
-            </span>
-          </div>
-
-          <!-- Section Navigation Tabs -->
-          <nav class="nav flex-column gap-2 mb-4" aria-label="Secciones de investigación">
-
-            <!-- 1. Necesidad -->
-            <button type="button" class="nav-item-btn text-start w-100 border-0"
-              [class.active]="activeSection === 'necesidad'" (click)="setActiveSection('necesidad')">
-              <div class="nav-icon-wrapper flex-shrink-0">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                </svg>
-              </div>
-
-              <div class="nav-text-container flex-grow-1 overflow-hidden">
-                <div class="nav-title fw-semibold text-truncate">1. Necesidad</div>
-                <div class="nav-subtitle small text-muted text-truncate">Problema y objetivo</div>
-              </div>
-
-              @if (isSectionComplete('necesidad')) {
-              <span class="status-check-badge flex-shrink-0" title="Completado">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              }
-            </button>
-
-            <!-- 2. Expectativas -->
-            <button type="button" class="nav-item-btn text-start w-100 border-0"
-              [class.active]="activeSection === 'expectativas'" (click)="setActiveSection('expectativas')">
-              <div class="nav-icon-wrapper flex-shrink-0">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <path d="M12 8v4l3 3"></path>
-                </svg>
-              </div>
-
-              <div class="nav-text-container flex-grow-1 overflow-hidden">
-                <div class="nav-title fw-semibold text-truncate">2. Expectativas</div>
-                <div class="nav-subtitle small text-muted text-truncate">Referencias visuales</div>
-              </div>
-
-              @if (isSectionComplete('expectativas')) {
-              <span class="status-check-badge flex-shrink-0" title="Completado">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              }
-            </button>
-
-            <!-- 3. Usuarios -->
-            <button type="button" class="nav-item-btn text-start w-100 border-0"
-              [class.active]="activeSection === 'usuarios'" (click)="setActiveSection('usuarios')">
-              <div class="nav-icon-wrapper flex-shrink-0">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-              </div>
-
-              <div class="nav-text-container flex-grow-1 overflow-hidden">
-                <div class="nav-title fw-semibold text-truncate">3. Usuarios</div>
-                <div class="nav-subtitle small text-muted text-truncate">Arquetipos y metas</div>
-              </div>
-
-              @if (isSectionComplete('usuarios')) {
-              <span class="status-check-badge flex-shrink-0" title="Completado">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              }
-            </button>
-
-            <!-- 4. Recursos -->
-            <button type="button" class="nav-item-btn text-start w-100 border-0"
-              [class.active]="activeSection === 'recursos'" (click)="setActiveSection('recursos')">
-              <div class="nav-icon-wrapper flex-shrink-0">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path
-                    d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48">
-                  </path>
-                </svg>
-              </div>
-
-              <div class="nav-text-container flex-grow-1 overflow-hidden">
-                <div class="nav-title fw-semibold text-truncate">4. Recursos</div>
-                <div class="nav-subtitle small text-muted text-truncate">Marca y archivos</div>
-              </div>
-
-              @if (isSectionComplete('recursos')) {
-              <span class="status-check-badge flex-shrink-0" title="Completado">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              }
-            </button>
-
-          </nav>
-
-          <!-- Sidebar Bottom Helper Card -->
-          <div class="sidebar-help-card p-3 rounded-3 border bg-light-subtle">
-            <div class="d-flex align-items-center gap-2 mb-1 text-dark fw-semibold" style="font-size: 0.82rem;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              <span>Recomendación</span>
-            </div>
-            <p class="text-secondary small mb-2" style="font-size: 0.76rem; line-height: 1.45;">
-              La calidad visual de las fases posteriores depende de una clara definición del dolor del usuario en esta
-              etapa.
-            </p>
-            <button type="button" class="btn btn-sm btn-link text-primary p-0 text-decoration-none fw-semibold"
-              style="font-size: 0.78rem;" (click)="isModalOpen = true">
-              Ver reporte consolidado →
-            </button>
-          </div>
-
+      <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span
+            class="badge rounded-pill bg-primary-subtle text-primary border-0 px-3 py-1-5 fw-semibold d-flex align-items-center gap-2"
+            style="font-size: 0.75rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            Secciones de Investigación
+          </span>
+          <span class="text-secondary small">Exploración estructurada del problema y requerimientos</span>
         </div>
-      </aside>
 
-      <!-- Right Column: Active Section Content Area -->
-      <section class="col-12 col-lg-8 col-xl-9 content-area d-flex flex-column">
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="small fw-semibold text-secondary" style="font-size: 0.8rem;">Progreso:</span>
+            <div class="progress" style="width: 120px; height: 6px; border-radius: 999px; background-color: #E2E8F0;">
+              <div class="progress-bar rounded-pill transition-all" role="progressbar"
+                [style.width.%]="totalProgressPercentage" [style.background]="'#2563eb'"
+                [attr.aria-valuenow]="totalProgressPercentage" aria-valuemin="0" aria-valuemax="100">
+              </div>
+            </div>
+          </div>
+
+          <span class="badge bg-light text-dark border rounded-pill px-2 py-1 fw-bold" style="font-size: 0.74rem;">
+            Paso {{ currentSectionIndex + 1 }} de {{ sectionsOrder.length }} · {{ totalProgressPercentage }}%
+          </span>
+        </div>
+      </div>
+
+      <!-- Stepper Flow Pills -->
+      <div class="stepper-flow-container d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <ng-container *ngFor="let sectionId of sectionsOrder; let i = index; let last = last">
+
+          <!-- Step Pill Button -->
+          <button type="button"
+            class="step-flow-pill d-flex align-items-center gap-2 px-3 py-2 rounded-pill transition-all text-start"
+            [class.active]="activeSection === sectionId"
+            [class.completed]="isSectionComplete(sectionId) && activeSection !== sectionId"
+            [class.pending]="!isSectionComplete(sectionId) && activeSection !== sectionId"
+            (click)="setActiveSection(sectionId)">
+
+            <!-- Number / Check Circle Indicator -->
+            <span class="step-indicator-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold">
+              @if (isSectionComplete(sectionId) && activeSection !== sectionId) {
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              } @else {
+              <span>{{ i + 1 }}</span>
+              }
+            </span>
+
+            <!-- Label and Status Subtitle -->
+            <div class="d-flex flex-column overflow-hidden">
+              <span class="step-label fw-semibold text-truncate" style="font-size: 0.84rem;">
+                {{ getSectionTitle(sectionId) }}
+              </span>
+              <span class="step-sublabel" style="font-size: 0.68rem;">
+                @if (activeSection === sectionId) {
+                <span class="text-white-50 fw-medium">Paso actual</span>
+                } @else if (isSectionComplete(sectionId)) {
+                <span class="text-success fw-medium">Listo ✓</span>
+                } @else {
+                <span class="text-muted">Pendiente</span>
+                }
+              </span>
+            </div>
+
+            <!-- Mandatory requirement asterisk -->
+            @if (!isSectionComplete(sectionId) && activeSection !== sectionId) {
+            <span class="badge-mandatory ms-1" title="Requerido">*</span>
+            }
+          </button>
+
+          <!-- Connecting Arrow / Connector (between steps) -->
+          @if (!last) {
+          <div class="step-connector d-none d-xl-flex align-items-center justify-content-center text-muted opacity-50">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+          }
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Active Section Content Area (Full Width) -->
+    <div class="row g-0 flex-grow-1">
+      <section class="col-12 content-area d-flex flex-column">
         <div
           class="active-card-container bg-white p-3 p-md-4 rounded-4 shadow-sm border flex-grow-1 d-flex flex-column animation-fade-in">
 
           <!-- 1. Necesidad Component -->
           @if (activeSection === 'necesidad') {
           <app-investigation-necessity class="d-flex flex-column h-100" [(problema)]="problema" [(objetivo)]="objetivo"
-            [(producto)]="producto" (next)="goToNextSection()">
+            [(producto)]="producto">
           </app-investigation-necessity>
           }
 
           <!-- 2. Expectativas Component -->
           @if (activeSection === 'expectativas') {
           <app-investigation-expectations class="d-flex flex-column h-100" [(expectativas)]="expectativas"
-            [(referencias)]="referencias" [(analisisActual)]="analisisActual" [projectId]="currentProjectId"
-            (next)="goToNextSection()" (prev)="goToPrevSection()">
+            [(referencias)]="referencias" [(analisisActual)]="analisisActual" [projectId]="currentProjectId">
           </app-investigation-expectations>
           }
 
           <!-- 3. Usuarios Component -->
           @if (activeSection === 'usuarios') {
           <app-investigation-users class="d-flex flex-column h-100" [(usuarios)]="usuarios"
-            [projectId]="currentProjectId" (next)="goToNextSection()" (prev)="goToPrevSection()">
+            [projectId]="currentProjectId">
           </app-investigation-users>
           }
 
@@ -250,22 +189,33 @@
           @if (activeSection === 'recursos') {
           <app-investigation-resources class="d-flex flex-column h-100" [(recursos)]="recursos"
             [(restricciones)]="restricciones" [(identidadMarca)]="identidadMarca" [projectId]="currentProjectId"
-            (prev)="goToPrevSection()" (openPreview)="isModalOpen = true" (complete)="completePhase()">
+            (openPreview)="isModalOpen = true" (complete)="completePhase()">
           </app-investigation-resources>
           }
 
         </div>
       </section>
-
     </div>
   </main>
 </div>
 
 <!-- Consolidated Preview Modal -->
-<app-modal [isOpen]="isModalOpen" title="Informe de Investigación de Interfaz" size="large"
+<app-modal [isOpen]="isModalOpen" title="Informe de Investigación" size="large"
   (closeEvent)="isModalOpen = false">
-  <div modal-body class="h-100 w-100 d-flex flex-column" style="min-height: 70vh;">
-    <app-investigation-preview class="d-flex flex-column h-100 w-100" [project]="project" [problema]="problema"
+  <div modal-header class="d-flex align-items-center gap-2 ms-auto me-2">
+    <button type="button" class="btn btn-sm btn-primary d-flex align-items-center gap-2 rounded-pill px-3 py-1.5 fw-medium shadow-xs"
+      (click)="previewRef.printDocument()" title="Guardar PDF">
+      <svg class="me-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+      </svg>
+      <span>Guardar PDF</span>
+    </button>
+  </div>
+  <div modal-body class="w-100 d-flex flex-column p-0">
+    <app-investigation-preview #previewRef class="d-flex flex-column w-100" [project]="project" [problema]="problema"
       [objetivo]="objetivo" [producto]="producto" [expectativas]="expectativas" [referencias]="referencias"
       [analisisActual]="analisisActual" [usuarios]="usuarios" [recursos]="recursos" [restricciones]="restricciones"
       [identidadMarca]="identidadMarca">

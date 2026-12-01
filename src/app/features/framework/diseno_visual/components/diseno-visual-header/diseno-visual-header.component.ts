@@ -23,6 +23,8 @@ export class DisenoVisualHeaderComponent {
   @Input() totalSystems: number = 5;
   @Input() isCompleting: boolean = false;
   @Output() openPreview = new EventEmitter<void>();
+  @Output() openTokens = new EventEmitter<void>();
+  @Output() openUIPreview = new EventEmitter<void>();
   @Output() completePhase = new EventEmitter<void>();
 
   get formattedStatus(): string {

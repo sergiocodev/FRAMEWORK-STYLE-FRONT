@@ -50,35 +50,35 @@ export class ProjectDashboardComponent implements OnInit {
       id: 1,
       name: 'Investigación',
       route: 'investigation',
-      subtitle: 'Benchmark competitivo y matriz de requisitos',
+      subtitle: 'Exploración del problema, necesidades del usuario y objetivos del proyecto',
       badgeLabel: 'Fase 1'
     },
     {
       id: 2,
       name: 'Diseño Conceptual',
       route: 'diseno_conceptual',
-      subtitle: 'Jerarquía funcional, wireframes y diagnóstico ortogonal',
+      subtitle: 'Estructura de pantallas, arquitectura de información y bocetos wireframe',
       badgeLabel: 'Fase 2'
     },
     {
       id: 3,
       name: 'Diseño Visual',
       route: 'visual',
-      subtitle: 'Moodboard, paleta cromática, tipografía y tokens',
+      subtitle: 'Definición de colores, tipografía, iconografía y guía de estilo',
       badgeLabel: 'Fase 3'
     },
     {
       id: 4,
       name: 'Diseño Detallado',
       route: 'detallado',
-      subtitle: 'Componentes GUI, layouts y accesibilidad WCAG 2.2',
+      subtitle: 'Construcción de componentes interactivos, botones y diseño de pantallas finales',
       badgeLabel: 'Fase 4'
     },
     {
       id: 5,
       name: 'Evaluación Estética',
       route: 'evaluacion',
-      subtitle: 'Validación con ViSAWI, Calista AI y Topología Gestalt',
+      subtitle: 'Revisión de calidad visual, equilibrio de elementos y reporte de resultados',
       badgeLabel: 'Fase 5'
     }
   ];
@@ -150,6 +150,7 @@ export class ProjectDashboardComponent implements OnInit {
     this.editingProject = {
       nombre: this.project.nombre,
       cliente_id: this.project.cliente_id || null,
+      cliente_nombre: this.project.cliente?.nombre || '',
       plataforma: this.project.plataforma || 'web',
       nivel_diseno_objetivo: this.project.nivel_diseno_objetivo || 'medio',
       estado: this.project.estado || 'en_proceso'
@@ -167,7 +168,7 @@ export class ProjectDashboardComponent implements OnInit {
     this.isSubmitting = true;
     const updateData = {
       nombre: this.editingProject.nombre.trim(),
-      cliente_id: this.editingProject.cliente_id ? Number(this.editingProject.cliente_id) : null,
+      cliente_nombre: this.editingProject.cliente_nombre ? this.editingProject.cliente_nombre.trim() : null,
       plataforma: this.editingProject.plataforma,
       nivel_diseno_objetivo: this.editingProject.nivel_diseno_objetivo,
       estado: this.editingProject.estado

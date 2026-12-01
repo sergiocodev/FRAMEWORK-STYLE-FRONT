@@ -9,22 +9,13 @@
           Paso 2 de 4
         </span>
       </div>
-
-      <div class="text-muted small d-flex align-items-center gap-1" style="font-size: 0.8rem;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <span>Tiempo estimado: ~4 min</span>
-      </div>
     </div>
 
     <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
       Expectativas y Referencias de Inspiración
     </h5>
     <p class="text-secondary mb-0" style="font-size: 0.9rem; line-height: 1.5;">
-      Define el tono estético y los requerimientos visuales del cliente, recopila referencias visuales y documenta el
+      Define el tono visual y los requerimientos de diseño del proyecto, recopila referencias visuales y documenta el
       estado actual si es un rediseño.
     </p>
   </div>
@@ -39,10 +30,10 @@
       <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
         <div>
           <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.92rem;">
-            1. Expectativas Estéticas y de Experiencia
+            1. Expectativas Visuales y de Experiencia
           </label>
           <p class="text-muted mb-0 small" style="font-size: 0.82rem;">
-            ¿Qué sensaciones, tono de diseño y nivel de sofisticación espera percibir el cliente?
+            ¿Qué estilo visual, tono o nivel de diseño espera percibir el usuario o cliente?
           </p>
         </div>
 
@@ -59,31 +50,14 @@
         }
       </div>
 
-      <!-- Quick Suggestion Chips -->
-      <div class="prompt-chips d-flex flex-wrap gap-1 mb-2">
-        <span class="chips-label text-muted small me-1">Estilos:</span>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('expectativas', 'Diseño minimalista, moderno, con amplio espacio en blanco y tipografía limpia.')">
-          + Minimalista & Moderno
-        </button>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('expectativas', 'Interfaz profesional estilo SaaS corporativo con alta legibilidad y jerarquía visual estricta.')">
-          + Enterprise SaaS
-        </button>
-        <button type="button" class="btn-chip"
-          (click)="appendPrompt('expectativas', 'Modo oscuro elegante, acentos vibrantes y microinteracciones fluidas.')">
-          + Dark Mode Premium
-        </button>
-      </div>
-
       <div class="textarea-wrapper position-relative">
         <textarea class="form-control modern-textarea" rows="3"
-          placeholder="Ej: El cliente espera una interfaz limpia, tipo dashboard de Stripe/Linear, con bordes redondeados suaves, tipografía moderna y paleta sobria..."
+          placeholder="Ej: El cliente espera un diseño limpio, moderno y estructurado, con tipografía clara, colores sobrios y navegación fluida..."
           [ngModel]="expectativas" (ngModelChange)="onExpectativasChange($event)"></textarea>
 
         <div class="textarea-footer d-flex justify-content-between align-items-center mt-2 px-1">
           <span class="text-muted small" style="font-size: 0.75rem;">
-            Establece expectativas de look & feel.
+            Establece el estilo visual y tono general del diseño.
           </span>
           <span class="char-counter small text-muted" style="font-size: 0.75rem;">
             {{ expectativas.length }} caracteres
@@ -304,29 +278,6 @@
       </div>
     </div>
 
-  </div>
-
-  <!-- Bottom Navigation -->
-  <div class="section-footer mt-2 pt-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <button type="button" class="btn btn-outline-secondary px-3 py-2 d-flex align-items-center gap-2 rounded-3"
-      (click)="onPrev()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
-      <span>Volver a Necesidad</span>
-    </button>
-
-    <button type="button" class="btn btn-primary-gradient px-4 py-2 d-flex align-items-center gap-2 shadow-sm rounded-3"
-      (click)="onNext()">
-      <span class="fw-medium">Continuar a Usuarios</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-      </svg>
-    </button>
   </div>
 
 </div>

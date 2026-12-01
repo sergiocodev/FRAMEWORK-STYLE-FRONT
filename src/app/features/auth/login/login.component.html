@@ -22,16 +22,6 @@
       <p class="text-muted mb-0">Ingresa a tu panel de control Style</p>
     </div>
 
-    <div class="d-flex justify-content-center mb-4 mt-3">
-      <asl-google-signin-button type="standard" size="large"></asl-google-signin-button>
-    </div>
-
-    <div class="d-flex align-items-center text-center mb-4 text-muted small">
-      <div class="flex-grow-1 border-bottom border-light-subtle"></div>
-      <span class="px-3">o ingresa con tu correo</span>
-      <div class="flex-grow-1 border-bottom border-light-subtle"></div>
-    </div>
-
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
       
       <div class="mb-3">

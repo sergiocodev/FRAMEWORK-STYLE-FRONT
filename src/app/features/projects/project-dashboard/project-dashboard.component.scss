@@ -68,7 +68,8 @@
 // Tarjetas de Fases de Trabajo
 .phase-card {
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.04) !important;
 
   &.unlocked {
     cursor: pointer;
@@ -93,8 +94,34 @@
 
   &.locked {
     cursor: not-allowed;
-    opacity: 0.6;
     background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+
+    h6, p {
+      color: #64748b !important;
+    }
+  }
+}
+
+// Botón de Fase Bloqueada destacado con relieve real
+.phase-btn-locked {
+  background-color: #f1f5f9 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #64748b !important;
+  font-weight: 600 !important;
+  border-radius: 50rem !important;
+  padding: 6px 16px !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s ease !important;
+
+  svg {
+    stroke: #64748b !important;
   }
 }
 
@@ -110,5 +137,21 @@
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 14px -3px rgba(0, 0, 0, 0.1) !important;
+  }
+}
+
+.btn-edit-project {
+  background-color: #ffffff;
+  color: #1e293b !important;
+  border: 1.5px solid #94a3b8 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #f8fafc;
+    border-color: #475569 !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    transform: translateY(-1px);
   }
 }

@@ -30,6 +30,7 @@ export class DisenoVisualComponent implements OnInit {
   private disenoVisualService = inject(DisenoVisualService);
 
   isPreviewModalOpen = false;
+  previewMode: 'tokens' | 'ui' = 'tokens';
   project: any = null;
   phases: Phase[] = [];
   currentProjectId: number = 0;
@@ -100,12 +101,25 @@ export class DisenoVisualComponent implements OnInit {
     });
   }
 
-  openPreviewModal() {
+  openPreviewModal(mode: 'tokens' | 'ui' = 'tokens') {
+    this.previewMode = mode;
     this.isPreviewModalOpen = true;
   }
 
   closePreviewModal() {
     this.isPreviewModalOpen = false;
+  }
+
+  printGuiaVisual(): void {
+    window.print();
+  }
+
+  openUIInNewTab(): void {
+    if (!this.currentProjectId) return;
+    const url = this.router.serializeUrl(
+      this.router.createUrlTree(['/framework/projects', this.currentProjectId, 'ui-preview'])
+    );
+    window.open(url, '_blank');
   }
 
   goToSystem(tab: SystemTab): void {

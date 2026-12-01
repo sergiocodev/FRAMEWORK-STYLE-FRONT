@@ -142,6 +142,26 @@ export class InvestigationComponent implements OnInit {
     return this.sectionsOrder.indexOf(this.activeSection);
   }
 
+  getSectionTitle(section: InvestigationSection): string {
+    switch (section) {
+      case 'necesidad': return 'Necesidad';
+      case 'expectativas': return 'Expectativas';
+      case 'usuarios': return 'Usuarios';
+      case 'recursos': return 'Recursos';
+      default: return section;
+    }
+  }
+
+  getSectionSubtitle(section: InvestigationSection): string {
+    switch (section) {
+      case 'necesidad': return 'Problema y objetivo';
+      case 'expectativas': return 'Referencias visuales';
+      case 'usuarios': return 'Arquetipos y metas';
+      case 'recursos': return 'Marca y archivos';
+      default: return '';
+    }
+  }
+
   ngOnInit(): void {
     // Setup autosave
     this.saveSubject.pipe(

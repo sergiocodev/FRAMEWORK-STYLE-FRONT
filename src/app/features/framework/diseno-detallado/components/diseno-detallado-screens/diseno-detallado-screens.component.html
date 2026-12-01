@@ -4,24 +4,24 @@
     <!-- Header Toolbar: Anti-overflow layout -->
     <div class="d-flex align-items-center justify-content-between mb-3 gap-2">
       <h6 class="fw-bold text-dark mb-0 text-nowrap" style="font-size: 0.88rem;">Pantallas</h6>
-      <div class="d-flex align-items-center gap-1 flex-shrink-0">
-        <button class="btn btn-sm btn-outline-secondary py-1 px-2 fw-medium rounded-pill text-nowrap d-flex align-items-center gap-1" 
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <button class="btn btn-sm btn-outline-secondary py-1 px-2.5 fw-medium rounded-pill text-nowrap d-flex align-items-center gap-2" 
                 (click)="syncFromPhase2.emit()" 
                 [disabled]="isSyncingPhase2" 
                 title="Sincronizar y actualizar con las pantallas de la Fase 2"
                 style="font-size: 0.72rem;">
           @if (isSyncingPhase2) {
-            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="width: 10px; height: 10px;"></span>
+            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" style="width: 10px; height: 10px;"></span>
           } @else {
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+            <svg class="me-1" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
           }
           <span>Sincronizar</span>
         </button>
-        <button class="btn btn-sm btn-primary py-1 px-2.5 fw-medium rounded-pill text-nowrap d-flex align-items-center gap-1" 
+        <button class="btn btn-sm btn-primary py-1 px-2.5 fw-medium rounded-pill text-nowrap d-flex align-items-center gap-2" 
                 (click)="addScreen.emit()" 
                 style="font-size: 0.72rem;" 
                 title="Crear nueva pantalla">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <svg class="me-1" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           <span>Añadir</span>
         </button>
         <button class="btn btn-sm btn-link text-secondary p-1" (click)="toggleSidebar.emit(false)" title="Ocultar panel">
@@ -37,42 +37,11 @@
         <input type="text" class="form-control form-control-sm ps-5 bg-light border-0" placeholder="Buscar pantalla..." [(ngModel)]="searchQuery">
       </div>
       <select class="form-select form-select-sm bg-light border-0 fw-medium" style="width: auto; font-size: 0.75rem;" [(ngModel)]="selectedPriorityFilter">
-        <option value="todas">Todas</option>
-        <option value="alta">Alta</option>
-        <option value="media">Media</option>
-        <option value="baja">Baja</option>
+        <option value="todas">Todas las prioridades</option>
+        <option value="alta">Alta prioridad ({{ highPriorityCount }})</option>
+        <option value="media">Media prioridad ({{ mediumPriorityCount }})</option>
+        <option value="baja">Baja prioridad ({{ lowPriorityCount }})</option>
       </select>
-    </div>
-
-    <!-- Priority Filter Pills -->
-    <div class="d-flex gap-1.5 mb-3 overflow-auto pb-1">
-      <button class="btn btn-xs rounded-pill px-2.5 py-1 border text-nowrap fw-medium transition-all" 
-              [ngClass]="selectedPriorityFilter === 'todas' ? 'btn-primary text-white shadow-xs' : 'btn-light text-secondary border-light-subtle'"
-              style="font-size: 0.72rem;"
-              (click)="selectedPriorityFilter = 'todas'">
-        Todas ({{ screens.length }})
-      </button>
-      <button class="btn btn-xs rounded-pill px-2.5 py-1 border text-nowrap fw-medium transition-all d-inline-flex align-items-center gap-1" 
-              [ngClass]="selectedPriorityFilter === 'alta' ? 'btn-danger text-white shadow-xs' : 'btn-light text-danger border-danger-subtle'"
-              style="font-size: 0.72rem;"
-              (click)="selectedPriorityFilter = 'alta'">
-        <span class="rounded-circle" [ngClass]="selectedPriorityFilter === 'alta' ? 'bg-white' : 'bg-danger'" style="width: 6px; height: 6px;"></span>
-        Alta ({{ highPriorityCount }})
-      </button>
-      <button class="btn btn-xs rounded-pill px-2.5 py-1 border text-nowrap fw-medium transition-all d-inline-flex align-items-center gap-1" 
-              [ngClass]="selectedPriorityFilter === 'media' ? 'btn-warning text-dark shadow-xs' : 'btn-light text-warning-emphasis border-warning-subtle'"
-              style="font-size: 0.72rem;"
-              (click)="selectedPriorityFilter = 'media'">
-        <span class="rounded-circle" [ngClass]="selectedPriorityFilter === 'media' ? 'bg-dark' : 'bg-warning'" style="width: 6px; height: 6px;"></span>
-        Media ({{ mediumPriorityCount }})
-      </button>
-      <button class="btn btn-xs rounded-pill px-2.5 py-1 border text-nowrap fw-medium transition-all d-inline-flex align-items-center gap-1" 
-              [ngClass]="selectedPriorityFilter === 'baja' ? 'btn-secondary text-white shadow-xs' : 'btn-light text-secondary border-secondary-subtle'"
-              style="font-size: 0.72rem;"
-              (click)="selectedPriorityFilter = 'baja'">
-        <span class="rounded-circle" [ngClass]="selectedPriorityFilter === 'baja' ? 'bg-white' : 'bg-secondary'" style="width: 6px; height: 6px;"></span>
-        Baja ({{ lowPriorityCount }})
-      </button>
     </div>
 
     <!-- Screens List -->
@@ -171,11 +140,11 @@
         </div>
         <h6 class="fw-bold text-dark mb-1">No hay pantallas en la lista</h6>
         <p class="text-secondary small mb-3" style="font-size: 0.78rem;">Importa automáticamente las pantallas y wireframes definidos en la Fase 2.</p>
-        <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm d-flex align-items-center gap-1.5" (click)="syncFromPhase2.emit()" [disabled]="isSyncingPhase2">
+        <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm d-flex align-items-center gap-2" (click)="syncFromPhase2.emit()" [disabled]="isSyncingPhase2">
           @if (isSyncingPhase2) {
-            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
           } @else {
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+            <svg class="me-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
           }
           <span>Importar pantallas de Fase 2</span>
         </button>

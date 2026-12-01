@@ -1,5 +1,5 @@
 <!-- Paleta de colores -->
-<div class="bg-white rounded p-4 mb-4 shadow-sm border border-light">
+<div class="bg-white rounded p-4 mb-4 shadow-sm border" style="border-color: #cbd5e1 !important;">
   <div class="d-flex justify-content-between align-items-center mb-1">
     <h6 class="fw-bold d-flex align-items-center gap-2 mb-0">
       Paleta de colores
@@ -10,10 +10,10 @@
         <button
           class="btn btn-sm text-white d-flex align-items-center gap-2 shadow-sm rounded-2 px-3 fw-medium dropdown-toggle"
           type="button" (click)="$event.stopPropagation(); toggleGeneradoresDropdown()"
-          style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border: 1px solid rgba(255,255,255,0.15);"
+          style="background-color: #2563eb; border: 1px solid #2563eb;"
           aria-expanded="false">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-info">
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
             <path
               d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
             <path d="M5 3v4" />
@@ -116,9 +116,9 @@
   <div class="row gx-3 align-items-stretch">
     <!-- Color Cards (4 por fila) -->
     <div class="col-md-3 col-sm-6 mb-4" *ngFor="let color of colores()">
-      <div class="card h-100 border-light shadow-sm rounded-4 overflow-hidden">
-        <div class="color-swatch-header p-2 position-relative d-flex flex-column justify-content-end"
-          [style.background-color]="color.hex_code" style="height: 85px;">
+      <div class="card h-100 border shadow-sm rounded-4 overflow-hidden" style="border-color: #cbd5e1 !important;">
+        <div class="color-swatch-header p-2 position-relative d-flex flex-column justify-content-end border-bottom"
+          [style.background-color]="color.hex_code" style="height: 85px; border-color: #cbd5e1 !important;">
           <button
             class="btn btn-sm position-absolute top-0 end-0 m-1 text-white border-0 opacity-75 hover-opacity-100 p-1"
             (click)="abrirModalEliminar(color)" title="Eliminar"

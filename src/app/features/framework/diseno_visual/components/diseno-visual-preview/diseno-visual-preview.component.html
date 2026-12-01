@@ -3,42 +3,29 @@
   <div class="ambient-glow"></div>
 
   <div class="preview-content">
-    <!-- Controles Superiores Centrados (Sin Card) -->
-    <nav class="preview-navbar">
-      <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
-        <button type="button" class="btn-action-tool" (click)="openExportModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="16 18 22 12 16 6"></polyline>
-            <polyline points="8 6 2 12 8 18"></polyline>
-          </svg>
-          <span>Exportar Tokens</span>
-        </button>
+    <!-- VIEW 1: TOKENS BENTO GRID (GUÍA VISUAL COMPLETA) -->
+    <div class="bento-grid guia-visual-print-area" *ngIf="currentView === 'tokens'">
 
-        <div class="view-mode-toggle">
-          <button type="button" class="toggle-btn" [class.active]="currentView === 'tokens'"
-            (click)="setView('tokens')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-            </svg>
-            Tokens Bento
-          </button>
-          <button type="button" class="toggle-btn" [class.active]="currentView === 'ui'" (click)="setView('ui')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-              <line x1="8" y1="21" x2="16" y2="21"></line>
-              <line x1="12" y1="17" x2="12" y2="21"></line>
-            </svg>
-            Modo UI Real
-          </button>
+      <!-- Encabezado Formal solo para Impresión / PDF -->
+      <div class="guia-print-header d-none d-print-block border-bottom pb-3 mb-3 w-100">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <div style="flex: 1 1 auto; min-width: 0;">
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1 mb-1 fw-bold" style="font-size: 0.7rem;">
+              GUÍA VISUAL
+            </span>
+            <h3 class="fw-bold text-dark mb-1">{{ project?.title || project?.nombre || 'Proyecto sin título' }}</h3>
+            <div class="text-secondary small" style="font-size: 0.75rem;">
+              <strong>Cliente:</strong> {{ project?.client || project?.cliente?.nombre || 'Sin cliente asignado' }} ·
+              <strong>Plataforma:</strong> {{ project?.type || project?.plataforma || 'Web' }} ·
+              <strong>Fecha:</strong> {{ today | date:'mediumDate' }}
+            </div>
+          </div>
+          <div class="text-end flex-shrink-0" style="max-width: 240px;">
+            <div class="fw-bold text-dark small mt-1">Sistema de Diseño STYLE</div>
+            <div class="text-muted small" style="font-size: 0.7rem; line-height: 1.3;">Colores, Tipografía, Contraste, Iconografía y Layout</div>
+          </div>
         </div>
       </div>
-    </nav>
-
-    <!-- VIEW 1: TOKENS BENTO GRID -->
-    <div class="bento-grid" *ngIf="currentView === 'tokens'">
 
       <!-- 1. Paleta de Colores -->
       <div class="bento-item bento-colors" (mousemove)="onCardMouseMove($event)">
@@ -176,6 +163,43 @@
         </div>
       </div>
 
+      <!-- 3. Validación de Contraste (WCAG) -->
+      <div class="bento-item bento-contrast" (mousemove)="onCardMouseMove($event)">
+        <div class="bento-title-row">
+          <div class="bento-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 2a10 10 0 0 1 0 20z"></path>
+            </svg>
+            Contraste y Legibilidad (WCAG)
+          </div>
+          <span class="badge-token-count">{{ contrastPairs().length }} Pares Clave</span>
+        </div>
+
+        <div class="contrast-pairs-grid">
+          <div class="contrast-pair-card" *ngFor="let pair of contrastPairs()">
+            <div class="contrast-sample-box" [style.background-color]="pair.bg" [style.color]="pair.fg">
+              <div class="d-flex align-items-baseline gap-2 min-w-0 flex-grow-1">
+                <span class="fw-bold flex-shrink-0">Aa</span>
+                <span class="small text-truncate">Texto de ejemplo</span>
+              </div>
+              <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <span class="badge bg-white text-dark border" style="font-size: 0.66rem;">{{ pair.ratio }}:1</span>
+                <span class="badge rounded-pill"
+                  [ngClass]="pair.passed ? 'bg-success text-white' : 'bg-warning text-dark'"
+                  style="font-size: 0.66rem;">
+                  {{ pair.level }}
+                </span>
+              </div>
+            </div>
+            <div class="d-flex flex-column mt-2 min-w-0">
+              <span class="fw-semibold text-dark text-truncate" style="font-size: 0.78rem;">{{ pair.label }}</span>
+              <span class="text-muted text-truncate" style="font-size: 0.7rem;">{{ pair.fg }} sobre {{ pair.bg }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 4. Iconografía -->
       <div class="bento-item bento-icons" (mousemove)="onCardMouseMove($event)">
         <div class="bento-title-row">
@@ -193,15 +217,14 @@
         <div class="icon-grid">
           <ng-container *ngIf="customIconsSafe().length > 0">
             <div class="premium-icon-box custom-project-icon" *ngFor="let icon of customIconsSafe().slice(0, 10)"
-              [title]="icon.nombre" [style.color]="getColor('Principal', '#2563eb')"
-              [style.border-radius.px]="halfRadius">
+              [title]="icon.nombre" [style.color]="getColor('Principal', '#2563eb')">
               <div [innerHTML]="icon.safeSvg"></div>
             </div>
           </ng-container>
 
           <div class="premium-icon-box"
             *ngFor="let icon of currentLibraryIcons.slice(0, (10 - customIconsSafe().length > 0 ? 10 - customIconsSafe().length : 6))"
-            [title]="icon.name" [style.border-radius.px]="halfRadius">
+            [title]="icon.name">
             <div [innerHTML]="icon.svg"></div>
           </div>
         </div>
@@ -270,7 +293,7 @@
             </div>
             <div class="grid-showcase-box">
               <div class="grid-columns-container" [style.gap.px]="config()?.grid_gutter || 16">
-                <div class="grid-col-demo" *ngFor="let col of arrayColumnas" [style.border-radius.px]="halfRadius">
+                <div class="grid-col-demo" *ngFor="let col of arrayColumnas">
                 </div>
               </div>
               <div class="grid-info-footer">
@@ -289,8 +312,7 @@
 
       <!-- SAAS APPLICATION BROWSER WINDOW (10. BIG ELEMENTS) -->
       <div class="saas-browser-window" [class.viewport-desktop]="saasViewportMode === 'desktop'"
-        [class.viewport-tablet]="saasViewportMode === 'tablet'" [class.viewport-mobile]="saasViewportMode === 'mobile'"
-        [style.border-radius.px]="config()?.radio_borde_base ?? 8">
+        [class.viewport-tablet]="saasViewportMode === 'tablet'" [class.viewport-mobile]="saasViewportMode === 'mobile'">
 
         <!-- Top Browser Chrome / Window Bar -->
         <div class="saas-window-topbar">
@@ -414,21 +436,8 @@
               </button>
             </nav>
 
-            <div class="sidebar-section-label mt-4">ACCESO DIRECTO</div>
-            <nav class="saas-nav-menu">
-              <button type="button" class="saas-nav-item" (click)="setView('tokens')"
-                [style.border-radius.px]="halfRadius" title="Ver Tokens en Bruto">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <circle cx="12" cy="12" r="4"></circle>
-                </svg>
-                <span>Tokens de Diseño</span>
-                <span class="saas-count-badge">{{ colores().length + tipografias().length }}</span>
-              </button>
-            </nav>
-
             <!-- Bottom User Profile Card (09. Small Elements & 11. Cards) -->
-            <div class="sidebar-user-footer" [style.border-radius.px]="halfRadius">
+            <div class="sidebar-user-footer">
               <div class="user-avatar-wrap">
                 <div class="saas-avatar" [style.background-color]="getColor('Principal', '#2563eb')">NP</div>
                 <span class="avatar-online-dot"></span>

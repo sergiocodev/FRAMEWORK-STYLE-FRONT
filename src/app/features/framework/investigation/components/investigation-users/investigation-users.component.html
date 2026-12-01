@@ -9,25 +9,15 @@
           Paso 3 de 4
         </span>
       </div>
-
-      <div class="text-muted small d-flex align-items-center gap-1" style="font-size: 0.8rem;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <span>Tiempo estimado: ~5 min</span>
-      </div>
     </div>
 
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div>
-        <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+        <h5 class="fw-bold text-dark mb-1">
           Arquetipos de Usuario y Necesidades
         </h5>
         <p class="text-secondary mb-0" style="font-size: 0.9rem; line-height: 1.5;">
-          Modela los perfiles clave de usuarios para garantizar que las soluciones visuales resuelvan sus problemas y
-          dolores reales.
+          Modela los perfiles clave de usuarios para garantizar que el diseño resuelva sus necesidades y objetivos reales.
         </p>
       </div>
 
@@ -67,28 +57,13 @@
 
       <h5 class="fw-bold text-dark mb-1">Aún no hay arquetipos de usuario</h5>
       <p class="text-secondary mb-4 mx-auto" style="max-width: 480px; font-size: 0.9rem; line-height: 1.5;">
-        Los arquetipos te permiten diseñar interfaces empáticas. Modela quiénes son tus usuarios, qué buscan lograr y
-        qué fricciones deben evitarse.
+        Los arquetipos te permiten diseñar interfaces pensadas en usuarios reales. Define quiénes usarán el sistema,
+        qué tareas realizarán y qué facilidades necesitan.
       </p>
-
-      <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-        <button type="button" class="btn btn-outline-secondary btn-sm px-3 py-1-5 rounded-pill"
-          (click)="addUser({ role: 'Administrador', name: 'Laura Gómez', tag: 'Principal', need: 'Visualizar reportes diarios sin demora y gestionar permisos' })">
-          + Agregar Rol Administrador
-        </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm px-3 py-1-5 rounded-pill"
-          (click)="addUser({ role: 'Usuario Final / Cliente', name: 'Carlos Morales', tag: 'Principal', need: 'Completar compras y consultas en menos de 2 minutos desde el móvil' })">
-          + Agregar Rol Cliente Final
-        </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm px-3 py-1-5 rounded-pill"
-          (click)="addUser({ role: 'Operador / Soporte', name: 'Andrea Ruiz', tag: 'Secundario', need: 'Atender incidencias y buscar registros de manera rápida' })">
-          + Agregar Rol Soporte
-        </button>
-      </div>
 
       <button type="button" class="btn btn-primary-gradient px-4 py-2 rounded-3 shadow-sm" (click)="addUser()"
         [disabled]="isCreating">
-        Crear Arquetipo Personalizado
+        Crear Arquetipo de Usuario
       </button>
     </div>
     }
@@ -122,29 +97,6 @@
     </div>
     }
 
-  </div>
-
-  <!-- Bottom Navigation -->
-  <div class="section-footer mt-2 pt-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <button type="button" class="btn btn-outline-secondary px-3 py-2 d-flex align-items-center gap-2 rounded-3"
-      (click)="onPrev()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
-      <span>Volver a Expectativas</span>
-    </button>
-
-    <button type="button" class="btn btn-primary-gradient px-4 py-2 d-flex align-items-center gap-2 shadow-sm rounded-3"
-      (click)="onNext()">
-      <span class="fw-medium">Continuar a Recursos</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-      </svg>
-    </button>
   </div>
 
 </div>

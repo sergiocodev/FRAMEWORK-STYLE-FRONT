@@ -71,4 +71,8 @@ export class DisenoHeaderComponent {
   closePhase1Preview() {
     this.showPhase1Preview = false;
   }
+
+  printPhase1Document(): void {
+    window.print();
+  }
 }

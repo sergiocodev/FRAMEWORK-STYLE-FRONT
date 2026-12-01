@@ -433,7 +433,7 @@ export class AssessmentVisawiComponent implements OnInit {
   }
 
   exportReport(): void {
-    window.print();
+    this.router.navigate(['/framework/projects', this.projectId, 'evaluacion'], { queryParams: { openReport: 'true' } });
   }
 
   showToast(msg: string): void {
