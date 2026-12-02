@@ -448,8 +448,23 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
         this.wireframes = this.wireframes.filter(w => w.nodo_id !== nodo.id);
         this.wireframes.unshift(wf);
 
+        if (this.showInspectorModal && this.inspectingNode?.id === nodo.id) {
+          this.inspectingWireframe = wf;
+          this.ngoResult = null;
+          this.multicriteriaResult = null;
+          this.restructuringResult = null;
+          this.ngoError = null;
+          this.multicriteriaError = null;
+          this.restructuringError = null;
+          if (wf.id) {
+            this.loadChecklistForWireframe(wf.id);
+          }
+        }
+
         this.isUploadingWireframe = false;
-        event.target.value = '';
+        if (event?.target) {
+          event.target.value = '';
+        }
       },
       error: (err) => {
         console.error('Error subiendo wireframe', err);
@@ -784,6 +799,9 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Checklists & NGO / Multicriteria states
+  isRegeneratingChecklist = false;
+
   toggleProjectCheck(item: DisenoConceptualChecklistItem): void {
     if (!item.id) return;
     const newStatus = item.estado === 'aceptado' ? 'pendiente' : 'aceptado';
@@ -792,6 +810,22 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     this.disenoService.updateProjectChecklistItem(this.projectId, item.id, { estado: newStatus }).subscribe({
       error: () => {
         item.estado = newStatus === 'aceptado' ? 'pendiente' : 'aceptado';
+      }
+    });
+  }
+
+  regenerateProjectChecklist(): void {
+    if (!this.projectId || this.isRegeneratingChecklist) return;
+    this.isRegeneratingChecklist = true;
+    this.disenoService.regenerateProjectChecklist(this.projectId).subscribe({
+      next: (items) => {
+        this.projectChecklist = items || [];
+        this.isRegeneratingChecklist = false;
+      },
+      error: (err) => {
+        console.error('Error regenerando checklist de Fase 1', err);
+        this.isRegeneratingChecklist = false;
+        this.dialogService.error('No se pudo actualizar la lista de requisitos.');
       }
     });
   }

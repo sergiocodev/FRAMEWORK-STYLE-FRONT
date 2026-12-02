@@ -29,13 +29,14 @@
   <div class="container-fluid pt-0 pb-3 flex-grow-1 d-flex flex-column no-print">
 
     <!-- BARRA DE CONTROL Y FILTROS DE ARQUITECTURA (UNIFICADA) -->
-    <div class="bg-white rounded-4 shadow-sm border p-3 mb-3">
-      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+    <div class="bg-white rounded-4 shadow-sm border p-2 px-3 mb-3">
+      <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap flex-xl-nowrap">
 
         <!-- Filtros de Clasificación de Arquitectura (Sin duplicidad de conteos) -->
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-1 flex-wrap">
           <!-- Todos -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'todos' ? 'btn-primary text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             (click)="setTypeFilter('todos')">
             <span>Todos</span>
@@ -46,7 +47,8 @@
           </button>
 
           <!-- Pantallas -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'pantalla' ? 'btn-primary text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             (click)="setTypeFilter('pantalla')">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -62,7 +64,8 @@
           </button>
 
           <!-- Módulos -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'modulo' ? 'text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             [style.backgroundColor]="selectedTypeFilter === 'modulo' ? '#6366f1' : ''"
             (click)="setTypeFilter('modulo')">
@@ -80,7 +83,8 @@
           </button>
 
           <!-- Componentes -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'componente' ? 'text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             [style.backgroundColor]="selectedTypeFilter === 'componente' ? '#8b5cf6' : ''"
             (click)="setTypeFilter('componente')">
@@ -97,31 +101,31 @@
           </button>
 
           <!-- Badge Wireframes -->
-          <div class="stat-pill bg-light border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs ms-1"
-            title="Wireframes en baja fidelidad cargados">
+          <div class="stat-pill bg-light border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs"
+            title="Wireframes cargados">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <span class="text-secondary small fw-medium" style="font-size: 0.75rem;">Wireframes:</span>
-            <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.7rem;">{{ wireframesAttachedCount
+            <span class="text-secondary small fw-medium" style="font-size: 0.73rem;">Wireframes:</span>
+            <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.68rem;">{{ wireframesAttachedCount
               }}/{{ totalElementsCount }}</span>
           </div>
 
           <!-- Badge Evaluados -->
           @if (wireframesAttachedCount > 0) {
-          <div class="stat-pill border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs ms-1"
+          <div class="stat-pill border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs"
             [ngClass]="evaluatedWireframesCount === wireframesAttachedCount ? 'bg-success bg-opacity-10 border-success border-opacity-25' : 'bg-light'"
             title="Wireframes con evaluación estética realizada">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
-            <span class="text-secondary small fw-medium" style="font-size: 0.75rem;">Evaluados:</span>
+            <span class="text-secondary small fw-medium" style="font-size: 0.73rem;">Evaluados:</span>
             <span class="badge rounded-pill text-white"
               [ngClass]="evaluatedWireframesCount === wireframesAttachedCount ? 'bg-success' : 'bg-secondary'"
-              style="font-size: 0.7rem;">
+              style="font-size: 0.68rem;">
               {{ evaluatedWireframesCount }}/{{ wireframesAttachedCount }}
             </span>
           </div>
@@ -129,20 +133,21 @@
         </div>
 
         <!-- Búsqueda y Filtro de Pantalla Contenedora -->
-        <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-center" style="max-width: 420px;">
-          <div class="position-relative flex-grow-1">
+        <div class="d-flex align-items-center gap-1 flex-grow-1 justify-content-end" style="min-width: 190px; max-width: 280px;">
+          <div class="position-relative flex-grow-1" style="min-width: 110px;">
             <svg class="position-absolute text-secondary"
-              style="top: 50%; transform: translateY(-50%); left: 12px; pointer-events: none;" width="15" height="15"
+              style="top: 50%; transform: translateY(-50%); left: 10px; pointer-events: none;" width="14" height="14"
               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <input type="text" class="form-control form-control-sm bg-light border-0 rounded-3"
-              style="padding-left: 2.3rem !important;" placeholder="Buscar interfaz o componente..."
+              style="padding-left: 2rem !important; font-size: 0.78rem;" placeholder="Buscar..."
               [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()">
           </div>
-          <select class="form-select form-select-sm bg-light border-0 rounded-3 w-auto"
+          <select class="form-select form-select-sm bg-light border-0 rounded-3 text-truncate"
+            style="max-width: 140px; font-size: 0.78rem;"
             [(ngModel)]="selectedParentScreenFilter" (ngModelChange)="onParentScreenFilterChange($event)"
             title="Filtrar por pantalla contenedora">
             <option value="todos">Todas las Pantallas</option>
@@ -153,13 +158,14 @@
         </div>
 
         <!-- Acciones: Nuevo Elemento y Switch Vista -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
           <!-- Botón Crear Nuevo Elemento -->
           <button
-            class="btn btn-primary btn-sm d-flex align-items-center gap-2 rounded-3 px-3 py-2 fw-bold shadow-sm hover-scale"
+            class="btn btn-primary btn-sm d-flex align-items-center gap-1 rounded-3 px-2.5 py-1 fw-bold shadow-xs hover-scale text-nowrap"
+            style="font-size: 0.78rem; height: 32px;"
             (click)="openCreateScreenModal('alta', 'pantalla')"
             title="Crear una nueva pantalla, módulo o componente reusable">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
               stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -388,8 +394,17 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
+                  <label class="btn btn-light btn-sm text-primary border rounded-circle p-1 mb-0 cursor-pointer"
+                    title="Cambiar imagen del wireframe" (click)="$event.stopPropagation()">
+                    <input type="file" (change)="uploadWireframeForNode($event, nodo)" accept="image/*" style="display: none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </label>
                   <button class="btn btn-light btn-sm text-danger border rounded-circle p-1"
                     title="Eliminar este wireframe" (click)="deleteWireframe(wf.id, $event)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -638,8 +653,17 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
+                  <label class="btn btn-light btn-sm text-primary border rounded-circle p-1 mb-0 cursor-pointer"
+                    title="Cambiar imagen del wireframe" (click)="$event.stopPropagation()">
+                    <input type="file" (change)="uploadWireframeForNode($event, nodo)" accept="image/*" style="display: none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </label>
                   <button class="btn btn-light btn-sm text-danger border rounded-circle p-1"
                     title="Eliminar este wireframe" (click)="deleteWireframe(wf.id, $event)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -886,8 +910,17 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
+                  <label class="btn btn-light btn-sm text-primary border rounded-circle p-1 mb-0 cursor-pointer"
+                    title="Cambiar imagen del wireframe" (click)="$event.stopPropagation()">
+                    <input type="file" (change)="uploadWireframeForNode($event, nodo)" accept="image/*" style="display: none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </label>
                   <button class="btn btn-light btn-sm text-danger border rounded-circle p-1"
                     title="Eliminar este wireframe" (click)="deleteWireframe(wf.id, $event)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1062,7 +1095,7 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
                   }
                   <button class="btn btn-sm btn-light border rounded-pill px-2"
@@ -1294,10 +1327,22 @@
               </div>
               }
 
-              <a [href]="inspectingWireframe?.base64Data" target="_blank"
-                class="text-primary fw-medium text-decoration-none text-nowrap">
-                Abrir en tamaño completo &nearr;
-              </a>
+              <div class="d-flex align-items-center gap-3">
+                <label class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 mb-0 cursor-pointer"
+                  style="font-size: 0.72rem;" title="Subir otra imagen para reemplazar este wireframe">
+                  <input type="file" (change)="uploadWireframeForNode($event, inspectingNode)" accept="image/*" style="display: none;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Cambiar imagen</span>
+                </label>
+                <a [href]="inspectingWireframe?.base64Data" target="_blank"
+                  class="text-primary fw-medium text-decoration-none text-nowrap">
+                  Abrir en tamaño completo &nearr;
+                </a>
+              </div>
             </div>
             } @else {
             <div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center text-center p-4">
@@ -1468,9 +1513,24 @@
 
             <!-- TAB 2: REQUISITOS PROVENIENTES DE FASE 1 -->
             @if (activeInspectorTab === 'functional') {
-            <p class="small text-secondary mb-3">
-              Revisa que el diseño conceptual cumpla con los requerimientos derivados de la investigación (Fase 1):
-            </p>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <p class="small text-secondary mb-0">
+                Comprueba que tu boceto de cajas grises tenga reservado el espacio para cada parte de la Fase 1 (sin colores ni textos finales):
+              </p>
+              <button type="button"
+                class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 text-nowrap flex-shrink-0 d-inline-flex align-items-center gap-1"
+                style="font-size: 0.72rem;"
+                (click)="regenerateProjectChecklist()"
+                [disabled]="isRegeneratingChecklist"
+                title="Generar nuevamente preguntas simples basadas en la Fase 1">
+                @if (isRegeneratingChecklist) {
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                <span>Actualizando...</span>
+                } @else {
+                <span>↻ Actualizar lista</span>
+                }
+              </button>
+            </div>
 
             <div class="d-flex flex-column gap-2 mb-4">
               @for (item of projectChecklist; track item.id) {
