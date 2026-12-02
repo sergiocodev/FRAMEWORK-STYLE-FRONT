@@ -26,7 +26,7 @@
   </app-diseno-header>
 
   <!-- WORKSPACE PRINCIPAL -->
-  <div class="container-fluid py-3 flex-grow-1 d-flex flex-column no-print">
+  <div class="container-fluid pt-0 pb-3 flex-grow-1 d-flex flex-column no-print">
 
     <!-- BARRA DE CONTROL Y FILTROS DE ARQUITECTURA (UNIFICADA) -->
     <div class="bg-white rounded-4 shadow-sm border p-3 mb-3">
@@ -313,9 +313,21 @@
 
                 <!-- Nombre y Descripción -->
                 <h6 class="fw-bold text-dark mb-1">{{ nodo.nombre }}</h6>
-                <p class="small text-secondary mb-3 lh-sm" style="font-size: 0.78rem;">
-                  {{ nodo.descripcion || 'Sin descripción añadida.' }}
-                </p>
+                <div class="mb-3">
+                  <p class="small text-secondary mb-0 lh-sm"
+                    [class.line-clamp-3]="!isCardExpanded(nodo.id)"
+                    style="font-size: 0.78rem;">
+                    {{ nodo.descripcion || 'Sin descripción añadida.' }}
+                  </p>
+                  @if ((nodo.descripcion?.length || 0) > 130) {
+                  <button type="button"
+                    class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                    style="font-size: 0.72rem;"
+                    (click)="toggleCardDescription(nodo.id, $event)">
+                    {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                  }
+                </div>
 
                 <!-- SECCIÓN DE WIREFRAME ASOCIADO -->
                 @let wf = getWireframeForNode(nodo.id);
@@ -553,9 +565,21 @@
 
                 <!-- Nombre y Descripción -->
                 <h6 class="fw-bold text-dark mb-1">{{ nodo.nombre }}</h6>
-                <p class="small text-secondary mb-3 lh-sm" style="font-size: 0.78rem;">
-                  {{ nodo.descripcion || 'Sin descripción añadida.' }}
-                </p>
+                <div class="mb-3">
+                  <p class="small text-secondary mb-0 lh-sm"
+                    [class.line-clamp-3]="!isCardExpanded(nodo.id)"
+                    style="font-size: 0.78rem;">
+                    {{ nodo.descripcion || 'Sin descripción añadida.' }}
+                  </p>
+                  @if ((nodo.descripcion?.length || 0) > 130) {
+                  <button type="button"
+                    class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                    style="font-size: 0.72rem;"
+                    (click)="toggleCardDescription(nodo.id, $event)">
+                    {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                  }
+                </div>
 
                 <!-- SECCIÓN DE WIREFRAME ASOCIADO -->
                 @let wf = getWireframeForNode(nodo.id);
@@ -789,9 +813,21 @@
 
                 <!-- Nombre y Descripción -->
                 <h6 class="fw-bold text-dark mb-1">{{ nodo.nombre }}</h6>
-                <p class="small text-secondary mb-3 lh-sm" style="font-size: 0.78rem;">
-                  {{ nodo.descripcion || 'Sin descripción añadida.' }}
-                </p>
+                <div class="mb-3">
+                  <p class="small text-secondary mb-0 lh-sm"
+                    [class.line-clamp-3]="!isCardExpanded(nodo.id)"
+                    style="font-size: 0.78rem;">
+                    {{ nodo.descripcion || 'Sin descripción añadida.' }}
+                  </p>
+                  @if ((nodo.descripcion?.length || 0) > 130) {
+                  <button type="button"
+                    class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                    style="font-size: 0.72rem;"
+                    (click)="toggleCardDescription(nodo.id, $event)">
+                    {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                  }
+                </div>
 
                 <!-- SECCIÓN DE WIREFRAME ASOCIADO -->
                 @let wf = getWireframeForNode(nodo.id);
@@ -937,7 +973,17 @@
             <tr>
               <td>
                 <div class="fw-bold text-dark">{{ nodo.nombre }}</div>
-                <div class="small text-secondary">{{ nodo.descripcion || 'Sin descripción' }}</div>
+                <div class="small text-secondary" [class.line-clamp-3]="!isCardExpanded(nodo.id)">
+                  {{ nodo.descripcion || 'Sin descripción' }}
+                </div>
+                @if ((nodo.descripcion?.length || 0) > 130) {
+                <button type="button"
+                  class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                  style="font-size: 0.72rem;"
+                  (click)="toggleCardDescription(nodo.id, $event)">
+                  {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                </button>
+                }
               </td>
               <td>
                 @if ((nodo.tipo || 'pantalla') === 'pantalla') {

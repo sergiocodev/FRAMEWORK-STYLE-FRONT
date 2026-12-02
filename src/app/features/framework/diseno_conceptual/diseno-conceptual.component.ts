@@ -79,6 +79,21 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
   showCreateScreenModal = false;
   isEditingScreen = false;
   editingScreenId: number | null = null;
+  expandedCardIds = new Set<number>();
+
+  isCardExpanded(id?: number): boolean {
+    return id !== undefined && this.expandedCardIds.has(id);
+  }
+
+  toggleCardDescription(id: number | undefined, event: Event): void {
+    event.stopPropagation();
+    if (id === undefined) return;
+    if (this.expandedCardIds.has(id)) {
+      this.expandedCardIds.delete(id);
+    } else {
+      this.expandedCardIds.add(id);
+    }
+  }
 
   // Dynamic Modules / Categories
   customModules: string[] = [];
@@ -588,6 +603,7 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
         error: (err) => {
           console.error('Error al actualizar elemento', err);
           this.isSaving = false;
+          this.dialogService.error('No se pudo actualizar el elemento. Verifica los datos e inténtalo nuevamente.');
         }
       });
     } else {
@@ -613,6 +629,7 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
         error: (err) => {
           console.error('Error al crear elemento', err);
           this.isSaving = false;
+          this.dialogService.error('No se pudo crear el elemento. Verifica los datos e inténtalo nuevamente.');
         }
       });
     }
