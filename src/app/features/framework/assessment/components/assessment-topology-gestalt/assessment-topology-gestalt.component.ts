@@ -73,6 +73,8 @@ export class AssessmentTopologyGestaltComponent implements OnInit {
   showH1Cycles: boolean = true;
   showContinuation: boolean = true;
   activeTdaDiagramTab: '0pd' | '1pd' = '0pd';
+  showHelpGuide: boolean = true;
+  showTechnicalTda: boolean = false;
 
   // Toast message
   toastMessage: string | null = null;

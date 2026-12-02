@@ -2,6 +2,13 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EvaluacionEsteticaResponse, VisawiMetrica } from '../../../../../../../models/assessment.model';
 
+const VISAWI_RECOMMENDATIONS: Record<string, string> = {
+  'Simplicidad': 'Reducir la sobrecarga cognitiva: eliminar elementos redundantes o innecesarios, aumentar el espaciado (whitespace) y simplificar la disposición de controles para que la pantalla no se perciba saturada.',
+  'Claridad': 'Transmitir apariencia profesional y estructura limpia: ordenar los bloques temáticos de forma comprensible a primera vista y renovar estilos visuales que puedan percibirse anticuados.',
+  'Diversidad': 'Aumentar el dinamismo y atractivo visual: incorporar ritmo visual interactivo, variedad estética y creatividad en componentes destacados para evitar monotonía visual.',
+  'Armonía': 'Armonizar la paleta cromática: garantizar que los colores convivan en equilibrio armónico, no choquen entre sí y transmitan una sensación agradable y cohesiva.'
+};
+
 @Component({
   selector: 'app-visawi-radar-card',
   standalone: true,
@@ -70,13 +77,6 @@ export class VisawiRadarCardComponent {
       }
     }
 
-    const recommendations: Record<string, string> = {
-      'Simplicidad': 'Reducir la sobrecarga cognitiva: eliminar elementos redundantes o innecesarios, aumentar el espaciado (whitespace) y simplificar la disposición de controles para que la pantalla no se perciba saturada.',
-      'Claridad': 'Transmitir apariencia profesional y estructura limpia: ordenar los bloques temáticos de forma comprensible a primera vista y renovar estilos visuales que puedan percibirse anticuados.',
-      'Diversidad': 'Aumentar el dinamismo y atractivo visual: incorporar ritmo visual interactivo, variedad estética y creatividad en componentes destacados para evitar monotonía visual.',
-      'Armonía': 'Armonizar la paleta cromática: garantizar que los colores convivan en equilibrio armónico, no choquen entre sí y transmitan una sensación agradable y cohesiva.'
-    };
-
     const target = lowest.target || 6.0;
     const gap = Number((target - lowest.puntaje).toFixed(1));
 
@@ -85,7 +85,7 @@ export class VisawiRadarCardComponent {
       puntaje: lowest.puntaje,
       target: target,
       gap: gap > 0 ? gap : 0,
-      recommendation: recommendations[lowest.dimension] || 'Revisar la coherencia visual, espaciados y armonía de la interfaz.'
+      recommendation: VISAWI_RECOMMENDATIONS[lowest.dimension] || 'Revisar la coherencia visual, espaciados y armonía de la interfaz.'
     };
   }
 

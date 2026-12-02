@@ -1,21 +1,24 @@
-<div class="assessment-topology-container min-vh-100 bg-light d-flex flex-column" style="background-color: #F8FAFC !important;">
-  
+<div class="assessment-topology-container min-vh-100 bg-light d-flex flex-column"
+  style="background-color: #F8FAFC !important;">
+
   <!-- Phase Header Bar (Child Component Reutilizado) -->
   <app-assessment-header [project]="project" [phases]="phases" [assessment]="assessment"
     (exportReport)="exportReport()">
     <div header-actions>
-      <button class="btn btn-primary d-flex align-items-center gap-2 px-3 py-1.5 text-white shadow-xs rounded-pill btn-sm fw-semibold"
-              [disabled]="isApplyingTda || !tdaResult"
-              (click)="applyTdaToAssessment()"
-              style="background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); border: none;">
+      <button
+        class="btn btn-primary d-flex align-items-center gap-2 px-3 py-1.5 text-white shadow-xs rounded-pill btn-sm fw-semibold"
+        [disabled]="isApplyingTda || !tdaResult" (click)="applyTdaToAssessment()"
+        title="Sincroniza estas calificaciones de Gestalt con tu evaluación principal de la Fase 5"
+        style="background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); border: none;">
         @if (isApplyingTda) {
-          <span class="spinner-border spinner-border-sm" role="status"></span>
-          <span>Aplicando...</span>
+        <span class="spinner-border spinner-border-sm" role="status"></span>
+        <span>Aplicando...</span>
         } @else {
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <span>Aplicar a Fase 5</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Aplicar a Fase 5</span>
         }
       </button>
     </div>
@@ -27,76 +30,80 @@
   <!-- Contenido Principal TDA -->
   <div class="container-fluid px-4 flex-grow-1 pb-4">
     @if (isLoadingTda) {
-      <div class="py-5 text-center d-flex flex-column align-items-center justify-content-center gap-3 bg-white rounded-4 border shadow-sm my-3 p-5">
-        <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
-        <h5 class="fw-bold text-dark mb-0">Construyendo filtración Vietoris–Rips y calculando Homología Persistente...</h5>
-        <span class="text-secondary small">Reducción de bordes topológicos en espacio proyectivo sobre &#8484;_2 según Chen et al. (2025)</span>
-      </div>
+    <div
+      class="py-5 text-center d-flex flex-column align-items-center justify-content-center gap-3 bg-white rounded-4 border shadow-sm my-3 p-5">
+      <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+      <h5 class="fw-bold text-dark mb-0">Analizando la agrupación, orden y distribución visual de la pantalla...</h5>
+      <span class="text-secondary small">Evaluando automáticamente los principios de Gestalt mediante Análisis
+        Topológico de Datos (TDA)</span>
+    </div>
     } @else if (tdaResult) {
-      
-      <!-- 1. Banner Resumen de Métricas Globales (Child Component) -->
-      <app-topology-metrics-summary [tdaResult]="tdaResult"></app-topology-metrics-summary>
 
-      <!-- 2. Grilla Principal: Visualizador Simplicial & Diagramas TDA -->
-      <div class="row g-4 mb-4">
+    <!-- 1. Banner Resumen de Métricas Globales (Child Component) -->
+    <app-topology-metrics-summary [tdaResult]="tdaResult"></app-topology-metrics-summary>
+
+    <!-- 2. Calificación Cuantitativa de las 5 Leyes de Gestalt (Child Component) -->
+    <app-topology-heuristics-grid [heuristics]="tdaResult.heuristics"></app-topology-heuristics-grid>
+
+    <!-- 4. Modo Técnico / Detalle Matemático TDA (Colapsado por defecto) -->
+    <div class="bg-white border rounded-4 shadow-sm p-3 mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+          <h6 class="fw-bold text-dark mb-0"
+            title="Visualización matemática: Complejo Simplicial Vietoris–Rips y Diagramas de Persistencia (0-PD / 1-PD)">
+            Modo Técnico: Mapa de Agrupación y Persistencia (TDA)
+          </h6>
+          <span class="text-muted small">Detalle matemático avanzado para inspección de nodos, ciclos y
+            filtración</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+          (click)="showTechnicalTda = !showTechnicalTda">
+          {{ showTechnicalTda ? 'Ocultar detalle técnico' : 'Ver detalle técnico' }}
+        </button>
+      </div>
+
+      @if (showTechnicalTda) {
+      <div class="row g-4 mt-2 pt-3 border-top">
         <!-- Columna Izquierda: Complejo Simplicial Vietoris–Rips VR(ε_g) (Child Component) -->
         <div class="col-lg-6">
-          <app-topology-simplicial-viewer
-            [tdaResult]="tdaResult"
-            [pantallasFase4]="pantallasFase4"
-            [selectedTdaScreenId]="selectedTdaScreenId"
-            [isLoadingTda]="isLoadingTda"
-            [showVrEdges]="showVrEdges"
-            [showContinuation]="showContinuation"
-            [showH1Cycles]="showH1Cycles"
-            (screenChange)="onTdaScreenChange($event)"
-            (recalculateTda)="runTdaAnalysis($event)"
-            (showVrEdgesChange)="showVrEdges = $event"
-            (showContinuationChange)="showContinuation = $event"
+          <app-topology-simplicial-viewer [tdaResult]="tdaResult" [pantallasFase4]="pantallasFase4"
+            [selectedTdaScreenId]="selectedTdaScreenId" [isLoadingTda]="isLoadingTda" [showVrEdges]="showVrEdges"
+            [showContinuation]="showContinuation" [showH1Cycles]="showH1Cycles"
+            (screenChange)="onTdaScreenChange($event)" (recalculateTda)="runTdaAnalysis($event)"
+            (showVrEdgesChange)="showVrEdges = $event" (showContinuationChange)="showContinuation = $event"
             (showH1CyclesChange)="showH1Cycles = $event">
           </app-topology-simplicial-viewer>
         </div>
 
         <!-- Columna Derecha: Diagramas de Persistencia (0-PD y 1-PD) (Child Component) -->
         <div class="col-lg-6">
-          <app-topology-persistence-diagram
-            [tdaResult]="tdaResult"
-            [activeTdaDiagramTab]="activeTdaDiagramTab"
+          <app-topology-persistence-diagram [tdaResult]="tdaResult" [activeTdaDiagramTab]="activeTdaDiagramTab"
             (diagramTabChange)="activeTdaDiagramTab = $event">
           </app-topology-persistence-diagram>
         </div>
       </div>
+      }
+    </div>
 
-      <!-- 3. Fila Inferior: Calificación Cuantitativa de las 5 Leyes de Gestalt (Child Component) -->
-      <app-topology-heuristics-grid [heuristics]="tdaResult.heuristics"></app-topology-heuristics-grid>
-
-      <!-- 4. Conflictos y Hallazgos Sugeridos para la Matriz (Child Component) -->
-      <app-topology-anomalies-conflicts
-        [tdaResult]="tdaResult"
-        (addFinding)="addTdaFindingToMatrix($event)">
-      </app-topology-anomalies-conflicts>
-
-      <!-- Footer Informativo -->
-      <div class="p-3 bg-white border rounded-4 shadow-sm text-center text-muted small">
-        Fórmula matemática: <code>VR(&epsilon;_g) &sub; VR(&epsilon;_i)</code> &bull; Reducción simplicial sobre <code>&#8484;_2</code> &bull; 
-        Algoritmo Gestalt TDA (Chen et al., Vision Research 237, 2025)
-      </div>
+    <!-- 3. Conflictos y Hallazgos Sugeridos para la Matriz (Child Component) -->
+    <app-topology-anomalies-conflicts [tdaResult]="tdaResult" (addFinding)="addTdaFindingToMatrix($event)">
+    </app-topology-anomalies-conflicts>
 
     }
   </div>
 
   <!-- Toast Notification -->
   @if (toastMessage) {
-    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 10050;">
-      <div class="toast show align-items-center text-white bg-dark border-0 shadow-lg rounded-3" role="alert">
-        <div class="d-flex">
-          <div class="toast-body small">
-            {{ toastMessage }}
-          </div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="toastMessage = null"></button>
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 10050;">
+    <div class="toast show align-items-center text-white bg-dark border-0 shadow-lg rounded-3" role="alert">
+      <div class="d-flex">
+        <div class="toast-body small">
+          {{ toastMessage }}
         </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="toastMessage = null"></button>
       </div>
     </div>
+  </div>
   }
 
 </div>
