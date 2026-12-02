@@ -22,10 +22,25 @@ export class AuthStateService {
     return this.apiService.get<UserProfile>('users/me').subscribe({
       next: (user) => {
         this.currentUser.set(user);
+        this.refreshSessionToken();
       },
       error: (err) => {
         console.error('Error loading user profile:', err);
         this.currentUser.set(null);
+      }
+    });
+  }
+
+  refreshSessionToken() {
+    if (!localStorage.getItem('access_token')) return;
+    this.apiService.post<{ access_token: string }>('auth/refresh', {}).subscribe({
+      next: (res) => {
+        if (res?.access_token) {
+          localStorage.setItem('access_token', res.access_token);
+        }
+      },
+      error: () => {
+        // Ignorar silenciosamente si aún no está disponible el endpoint en despliegue
       }
     });
   }

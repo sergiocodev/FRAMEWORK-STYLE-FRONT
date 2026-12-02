@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  NodoPantalla, NodoConexion, ContenidoItem, Wireframe, DisenoConceptualChecklistItem, WireframeChecklistItem, RestructuringResult, MulticriteriaLayoutResult
+  NodoPantalla, NodoConexion, ContenidoItem, Wireframe, DisenoConceptualChecklistItem, WireframeChecklistItem, MulticriteriaLayoutResult
 } from '../../../models/diseno-conceptual.model';
 
 @Injectable({
@@ -147,20 +147,23 @@ export class DisenoConceptualService {
     );
   }
 
-  // --- REESTRUCTURACION ESTETICA AUTOMATIZADA (Bessghaier et al. 2022) ---
-  restructureWireframe(projectId: number, wireframeId: number): Observable<RestructuringResult> {
-    return this.http.post<RestructuringResult>(
-      this.getBaseUrl(projectId) + '/wireframes/' + wireframeId + '/reestructurar-estetica',
-      {}
-    );
-  }
-
   // --- EVALUACION MULTICRITERIO DE LAYOUT (REGRESION Y ENTROPIA) ---
   evaluateWireframeMulticriteria(projectId: number, wireframeId: number): Observable<MulticriteriaLayoutResult> {
     return this.http.post<MulticriteriaLayoutResult>(
       this.getBaseUrl(projectId) + '/wireframes/' + wireframeId + '/evaluar-multicriterio',
       {}
     );
+  }
+
+  // --- MODULOS PERSONALIZADOS (PERSISTIDOS EN BD) ---
+  getCustomModules(projectId: number): Observable<string[]> {
+    return this.http.get<string[]>(`${this.getBaseUrl(projectId)}/modulos-personalizados`);
+  }
+
+  updateCustomModules(projectId: number, customModules: string[]): Observable<string[]> {
+    return this.http.put<string[]>(`${this.getBaseUrl(projectId)}/modulos-personalizados`, {
+      custom_modules: customModules
+    });
   }
 
 }

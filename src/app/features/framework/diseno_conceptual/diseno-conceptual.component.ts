@@ -14,11 +14,6 @@ import {
   Wireframe,
   WireframeChecklistItem,
   DisenoConceptualChecklistItem,
-  RestructuringResult,
-  BoundingBoxElemento,
-  DefectoEstructural,
-  CuadranteInfo,
-  RecomendacionMaterial,
   MulticriteriaLayoutResult,
   MulticriteriaRadarPoint,
   MulticriteriaMetricaItem
@@ -133,20 +128,7 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
   multicriteriaError: string | null = null;
   showMulticriteriaBoxes = true;
   showMulticriteriaQuadrants = false;
-
-  // --- MUIDesigner 2022 Aesthetic Restructuring state ---
-  restructuringResult: RestructuringResult | null = null;
-  isLoadingRestructuring = false;
-  restructuringError: string | null = null;
-  overlayViewMode: 'none' | 'original' | 'restructured' | 'comparison' = 'original';
-  showQuadrantsGuide = true;
-  selectedQuadrantFilter: 'ALL' | 'Q1' | 'Q2' | 'Q3' | 'Q4' = 'ALL';
-  prunedElementIds: Set<string> = new Set<string>();
-  copyCssSuccess = false;
   isUploadingWireframe = false;
-
-  // Step workflow para Optimización de Layout Móvil:
-  restructuringStep: 'diagnostico' | 'optimizado' = 'diagnostico';
 
   // Controles de superposición para Diagnóstico de Composición (Web / General):
   showNgoBoxes = true;
@@ -165,7 +147,15 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
   }
 
   // Map de estados de evaluación por wireframeId para actualización reactiva en la vista
-  wireframeEvaluationMap: Map<number, { isEvaluated: boolean; completed: number; total: number; percent: number }> = new Map();
+  wireframeEvaluationMap: Map<number, {
+    isEvaluated: boolean;
+    completed: number;
+    total: number;
+    percent: number;
+    ngoPercent: number | null;
+    ngoQuality: string | null;
+    multicriteriaPercent: number | null;
+  }> = new Map();
 
   isWireframeEvaluated(wireframeId?: number): boolean {
     if (!wireframeId) return false;
@@ -173,9 +163,44 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     return stat ? stat.isEvaluated : false;
   }
 
-  getWireframeProgress(wireframeId?: number): { isEvaluated: boolean; completed: number; total: number; percent: number } {
-    if (!wireframeId) return { isEvaluated: false, completed: 0, total: 0, percent: 0 };
-    return this.wireframeEvaluationMap.get(wireframeId) || { isEvaluated: false, completed: 0, total: 0, percent: 0 };
+  getWireframeProgress(wireframeId?: number): {
+    isEvaluated: boolean;
+    completed: number;
+    total: number;
+    percent: number;
+    ngoPercent: number | null;
+    ngoQuality: string | null;
+    multicriteriaPercent: number | null;
+  } {
+    if (!wireframeId) {
+      return {
+        isEvaluated: false,
+        completed: 0,
+        total: 0,
+        percent: 0,
+        ngoPercent: null,
+        ngoQuality: null,
+        multicriteriaPercent: null
+      };
+    }
+    return this.wireframeEvaluationMap.get(wireframeId) || {
+      isEvaluated: false,
+      completed: 0,
+      total: 0,
+      percent: 0,
+      ngoPercent: null,
+      ngoQuality: null,
+      multicriteriaPercent: null
+    };
+  }
+
+  private readSavedJson(key: string): any {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
   }
 
   get evaluatedWireframesCount(): number {
@@ -189,16 +214,51 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     return count;
   }
 
+  private buildWireframeProgressEntry(wireframeId: number, completed: number, total: number, percent: number) {
+    const wf = this.wireframes.find(w => w.id === wireframeId);
+    const ngoSaved = wf?.ngo_result ?? this.readSavedJson(`ngo_eval_${this.projectId}_${wireframeId}`);
+    const multiSaved = wf?.multicriteria_result ?? this.readSavedJson(`multicriteria_eval_${this.projectId}_${wireframeId}`);
+
+    const ngoPercent = ngoSaved?.metrics?.OM !== undefined ? this.getNgoPercent(ngoSaved.metrics.OM) : null;
+    const ngoQuality = ngoSaved?.nivel_calidad || null;
+    const multicriteriaPercent = multiSaved?.score_regresion !== undefined ? Math.round(Number(multiSaved.score_regresion)) : null;
+    const isEvaluated = completed > 0 || !!ngoSaved || !!multiSaved;
+
+    return {
+      isEvaluated,
+      completed,
+      total,
+      percent,
+      ngoPercent,
+      ngoQuality,
+      multicriteriaPercent
+    };
+  }
+
+  private setWireframeSavedResult(
+    wireframeId: number,
+    field: 'ngo_result' | 'multicriteria_result',
+    storageKey: string,
+    result: any
+  ): void {
+    const wfInList = this.wireframes.find(w => w.id === wireframeId);
+    if (wfInList) {
+      wfInList[field] = result;
+    }
+    if (this.inspectingWireframe?.id === wireframeId) {
+      this.inspectingWireframe[field] = result;
+    }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(result));
+    } catch { }
+    this.updateWireframeEvaluationCache(wireframeId, this.activeWireframeChecklist);
+  }
+
   private updateWireframeEvaluationCache(wireframeId: number, items: WireframeChecklistItem[]): void {
     const total = items.length;
     const completed = items.filter(c => c.estado === 'aceptado').length;
     const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-    // Se considera evaluado si tiene algún ítem aceptado o si se guardó evaluación de composición
-    const hasNgoSaved = !!localStorage.getItem(`ngo_eval_${this.projectId}_${wireframeId}`);
-    const hasRestructureSaved = !!localStorage.getItem(`restruct_eval_${this.projectId}_${wireframeId}`);
-    const isEvaluated = completed > 0 || hasNgoSaved || hasRestructureSaved;
-
-    this.wireframeEvaluationMap.set(wireframeId, { isEvaluated, completed, total, percent });
+    this.wireframeEvaluationMap.set(wireframeId, this.buildWireframeProgressEntry(wireframeId, completed, total, percent));
   }
 
   // --- STATS COMPUTED ---
@@ -292,7 +352,8 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     forkJoin({
       nodos: this.disenoService.getNodos(this.projectId).pipe(catchError(() => of([]))),
       wireframes: this.disenoService.getWireframes(this.projectId).pipe(catchError(() => of([]))),
-      checklist: this.disenoService.getProjectChecklist(this.projectId).pipe(catchError(() => of([])))
+      checklist: this.disenoService.getProjectChecklist(this.projectId).pipe(catchError(() => of([]))),
+      customModules: this.disenoService.getCustomModules(this.projectId).pipe(catchError(() => of([])))
     }).subscribe({
       next: (res) => {
         this.nodos = res.nodos || [];
@@ -304,23 +365,42 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
         });
         this.projectChecklist = res.checklist || [];
 
-        // Cargar módulos personalizados guardados
-        const savedModules = localStorage.getItem('custom_modules_' + this.projectId);
-        if (savedModules) {
+        // Cargar módulos personalizados desde BD (con respaldo/migración desde localStorage)
+        const serverModules = Array.isArray(res.customModules) ? res.customModules : [];
+        if (serverModules.length > 0) {
+          this.customModules = serverModules;
           try {
-            this.customModules = JSON.parse(savedModules);
-          } catch (e) { }
+            localStorage.setItem('custom_modules_' + this.projectId, JSON.stringify(this.customModules));
+          } catch { }
+        } else {
+          const savedModules = localStorage.getItem('custom_modules_' + this.projectId);
+          if (savedModules) {
+            try {
+              const localMods = JSON.parse(savedModules);
+              if (Array.isArray(localMods) && localMods.length > 0) {
+                this.customModules = localMods;
+                this.disenoService.updateCustomModules(this.projectId, localMods).subscribe();
+              }
+            } catch (e) { }
+          }
         }
+
+        // Hidratar inmediatamente las evaluaciones persistidas desde BD
+        this.wireframes.forEach(wf => {
+          if (wf.id) {
+            this.updateWireframeEvaluationCache(wf.id, wf.checklist_items || []);
+          }
+        });
 
         this.organizeColumns();
         this.isLoading = false;
 
-        // Cargar listas de chequeo y evaluaciones de los wireframes para actualizar indicadores reactivos
+        // Refrescar listas de chequeo de los wireframes para asegurar sincronización exacta
         this.wireframes.forEach(wf => {
           if (wf.id) {
             this.disenoService.getWireframeChecklist(this.projectId, wf.id).subscribe({
               next: (items) => this.updateWireframeEvaluationCache(wf.id!, items || []),
-              error: () => this.updateWireframeEvaluationCache(wf.id!, [])
+              error: () => this.updateWireframeEvaluationCache(wf.id!, wf.checklist_items || [])
             });
           }
         });
@@ -452,10 +532,8 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
           this.inspectingWireframe = wf;
           this.ngoResult = null;
           this.multicriteriaResult = null;
-          this.restructuringResult = null;
           this.ngoError = null;
           this.multicriteriaError = null;
-          this.restructuringError = null;
           if (wf.id) {
             this.loadChecklistForWireframe(wf.id);
           }
@@ -512,7 +590,10 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     if (!name) return;
     if (!this.dynamicModules.includes(name)) {
       this.customModules.push(name);
-      localStorage.setItem('custom_modules_' + this.projectId, JSON.stringify(this.customModules));
+      try {
+        localStorage.setItem('custom_modules_' + this.projectId, JSON.stringify(this.customModules));
+      } catch { }
+      this.disenoService.updateCustomModules(this.projectId, this.customModules).subscribe();
     }
     this.selectedModuloFilter = name;
     this.newModuleNameInput = '';
@@ -540,7 +621,10 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     if (!confirmed) return;
 
     this.customModules = this.customModules.filter(m => m !== modulo);
-    localStorage.setItem('custom_modules_' + this.projectId, JSON.stringify(this.customModules));
+    try {
+      localStorage.setItem('custom_modules_' + this.projectId, JSON.stringify(this.customModules));
+    } catch { }
+    this.disenoService.updateCustomModules(this.projectId, this.customModules).subscribe();
     if (this.selectedModuloFilter === modulo) {
       this.selectedModuloFilter = 'todos';
     }
@@ -688,43 +772,18 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
 
     // Limpiar errores y estados de interacción previos al cambiar de pantalla
     this.ngoError = null;
-    this.restructuringError = null;
     this.multicriteriaError = null;
-    this.prunedElementIds.clear();
-    this.selectedQuadrantFilter = 'ALL';
-    this.restructuringStep = 'diagnostico';
 
     if (this.inspectingWireframe?.id) {
       const wfId = this.inspectingWireframe.id;
-      // Recuperar evaluación de Ngo previa si existe en storage
-      const savedNgo = localStorage.getItem(`ngo_eval_${this.projectId}_${wfId}`);
-      if (savedNgo) {
-        try { this.ngoResult = JSON.parse(savedNgo); } catch (e) { this.ngoResult = null; }
-      } else {
-        this.ngoResult = null;
-      }
-
-      // Recuperar reestructuración previa si existe en storage
-      const savedRestruct = localStorage.getItem(`restruct_eval_${this.projectId}_${wfId}`);
-      if (savedRestruct) {
-        try { this.restructuringResult = JSON.parse(savedRestruct); } catch (e) { this.restructuringResult = null; }
-      } else {
-        this.restructuringResult = null;
-      }
-
-      // Recuperar evaluación multicriterio previa si existe en storage
-      const savedMulti = localStorage.getItem(`multicriteria_eval_${this.projectId}_${wfId}`);
-      if (savedMulti) {
-        try { this.multicriteriaResult = JSON.parse(savedMulti); } catch (e) { this.multicriteriaResult = null; }
-      } else {
-        this.multicriteriaResult = null;
-      }
+      // Priorizar resultados persistidos en base de datos, con respaldo en localStorage
+      this.ngoResult = this.inspectingWireframe.ngo_result ?? this.readSavedJson(`ngo_eval_${this.projectId}_${wfId}`);
+      this.multicriteriaResult = this.inspectingWireframe.multicriteria_result ?? this.readSavedJson(`multicriteria_eval_${this.projectId}_${wfId}`);
 
       this.loadChecklistForWireframe(wfId);
     } else {
       this.activeWireframeChecklist = [];
       this.ngoResult = null;
-      this.restructuringResult = null;
       this.multicriteriaResult = null;
     }
   }
@@ -736,11 +795,6 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
     this.activeWireframeChecklist = [];
     this.ngoResult = null;
     this.ngoError = null;
-    this.restructuringResult = null;
-    this.restructuringError = null;
-    this.prunedElementIds.clear();
-    this.selectedQuadrantFilter = 'ALL';
-    this.restructuringStep = 'diagnostico';
     this.multicriteriaResult = null;
     this.multicriteriaError = null;
     this.isLoadingMulticriteria = false;
@@ -863,8 +917,12 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
         this.ngoResult = result;
         this.isLoadingNgo = false;
         if (this.inspectingWireframe?.id) {
-          localStorage.setItem(`ngo_eval_${this.projectId}_${this.inspectingWireframe.id}`, JSON.stringify(result));
-          this.updateWireframeEvaluationCache(this.inspectingWireframe.id, this.activeWireframeChecklist);
+          this.setWireframeSavedResult(
+            this.inspectingWireframe.id,
+            'ngo_result',
+            `ngo_eval_${this.projectId}_${this.inspectingWireframe.id}`,
+            result
+          );
         }
       },
       error: (err) => {
@@ -885,114 +943,12 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
   }
 
 
-  // --- OPTIMIZACIÓN DE LAYOUT MÓVIL ---
-  runRestructuring(): void {
-    if (!this.inspectingWireframe?.id) return;
-    this.isLoadingRestructuring = true;
-    this.restructuringResult = null;
-    this.restructuringError = null;
-    this.prunedElementIds.clear();
-    this.restructuringStep = 'diagnostico';
-
-    this.disenoService.restructureWireframe(this.projectId, this.inspectingWireframe.id).subscribe({
-      next: (result) => {
-        this.restructuringResult = result;
-        this.isLoadingRestructuring = false;
-        // Iniciar en modo diagnóstico mostrando los elementos actuales en rojo
-        this.overlayViewMode = 'original';
-        this.restructuringStep = 'diagnostico';
-        if (this.inspectingWireframe?.id) {
-          localStorage.setItem(`restruct_eval_${this.projectId}_${this.inspectingWireframe.id}`, JSON.stringify(result));
-          this.updateWireframeEvaluationCache(this.inspectingWireframe.id, this.activeWireframeChecklist);
-        }
-      },
-      error: (err) => {
-        this.restructuringError = err?.error?.detail || 'Error al analizar la estructura del wireframe.';
-        this.isLoadingRestructuring = false;
-      }
-    });
-  }
-
-  setRestructuringStep(step: 'diagnostico' | 'optimizado'): void {
-    this.restructuringStep = step;
-    if (step === 'diagnostico') {
-      this.overlayViewMode = 'original';
-    } else {
-      this.overlayViewMode = 'restructured';
-    }
-  }
-
-  applyRestructuringProposal(): void {
-    this.setRestructuringStep('optimizado');
-  }
-
   toggleNgoBoxes(): void {
     this.showNgoBoxes = !this.showNgoBoxes;
   }
 
   toggleNgoQuadrants(): void {
     this.showNgoQuadrants = !this.showNgoQuadrants;
-  }
-
-  getStructuralScoreBadge(score: number): { label: string; class: string } {
-    if (score <= 4.0) return { label: 'Óptima (Simétrica)', class: 'bg-success text-white' };
-    if (score < 8.0) return { label: 'Aceptable (Regular)', class: 'bg-warning text-dark' };
-    return { label: 'Alta Dispersión', class: 'bg-danger text-white' };
-  }
-
-  setOverlayViewMode(mode: 'none' | 'original' | 'restructured' | 'comparison'): void {
-    this.overlayViewMode = mode;
-  }
-
-  toggleQuadrantGuide(): void {
-    this.showQuadrantsGuide = !this.showQuadrantsGuide;
-  }
-
-  togglePruneElement(elemId?: string): void {
-    if (!elemId) return;
-    if (this.prunedElementIds.has(elemId)) {
-      this.prunedElementIds.delete(elemId);
-    } else {
-      this.prunedElementIds.add(elemId);
-    }
-  }
-
-  isElementPruned(elemId?: string): boolean {
-    return !!elemId && this.prunedElementIds.has(elemId);
-  }
-
-  filterQuadrant(quadrantCode: 'ALL' | 'Q1' | 'Q2' | 'Q3' | 'Q4'): void {
-    this.selectedQuadrantFilter = quadrantCode;
-  }
-
-  getFilteredOriginalBoxes(): BoundingBoxElemento[] {
-    if (!this.restructuringResult?.original_boxes) return [];
-    return this.restructuringResult.original_boxes.filter(b => {
-      if (this.selectedQuadrantFilter !== 'ALL' && b.cuadrante !== this.selectedQuadrantFilter) {
-        return false;
-      }
-      return true;
-    });
-  }
-
-  getFilteredRestructuredBoxes(): BoundingBoxElemento[] {
-    if (!this.restructuringResult?.restructured_boxes) return [];
-    return this.restructuringResult.restructured_boxes.filter(b => {
-      if (this.selectedQuadrantFilter !== 'ALL' && b.cuadrante !== this.selectedQuadrantFilter) {
-        return false;
-      }
-      return !this.isElementPruned(b.id);
-    });
-  }
-
-  copyCssCode(): void {
-    if (!this.restructuringResult?.css_export) return;
-    navigator.clipboard.writeText(this.restructuringResult.css_export).then(() => {
-      this.copyCssSuccess = true;
-      setTimeout(() => {
-        this.copyCssSuccess = false;
-      }, 2500);
-    });
   }
 
   // --- PROPUESTA CONCEPTUAL (DOCUMENTO DE SALIDA DE FASE 2) ---
@@ -1012,6 +968,16 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
   }
 
   openPropuestaConceptualModal(): void {
+    // Asegurar que los puntajes de evaluación más recientes estén sincronizados antes de abrir el documento
+    for (const wf of this.wireframes) {
+      if (!wf.id) continue;
+      const existing = this.wireframeEvaluationMap.get(wf.id);
+      this.wireframeEvaluationMap.set(
+        wf.id,
+        this.buildWireframeProgressEntry(wf.id, existing?.completed || 0, existing?.total || 0, existing?.percent || 0)
+      );
+    }
+
     this.showPropuestaModal = true;
     document.body.classList.add('modal-propuesta-open');
   }
@@ -1063,8 +1029,12 @@ export class DisenoConceptualComponent implements OnInit, OnDestroy {
         this.multicriteriaResult = result;
         this.isLoadingMulticriteria = false;
         if (this.inspectingWireframe?.id) {
-          localStorage.setItem(`multicriteria_eval_${this.projectId}_${this.inspectingWireframe.id}`, JSON.stringify(result));
-          this.updateWireframeEvaluationCache(this.inspectingWireframe.id, this.activeWireframeChecklist);
+          this.setWireframeSavedResult(
+            this.inspectingWireframe.id,
+            'multicriteria_result',
+            `multicriteria_eval_${this.projectId}_${this.inspectingWireframe.id}`,
+            result
+          );
         }
       },
       error: (err) => {

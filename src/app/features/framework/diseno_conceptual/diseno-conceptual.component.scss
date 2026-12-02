@@ -194,9 +194,6 @@
 }
 
 
-/* =========================================================
-   MUIDESIGNER RESTRUCTURING STYLES (BESSGHAIER ET AL. 2022)
-   ========================================================= */
 .btn-indigo {
   background-color: #6366f1;
   color: #ffffff;
@@ -217,29 +214,6 @@
 
 .border-indigo {
   border-color: #c7d2fe !important;
-}
-
-.quadrant-box {
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-.quadrant-box:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-}
-
-.quadrant-box.active {
-  border-color: #6366f1 !important;
-  background-color: #f5f3ff !important;
-}
-
-.defect-card {
-  transition: transform 0.15s ease;
-}
-
-.defect-card:hover {
-  transform: translateX(2px);
 }
 
 .pointer-events-none {
@@ -366,4 +340,15 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: break-word;
+}
+
+.wf-catalog-img-wrap {
+  height: 220px;
+  background-color: #f8fafc !important;
+}
+
+.wf-catalog-img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
 }
