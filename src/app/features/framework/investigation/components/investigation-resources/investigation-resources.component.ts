@@ -22,7 +22,7 @@ export class InvestigationResourcesComponent {
   @Input() restricciones: string = '';
   @Output() restriccionesChange = new EventEmitter<string>();
 
-  @Input() identidadMarca: { tieneManual: boolean, colores: string, notas: string } = { tieneManual: false, colores: '', notas: '' };
+  @Input() identidadMarca: { tieneManual: boolean, nombre?: string, colores: string, notas: string } = { tieneManual: false, nombre: '', colores: '', notas: '' };
   @Output() identidadMarcaChange = new EventEmitter<any>();
 
   @Output() prev = new EventEmitter<void>();
@@ -100,15 +100,20 @@ export class InvestigationResourcesComponent {
 
     for (const file of fileArray) {
       const lowerName = file.name.toLowerCase();
+      const isImage = file.type?.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(lowerName);
       const type = lowerName.endsWith('.pdf') ? 'pdf' :
-                   (lowerName.endsWith('.zip') ? 'zip' : 'image');
+                   (lowerName.endsWith('.zip') ? 'zip' : (isImage ? 'image' : 'doc'));
 
-      const sizeMB = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+      const sizeMB = file.size >= 1024 * 1024
+        ? (file.size / (1024 * 1024)).toFixed(1) + ' MB'
+        : Math.max(1, Math.round(file.size / 1024)) + ' KB';
 
       const newRecurso = {
         name: file.name,
         size: sizeMB,
         type: type,
+        mimeType: file.type || '',
+        url: '',
         file: file,
         id: null as number | null
       };
@@ -119,6 +124,9 @@ export class InvestigationResourcesComponent {
       this.investigationService.uploadRecurso(this.projectId, file).subscribe({
         next: (response: any) => {
           newRecurso.id = response.id;
+          if (response.ruta_almacenamiento) {
+            newRecurso.url = '/' + String(response.ruta_almacenamiento).replace(/\\/g, '/').replace(/^\/+/, '');
+          }
           this.emitRecursosChange();
           this.activeUploads = Math.max(0, this.activeUploads - 1);
           this.isUploading = this.activeUploads > 0;

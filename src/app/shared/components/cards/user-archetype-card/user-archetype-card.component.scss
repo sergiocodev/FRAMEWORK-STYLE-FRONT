@@ -45,20 +45,41 @@
   }
 }
 
-.editable-div {
-  word-break: break-word;
+.archetype-role-input,
+.archetype-name-input,
+.archetype-need-input {
+  width: 100%;
+  outline: none;
+  box-shadow: none;
   transition: background-color 0.2s ease;
 
-  &:focus {
-    background-color: rgba(0, 0, 0, 0.03) !important;
+  &::placeholder {
+    color: #94a3b8;
+    opacity: 1;
   }
 
-  &:empty:before {
-    content: attr(data-placeholder);
-    color: #adb5bd;
-    pointer-events: none;
-    display: block;
+  &:focus {
+    background-color: rgba(37, 99, 235, 0.05) !important;
   }
+}
+
+.archetype-role-input {
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+.archetype-name-input {
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.archetype-need-input {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  resize: none;
+  overflow: hidden;
+  min-height: 28px;
+  field-sizing: content;
 }
 
 /* Custom Tag Select Colors to prevent Bootstrap bg-primary conflicts */

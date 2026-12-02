@@ -19,4 +19,25 @@
     overflow-x: hidden;
     word-break: break-word;
   }
+
+  ::ng-deep .document-sheet {
+    .report-text {
+      text-align: justify;
+      text-justify: inter-word;
+      line-height: 1.55;
+      margin: 0 !important;
+      padding: 0;
+    }
+
+    .report-list {
+      margin: 0;
+      padding-left: 1.15rem;
+
+      li {
+        text-align: justify;
+        text-justify: inter-word;
+        line-height: 1.55;
+      }
+    }
+  }
 }

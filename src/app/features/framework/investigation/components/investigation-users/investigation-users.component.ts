@@ -30,16 +30,16 @@ export class InvestigationUsersComponent {
 
     this.isCreating = true;
     const newUser = {
-      name: preset?.name || 'Nombre del Usuario',
-      role: preset?.role || 'Rol del Usuario',
+      name: preset?.name || '',
+      role: preset?.role || '',
       tag: preset?.tag || 'General',
-      needs: preset?.need ? [preset.need] : ['Necesidad principal de interfaz']
+      needs: preset?.need ? [preset.need] : ['']
     };
 
     const payload = {
       nombre: `${newUser.role} | ${newUser.name}`,
       etiqueta: newUser.tag,
-      necesidades: newUser.needs.map(n => ({ descripcion: n }))
+      necesidades: newUser.needs.filter(n => n.trim().length > 0).map(n => ({ descripcion: n }))
     };
 
     this.investigationService.createArquetipo(this.projectId, payload).subscribe({
@@ -61,9 +61,12 @@ export class InvestigationUsersComponent {
     if (!this.projectId || !user.id) return;
     
     const payload = {
-      nombre: `${user.role} | ${user.name}`,
+      nombre: `${(user.role || '').trim()} | ${(user.name || '').trim()}`,
       etiqueta: user.tag,
-      necesidades: user.needs.map((n: string) => ({ descripcion: n }))
+      necesidades: (user.needs || [])
+        .map((n: string) => (n || '').trim())
+        .filter((n: string) => n.length > 0)
+        .map((n: string) => ({ descripcion: n }))
     };
 
     this.investigationService.updateArquetipo(this.projectId, user.id, payload).subscribe({

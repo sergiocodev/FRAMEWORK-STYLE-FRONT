@@ -48,14 +48,19 @@ export class DisenoHeaderComponent {
               needs: a.necesidades ? a.necesidades.map((n: any) => n.descripcion) : []
             })),
             recursosList: (data.recursosList || []).map((r: any) => {
-              const type = r.nombre_original.endsWith('.pdf') ? 'pdf' : 
-                           (r.nombre_original.endsWith('.zip') ? 'zip' : 'image');
+              const nombre = r.nombre_original || '';
+              const lower = nombre.toLowerCase();
+              const isImage = (r.mime_type || '').startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(lower);
+              const type = lower.endsWith('.pdf') ? 'pdf' :
+                           (lower.endsWith('.zip') ? 'zip' : (isImage ? 'image' : 'doc'));
+              const rawUrl = r.ruta_almacenamiento ? '/' + String(r.ruta_almacenamiento).replace(/\\/g, '/').replace(/^\/+/, '') : (r.url || '');
               return {
                 id: r.id,
-                name: r.nombre_original,
+                name: nombre,
                 type: type,
-                size: (r.tamano_bytes / 1024).toFixed(1) + ' KB',
-                url: r.url
+                mimeType: r.mime_type || '',
+                size: r.tamano_bytes >= 1024 * 1024 ? (r.tamano_bytes / (1024 * 1024)).toFixed(1) + ' MB' : Math.max(1, Math.round((r.tamano_bytes || 0) / 1024)) + ' KB',
+                url: rawUrl
               };
             })
           };

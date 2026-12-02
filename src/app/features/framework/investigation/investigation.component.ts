@@ -87,7 +87,7 @@ export class InvestigationComponent implements OnInit {
   get restricciones() { return this._restricciones; }
   set restricciones(v) { this._restricciones = v; this.triggerAutoSave(); }
 
-  private _identidadMarca = { tieneManual: false, colores: '', notas: '' };
+  private _identidadMarca: { tieneManual: boolean; nombre?: string; colores: string; notas: string } = { tieneManual: false, nombre: '', colores: '', notas: '' };
   get identidadMarca() { return this._identidadMarca; }
   set identidadMarca(v) { this._identidadMarca = v; this.triggerAutoSave(); }
 
@@ -119,7 +119,7 @@ export class InvestigationComponent implements OnInit {
       case 'usuarios':
         return Boolean(this.usuarios?.length > 0);
       case 'recursos':
-        return Boolean(this.recursos?.length > 0 || this.restricciones?.trim() || this.identidadMarca?.colores?.trim() || this.identidadMarca?.tieneManual);
+        return Boolean(this.recursos?.length > 0 || this.restricciones?.trim() || this.identidadMarca?.tieneManual);
       default:
         return false;
     }
@@ -224,34 +224,52 @@ export class InvestigationComponent implements OnInit {
           : [];
         this.analisisActual = data.informe.analisis_actual || '';
         this.restricciones = data.informe.restricciones || '';
-        this.identidadMarca = data.informe.identidad_marca || { tieneManual: false, colores: '', notas: '' };
+        this.identidadMarca = { tieneManual: false, nombre: '', colores: '', notas: '', ...(data.informe.identidad_marca || {}) };
 
         // Map Arquetipos
         this.usuarios = data.arquetipos.map((a: any) => {
           const partes = a.nombre ? a.nombre.split('|') : [''];
-          const role = partes[0].trim();
-          const name = partes.length > 1 ? partes[1].trim() : role;
+          const rawRole = partes[0].trim();
+          const rawName = partes.length > 1 ? partes[1].trim() : '';
+          const role = rawRole === 'Rol del Usuario' ? '' : rawRole;
+          const name = rawName === 'Nombre del Usuario' ? '' : rawName;
+          const needs = a.necesidades
+            ? a.necesidades
+                .map((n: any) => n.descripcion)
+                .map((d: string) => (d === 'Necesidad principal de interfaz' ? '' : d))
+            : [''];
           return {
             id: a.id,
             name: name,
             role: role,
             tag: a.etiqueta || 'General',
-            needs: a.necesidades ? a.necesidades.map((n: any) => n.descripcion) : []
+            needs: needs.length > 0 ? needs : ['']
           };
         });
 
         // Map Recursos
         this.recursos = data.recursosList.map((r: any) => {
-          const type = r.nombre_original.endsWith('.pdf') ? 'pdf' :
-            (r.nombre_original.endsWith('.zip') ? 'zip' : 'image');
+          const nombre = r.nombre_original || '';
+          const lower = nombre.toLowerCase();
+          const isImage = (r.mime_type || '').startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(lower);
+          const type = lower.endsWith('.pdf') ? 'pdf' :
+            (lower.endsWith('.zip') ? 'zip' : (isImage ? 'image' : 'doc'));
 
-          const sizeMB = r.tamano_bytes ? (r.tamano_bytes / (1024 * 1024)).toFixed(1) + ' MB' : 'Desconocido';
+          const sizeLabel = r.tamano_bytes
+            ? (r.tamano_bytes >= 1024 * 1024
+              ? (r.tamano_bytes / (1024 * 1024)).toFixed(1) + ' MB'
+              : Math.max(1, Math.round(r.tamano_bytes / 1024)) + ' KB')
+            : 'Desconocido';
+
+          const rawUrl = r.ruta_almacenamiento ? '/' + String(r.ruta_almacenamiento).replace(/\\/g, '/').replace(/^\/+/, '') : (r.url || '');
 
           return {
             id: r.id,
-            name: r.nombre_original,
-            size: sizeMB,
-            type: type
+            name: nombre,
+            size: sizeLabel,
+            type: type,
+            mimeType: r.mime_type || '',
+            url: rawUrl
           };
         });
 

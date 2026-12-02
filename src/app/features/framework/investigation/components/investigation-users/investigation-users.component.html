@@ -72,7 +72,7 @@
     @if (usuarios.length > 0) {
     <div class="row g-4">
       <div class="col-12 col-md-6 col-xl-4" *ngFor="let user of usuarios; let i = index">
-        <div class="archetype-card-wrapper h-100 position-relative">
+        <div class="archetype-card-wrapper position-relative">
           <app-user-archetype-card [user]="user" (userChange)="updateUser(user)" (remove)="removeUser(i)">
           </app-user-archetype-card>
         </div>
@@ -81,8 +81,8 @@
       <!-- Add Another Archetype Ghost Card -->
       <div class="col-12 col-md-6 col-xl-4">
         <button type="button"
-          class="add-ghost-card w-100 h-100 p-4 rounded-3 border border-dashed d-flex flex-column align-items-center justify-content-center text-center text-muted"
-          (click)="addUser()" [disabled]="isCreating" style="min-height: 200px;">
+          class="add-ghost-card w-100 p-4 rounded-3 border border-dashed d-flex flex-column align-items-center justify-content-center text-center text-muted"
+          (click)="addUser()" [disabled]="isCreating" style="min-height: 140px;">
           <div class="ghost-icon-circle mb-2">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">

@@ -68,7 +68,7 @@
 
     <!-- 2. Identidad Institucional y Marca -->
     <div class="card-field p-3 p-md-4 rounded-4 border bg-white shadow-sm transition-all"
-      [class.is-completed]="identidadMarca.tieneManual || identidadMarca.colores || identidadMarca.notas">
+      [class.is-completed]="identidadMarca.tieneManual">
 
       <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
         <div>
@@ -76,7 +76,7 @@
             2. Identidad Institucional y Lineamientos de Marca
           </label>
           <p class="text-muted mb-0 small" style="font-size: 0.82rem;">
-            Indica si existe un manual de marca formal, los colores institucionales y notas sobre logotipo o tipografía.
+            Indica si existe un manual de marca formal, los colores institucionales y la tipografía o lineamientos visuales.
           </p>
         </div>
       </div>
@@ -99,7 +99,7 @@
               ¿Cuenta con manual de marca o lineamientos visuales oficiales?
             </label>
             <span class="text-muted small" style="font-size: 0.78rem;">
-              Activa si el cliente dispone de paleta, tipografías y logo estandarizados.
+              Activa si el cliente dispone de paleta, tipografía y lineamientos estandarizados (puedes subir el logo en la sección de archivos).
             </span>
           </div>
         </div>
@@ -110,7 +110,24 @@
         </div>
       </div>
 
-      <div class="row g-3">
+      <div class="row g-3" [class.opacity-50]="!identidadMarca.tieneManual">
+        <!-- Nombre de la Empresa o Producto (Opcional) -->
+        <div class="col-12">
+          <div class="p-3 rounded-3 border bg-light-subtle">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label class="form-label text-dark fw-medium mb-0 small" style="font-size: 0.82rem;">
+                Nombre de la Empresa o Producto <span class="text-muted fw-normal">(Opcional)</span>
+              </label>
+            </div>
+            <p class="text-muted small mb-2" style="font-size: 0.75rem;">Identificador comercial de la marca o sistema a diseñar</p>
+            <input type="text" class="form-control form-control-sm modern-input"
+              placeholder="Ej: TechNova, Estudio Norte..."
+              [(ngModel)]="identidadMarca.nombre"
+              (ngModelChange)="onIdentidadMarcaChange()"
+              [disabled]="!identidadMarca.tieneManual">
+          </div>
+        </div>
+
         <!-- Colores Principales -->
         <div class="col-12 col-md-6">
           <div class="p-3 rounded-3 border bg-light-subtle h-100">
@@ -119,7 +136,7 @@
                 Colores Principales
               </label>
               <!-- Live Swatches -->
-              <div class="color-swatches-preview d-flex align-items-center gap-1" *ngIf="colorSwatches.length > 0">
+              <div class="color-swatches-preview d-flex align-items-center gap-1" *ngIf="identidadMarca.tieneManual && colorSwatches.length > 0">
                 <span class="swatch-circle" *ngFor="let color of colorSwatches" [style.background-color]="color"
                   [title]="color"></span>
               </div>
@@ -127,21 +144,23 @@
             <p class="text-muted small mb-2" style="font-size: 0.75rem;">Códigos HEX o nombres de color</p>
             <input type="text" class="form-control form-control-sm modern-input"
               placeholder="Ej: Primario #FF3366, Secundario #7C3AED, Fondo #F8FAFC" [(ngModel)]="identidadMarca.colores"
-              (ngModelChange)="onIdentidadMarcaChange()">
+              (ngModelChange)="onIdentidadMarcaChange()"
+              [disabled]="!identidadMarca.tieneManual">
           </div>
         </div>
 
-        <!-- Notas de Marca -->
+        <!-- Tipografía y Notas de Marca -->
         <div class="col-12 col-md-6">
           <div class="p-3 rounded-3 border bg-light-subtle h-100">
             <label class="form-label text-dark fw-medium mb-1 small" style="font-size: 0.82rem;">
-              Notas de Marca (Tipografía, Logo)
+              Tipografía y Notas de Marca
             </label>
-            <p class="text-muted small mb-2" style="font-size: 0.75rem;">Reglas de uso del logo o tipografía corporativa
+            <p class="text-muted small mb-2" style="font-size: 0.75rem;">Tipografía corporativa o lineamientos visuales (los logos se suben en Archivos)
             </p>
             <input type="text" class="form-control form-control-sm modern-input"
-              placeholder="Ej: Usar tipografía Inter, logotipo en versión monocromática..."
-              [(ngModel)]="identidadMarca.notas" (ngModelChange)="onIdentidadMarcaChange()">
+              placeholder="Ej: Usar tipografía Roboto, encabezados en negrita y cuerpo legible..."
+              [(ngModel)]="identidadMarca.notas" (ngModelChange)="onIdentidadMarcaChange()"
+              [disabled]="!identidadMarca.tieneManual">
           </div>
         </div>
       </div>
@@ -164,7 +183,7 @@
             </span>
           </div>
           <p class="text-muted mb-0 small" style="font-size: 0.82rem;">
-            Adjunta manuales de marca PDF, paquetes de iconos ZIP, capturas o requerimientos técnicos.
+            Adjunta logotipos de marca, manuales PDF, paquetes de iconos ZIP, capturas o requerimientos técnicos.
           </p>
         </div>
 
@@ -198,7 +217,7 @@
             equipo</span>
         </h6>
         <p class="text-muted small mb-0" style="font-size: 0.8rem;">
-          Formatos compatibles: <strong>PDF, PNG, JPG, SVG, ZIP</strong> · Tamaño máximo: 10 MB por archivo
+          Formatos compatibles: <strong>PDF, DOCX, PNG, JPG, SVG, ZIP</strong> · Tamaño máximo: 10 MB por archivo
         </p>
       </div>
 
