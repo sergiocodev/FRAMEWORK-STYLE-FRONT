@@ -147,12 +147,6 @@
                 placeholder="Ej: Primario #FF3366, Secundario #7C3AED, Fondo #F8FAFC" [(ngModel)]="identidadMarca.colores"
                 (ngModelChange)="onIdentidadMarcaChange()"
                 [disabled]="!identidadMarca.tieneManual">
-              <input type="color" class="form-control form-control-color form-control-sm flex-shrink-0"
-                style="width: 34px; height: 31px; padding: 2px;"
-                [value]="colorSwatches[0] || '#2563EB'"
-                (change)="onColorPicked($any($event.target).value)"
-                [disabled]="!identidadMarca.tieneManual"
-                title="Elegir color visualmente">
             </div>
           </div>
         </div>

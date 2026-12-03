@@ -82,6 +82,11 @@ export class DisenoVisualColorsComponent {
   mssboaApplyMode: 'replace' | 'append' = 'replace';
   mssboaFeedbackMessage: string = '';
 
+  // Colores fijos opcionales del Manual de Marca (Anclaje / Pinning)
+  usePinnedManualColors = false;
+  pinnedSecondaryHex = '';
+  pinnedSurfaceHex = '';
+
   // Material You (Material Design 3 / HCT) State
   showMaterialYouModal = false;
   myIsGenerating = false;
@@ -313,48 +318,21 @@ export class DisenoVisualColorsComponent {
       orden: idx
     }));
 
-    if (this.mssboaApplyMode === 'replace') {
-      this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, nuevosColores).subscribe({
-        next: () => {
-          this.mssboaFeedbackMessage =
-            '¡Paleta cromática optimizada con MSSBOA aplicada con éxito al Design System!';
-          setTimeout(() => {
-            this.cerrarModalMSSBOA();
-          }, 1200);
-        },
-        error: (err) => {
-          console.error('Error aplicando paleta MSSBOA:', err);
-          this.mssboaFeedbackMessage = 'Error al persistir los colores en el servidor.';
-        }
-      });
-    } else {
-        // Modo Append Inteligente: Fusiona tokens existentes por rol/token sin duplicar la paleta
-        const actuales = [...(this.colores() || [])];
-        nuevosColores.forEach((nuevo) => {
-          const existenteIdx = actuales.findIndex((c) =>
-            (nuevo.token_name && c.token_name && nuevo.token_name.toLowerCase() === c.token_name.toLowerCase()) ||
-            (!nuevo.token_name && nuevo.uso === c.uso)
-          );
-          if (existenteIdx >= 0) {
-            actuales[existenteIdx] = { ...actuales[existenteIdx], hex_code: nuevo.hex_code, nombre: nuevo.nombre };
-          } else {
-            actuales.push({ ...nuevo, orden: actuales.length });
-          }
-        });
-
-        this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, actuales).subscribe({
-          next: () => {
-            this.mssboaFeedbackMessage = '¡Tokens cromáticos fusionados y actualizados en el Design System!';
-            setTimeout(() => {
-              this.cerrarModalMSSBOA();
-            }, 1200);
-          },
-          error: (err) => {
-            console.error('Error fusionando paleta MSSBOA:', err);
-            this.mssboaFeedbackMessage = 'Error al persistir los colores en el servidor.';
-          }
-        });
+    this.persistGeneratedPalette(
+      nuevosColores,
+      this.mssboaApplyMode,
+      () => {
+        this.mssboaFeedbackMessage =
+          this.mssboaApplyMode === 'replace'
+            ? '¡Paleta cromática optimizada con MSSBOA aplicada con éxito al Design System!'
+            : '¡Tokens cromáticos fusionados y actualizados en el Design System!';
+        setTimeout(() => this.cerrarModalMSSBOA(), 1200);
+      },
+      (err) => {
+        console.error('Error aplicando paleta MSSBOA:', err);
+        this.mssboaFeedbackMessage = 'Error al persistir los colores en el servidor.';
       }
+    );
   }
 
     onSelectMSSBOABase(hex: string) {
@@ -445,49 +423,116 @@ export class DisenoVisualColorsComponent {
         orden: idx
       }));
 
-      if (this.myApplyMode === 'replace') {
-        this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, nuevosColores).subscribe({
-          next: () => {
-            this.myFeedbackMessage =
-              '¡Paleta de tokens Material Design 3 (Material You) aplicada con éxito al Design System!';
-            setTimeout(() => {
-              this.cerrarModalMaterialYou();
-            }, 1200);
-          },
-          error: (err) => {
-            console.error('Error aplicando paleta Material You:', err);
-            this.myFeedbackMessage = 'Error al persistir los colores en el servidor.';
-          }
-        });
-      } else {
-          // Modo Append Inteligente: Fusiona tokens existentes por rol/token sin duplicar la paleta
-          const actuales = [...(this.colores() || [])];
-          nuevosColores.forEach((nuevo) => {
-            const existenteIdx = actuales.findIndex((c) =>
-              (nuevo.token_name && c.token_name && nuevo.token_name.toLowerCase() === c.token_name.toLowerCase()) ||
-              (!nuevo.token_name && nuevo.uso === c.uso)
-            );
-            if (existenteIdx >= 0) {
-              actuales[existenteIdx] = { ...actuales[existenteIdx], hex_code: nuevo.hex_code, nombre: nuevo.nombre };
-            } else {
-              actuales.push({ ...nuevo, orden: actuales.length });
-            }
-          });
-
-          this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, actuales).subscribe({
-            next: () => {
-              this.myFeedbackMessage = '¡Tokens Material Design 3 fusionados y actualizados en el Design System!';
-              setTimeout(() => {
-                this.cerrarModalMaterialYou();
-              }, 1200);
-            },
-            error: (err) => {
-              console.error('Error aplicando paleta Material You:', err);
-              this.myFeedbackMessage = 'Error al persistir los colores en el servidor.';
-            }
-          });
+      this.persistGeneratedPalette(
+        nuevosColores,
+        this.myApplyMode,
+        () => {
+          this.myFeedbackMessage =
+            this.myApplyMode === 'replace'
+              ? '¡Paleta de tokens Material Design 3 (Material You) aplicada con éxito al Design System!'
+              : '¡Tokens Material Design 3 fusionados y actualizados en el Design System!';
+          setTimeout(() => this.cerrarModalMaterialYou(), 1200);
+        },
+        (err) => {
+          console.error('Error aplicando paleta Material You:', err);
+          this.myFeedbackMessage = 'Error al persistir los colores en el servidor.';
         }
-  }
+      );
+    }
+
+    /**
+     * Aplica anclaje opcional de colores del manual de marca (secundario y superficie)
+     * sobre la paleta generada antes de persistirla.
+     */
+    private applyPinnedManualColors(colores: ColorItem[]): ColorItem[] {
+      if (!this.usePinnedManualColors) return colores;
+
+      const isValidHex = (hex: string) => /^#[0-9A-Fa-f]{6}$/.test(hex.trim());
+      const pinnedRules: Array<{
+        hex: string;
+        tokenNames: string[];
+        usoKeywords: string[];
+        fallback: Omit<ColorItem, 'proyecto_id' | 'orden'>;
+      }> = [
+        {
+          hex: this.pinnedSecondaryHex.trim(),
+          tokenNames: ['secondary', 'color-secondary', '--md-sys-color-secondary'],
+          usoKeywords: ['secundario', 'secondary'],
+          fallback: {
+            hex_code: this.pinnedSecondaryHex.trim(),
+            nombre: 'Secundario (Manual)',
+            token_name: 'secondary',
+            uso: 'Color secundario del manual de marca'
+          }
+        },
+        {
+          hex: this.pinnedSurfaceHex.trim(),
+          tokenNames: ['surface', 'background', 'color-surface', 'color-background', '--md-sys-color-surface', '--md-sys-color-background'],
+          usoKeywords: ['superficie', 'fondo', 'surface', 'background'],
+          fallback: {
+            hex_code: this.pinnedSurfaceHex.trim(),
+            nombre: 'Superficie (Manual)',
+            token_name: 'surface',
+            uso: 'Color de superficie/fondo del manual de marca'
+          }
+        }
+      ];
+
+      const result = colores.map((c) => ({ ...c }));
+      for (const rule of pinnedRules) {
+        if (!isValidHex(rule.hex)) continue;
+        const idx = result.findIndex((c) => {
+          const token = (c.token_name || '').toLowerCase();
+          const uso = (c.uso || '').toLowerCase();
+          return rule.tokenNames.includes(token) || rule.usoKeywords.some((kw) => uso.includes(kw));
+        });
+        if (idx >= 0) {
+          result[idx] = { ...result[idx], hex_code: rule.hex };
+        } else {
+          result.push({ ...rule.fallback, proyecto_id: this.proyectoId, orden: result.length });
+        }
+      }
+      return result;
+    }
+
+    /**
+     * Persiste una paleta generada en modo reemplazo total o fusión inteligente por token.
+     */
+    private persistGeneratedPalette(
+      nuevosColores: ColorItem[],
+      applyMode: 'replace' | 'append',
+      onSuccess: () => void,
+      onError: (err: unknown) => void
+    ): void {
+      const coloresConAnclaje = this.applyPinnedManualColors(nuevosColores);
+
+      if (applyMode === 'replace') {
+        this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, coloresConAnclaje).subscribe({
+          next: onSuccess,
+          error: onError
+        });
+        return;
+      }
+
+      const actuales = [...(this.colores() || [])];
+      coloresConAnclaje.forEach((nuevo) => {
+        const existenteIdx = actuales.findIndex(
+          (c) =>
+            (nuevo.token_name && c.token_name && nuevo.token_name.toLowerCase() === c.token_name.toLowerCase()) ||
+            (!nuevo.token_name && nuevo.uso === c.uso)
+        );
+        if (existenteIdx >= 0) {
+          actuales[existenteIdx] = { ...actuales[existenteIdx], hex_code: nuevo.hex_code, nombre: nuevo.nombre };
+        } else {
+          actuales.push({ ...nuevo, orden: actuales.length });
+        }
+      });
+
+      this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, actuales).subscribe({
+        next: onSuccess,
+        error: onError
+      });
+    }
 
       getTonalPalettesKeys(): string[] {
         return this.myResult?.tonal_palettes ? Object.keys(this.myResult.tonal_palettes) : [];
