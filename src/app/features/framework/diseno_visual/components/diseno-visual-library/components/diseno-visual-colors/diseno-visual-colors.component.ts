@@ -245,25 +245,26 @@ export class DisenoVisualColorsComponent {
 
 
   // --- MSSBOA Optimizer ---
+  private resolveBaseHex(): string {
+    const brandColors = this.identidadMarca?.colores;
+    if (typeof brandColors === 'string') {
+      const match = brandColors.match(/#(?:[0-9a-fA-F]{3}){1,2}\b/);
+      if (match) return match[0];
+    } else if (Array.isArray(brandColors) && brandColors.length > 0) {
+      const brandCol = brandColors[0];
+      const hex = typeof brandCol === 'string' ? brandCol : brandCol?.hex || brandCol?.codigo;
+      if (hex) return hex;
+    }
+
+    const primaryCol = this.colores().find((c: ColorItem) => c.uso === 'Principal');
+    return primaryCol?.hex_code || (this.colores().length > 0 ? this.colores()[0].hex_code : '#2563EB');
+  }
+
   abrirModalMSSBOA() {
     this.showGeneradoresDropdown = false;
     this.showMssboaModal = true;
     this.mssboaFeedbackMessage = '';
-
-    if (
-      this.identidadMarca?.colores &&
-      Array.isArray(this.identidadMarca.colores) &&
-      this.identidadMarca.colores.length > 0
-    ) {
-      const brandCol = this.identidadMarca.colores[0];
-      this.mssboaBaseHex =
-        (typeof brandCol === 'string' ? brandCol : brandCol.hex || brandCol.codigo) || '#2563EB';
-    } else {
-      const primaryCol = this.colores().find((c: ColorItem) => c.uso === 'Principal');
-      this.mssboaBaseHex =
-        primaryCol?.hex_code ||
-        (this.colores().length > 0 ? this.colores()[0].hex_code : '#2563EB');
-    }
+    this.mssboaBaseHex = this.resolveBaseHex();
 
     if (!this.mssboaResult) {
       this.ejecutarMSSBOA();
@@ -366,21 +367,7 @@ export class DisenoVisualColorsComponent {
       this.showGeneradoresDropdown = false;
       this.showMaterialYouModal = true;
       this.myFeedbackMessage = '';
-
-      if (
-        this.identidadMarca?.colores &&
-        Array.isArray(this.identidadMarca.colores) &&
-        this.identidadMarca.colores.length > 0
-      ) {
-        const brandCol = this.identidadMarca.colores[0];
-        this.myBaseHex =
-          (typeof brandCol === 'string' ? brandCol : brandCol.hex || brandCol.codigo) || '#2563EB';
-      } else {
-        const primaryCol = this.colores().find((c: ColorItem) => c.uso === 'Principal');
-        this.myBaseHex =
-          primaryCol?.hex_code ||
-          (this.colores().length > 0 ? this.colores()[0].hex_code : '#2563EB');
-      }
+      this.myBaseHex = this.resolveBaseHex();
 
       if (!this.myResult) {
         this.ejecutarMaterialYou();

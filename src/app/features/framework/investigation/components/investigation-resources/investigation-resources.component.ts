@@ -31,6 +31,7 @@ export class InvestigationResourcesComponent {
 
   isDragging = false;
   isUploading = false;
+  previewImage: { url: string; name: string } | null = null;
 
   onRestriccionesChange(value: string) {
     this.restricciones = value;
@@ -45,6 +46,15 @@ export class InvestigationResourcesComponent {
   onIdentidadMarcaChange() {
     this.identidadMarca = { ...this.identidadMarca };
     this.identidadMarcaChange.emit(this.identidadMarca);
+  }
+
+  onColorPicked(hex: string) {
+    if (!hex) return;
+    const upper = hex.toUpperCase();
+    const current = (this.identidadMarca.colores || '').trim();
+    if (current.toUpperCase().includes(upper)) return;
+    this.identidadMarca.colores = current ? `${current}, ${upper}` : upper;
+    this.onIdentidadMarcaChange();
   }
 
   // Parse color hex codes to show live color chips
@@ -100,7 +110,7 @@ export class InvestigationResourcesComponent {
 
     for (const file of fileArray) {
       const lowerName = file.name.toLowerCase();
-      const isImage = file.type?.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(lowerName);
+      const isImage = file.type?.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp|ico|avif|tiff?)$/i.test(lowerName);
       const type = lowerName.endsWith('.pdf') ? 'pdf' :
                    (lowerName.endsWith('.zip') ? 'zip' : (isImage ? 'image' : 'doc'));
 
@@ -114,6 +124,7 @@ export class InvestigationResourcesComponent {
         type: type,
         mimeType: file.type || '',
         url: '',
+        previewUrl: isImage ? URL.createObjectURL(file) : '',
         file: file,
         id: null as number | null
       };
@@ -175,6 +186,27 @@ export class InvestigationResourcesComponent {
   private emitRecursosChange() {
     this.recursos = [...this.recursos];
     this.recursosChange.emit(this.recursos);
+  }
+
+  isImageFile(file: any): boolean {
+    if (!file) return false;
+    if (file.type === 'image' || file.mimeType?.startsWith('image/')) return true;
+    const nameOrUrl = String(file.name || file.nombre || file.url || '');
+    return /\.(png|jpe?g|webp|gif|svg|bmp|ico|avif|tiff?)(\?.*)?$/i.test(nameOrUrl);
+  }
+
+  getFilePreviewUrl(file: any): string {
+    return file?.previewUrl || file?.url || '';
+  }
+
+  openImagePreview(file: any) {
+    const url = this.getFilePreviewUrl(file);
+    if (!url) return;
+    this.previewImage = { url, name: file.name || file.nombre || 'Imagen' };
+  }
+
+  closeImagePreview() {
+    this.previewImage = null;
   }
 
   onPrev() {
