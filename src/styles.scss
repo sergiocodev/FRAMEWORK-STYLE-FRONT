@@ -395,31 +395,32 @@ body {
   }
 
   /* 1. Ocultar absolutamente todo el cascarón de navegación y acciones del software */
-  .app-layout-sidebar,
-  app-sidebar,
-  app-page-header,
-  .no-print,
-  .header-progress-bar,
-  app-nav-tabs,
-  .custom-toast,
-  .btn,
-  button,
-  .btn-action-pill,
-  .modal-backdrop,
-  .modal-header,
-  .modal-footer,
-  .modal-overlay:not(.is-open),
-  app-investigation-header,
-  .investigation-header-bar,
-  .flow-stepper-card,
-  .content-area,
-  .diseno-conceptual-header-bar,
-  app-diseno-visual-header,
-  app-diseno-detallado-header,
-  app-assessment-header,
-  .assessment-dashboard > .container-fluid,
-  .preview-navbar,
-  .ambient-glow {
+  body .app-layout-sidebar,
+  body app-sidebar,
+  body app-page-header,
+  body .no-print,
+  body .header-progress-bar,
+  body app-nav-tabs,
+  body .custom-toast,
+  body .btn,
+  body button,
+  body .btn-action-pill,
+  body .modal-backdrop,
+  body .modal-header,
+  body .modal-footer,
+  body .modal-overlay:not(.is-open),
+  body app-investigation-header,
+  body .investigation-header-bar,
+  body .flow-stepper-card,
+  body .content-area,
+  body app-diseno-header,
+  body .diseno-conceptual-header-bar,
+  body app-diseno-visual-header,
+  body app-diseno-detallado-header,
+  body app-assessment-header,
+  body .assessment-dashboard > .container-fluid,
+  body .preview-navbar,
+  body .ambient-glow {
     display: none !important;
     visibility: hidden !important;
     width: 0 !important;
@@ -429,12 +430,14 @@ body {
     left: -9999px !important;
   }
 
-  /* 2. Resetear el flujo continuo de la página (sin restricción de 100vh) */
+  /* 2. Resetear el flujo continuo de la página (mayor especificidad que bootstrap.min.css) */
   html,
-  body {
+  html body {
+    display: block !important;
     width: 100% !important;
     height: auto !important;
-    min-height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     overflow: visible !important;
     background: #ffffff !important;
     margin: 0 !important;
@@ -443,17 +446,18 @@ body {
     print-color-adjust: exact !important;
   }
 
-  /* 3. Desmantelar containers fijos del layout principal */
-  .app-layout-root,
-  .app-layout-content-col,
-  .app-layout-main-area,
-  .diseno-container,
-  .diseno-visual-container,
-  .assessment-dashboard {
+  /* 3. Desmantelar containers fijos y utilidades d-flex/overflow/min-vh-100 de Bootstrap */
+  body .app-layout-root,
+  body .app-layout-content-col,
+  body .app-layout-main-area,
+  body .diseno-container,
+  body .diseno-visual-container,
+  body .assessment-dashboard {
     display: block !important;
+    flex: none !important;
     width: 100% !important;
     height: auto !important;
-    min-height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
     background: #ffffff !important;
@@ -462,14 +466,18 @@ body {
     position: static !important;
   }
 
-  /* 4. Desmantelar el modal para flujo natural en papel cuando se imprima desde un modal */
-  .modal,
-  .modal-overlay.is-open {
+  /* 4. Desmantelar el modal para flujo natural multi-página */
+  body .modal,
+  body .modal.fade,
+  body .modal.show,
+  body .modal.d-block,
+  body .modal-overlay.is-open {
     position: static !important;
     display: block !important;
     width: 100% !important;
     height: auto !important;
-    min-height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     overflow: visible !important;
     background: transparent !important;
     backdrop-filter: none !important;
@@ -478,42 +486,47 @@ body {
     z-index: auto !important;
   }
 
-  .modal-dialog,
-  .modal-container {
+  body .modal-dialog,
+  body .modal-dialog-centered,
+  body .modal-container {
     position: static !important;
     display: block !important;
     max-width: 100% !important;
     width: 100% !important;
     height: auto !important;
-    min-height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
     transform: none !important;
     overflow: visible !important;
     box-shadow: none !important;
-    border: none !important;
+    border: 0 !important;
     background: transparent !important;
   }
 
-  .modal-content {
+  body .modal-content {
     position: static !important;
     display: block !important;
+    flex: none !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
-    border: none !important;
+    border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     background: transparent !important;
     overflow: visible !important;
   }
 
-  .modal-body {
+  body .modal-body {
     position: static !important;
     display: block !important;
+    flex: none !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
     background: transparent !important;
@@ -522,7 +535,7 @@ body {
   }
 
   /* 5. El documento es toda la hoja */
-  .document-workspace {
+  body .document-workspace {
     position: static !important;
     display: block !important;
     width: 100% !important;
@@ -534,55 +547,119 @@ body {
     margin: 0 !important;
   }
 
-  .propuesta-print-area,
-  .evaluacion-print-area,
-  .guia-visual-print-area,
-  .document-sheet {
+  body .propuesta-print-area,
+  body .propuesta-print-area.border,
+  body .evaluacion-print-area,
+  body .guia-visual-print-area,
+  body .document-sheet {
     position: static !important;
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;
-    border: none !important;
+    border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #ffffff !important;
   }
 
-  /* 6. Estructura de secciones independientes (evita sobreposiciones) */
-  .propuesta-section {
+  /* 6. Estructura de secciones independientes */
+  body .propuesta-section {
     display: block !important;
     clear: both !important;
     width: 100% !important;
-    margin-bottom: 1.75rem !important;
+    height: auto !important;
+    margin-bottom: 1.25rem !important;
     overflow: visible !important;
     position: relative !important;
-
-    &::after {
-      content: "" !important;
-      display: table !important;
-      clear: both !important;
-    }
   }
 
-  .propuesta-section-prioridades {
+  body .propuesta-doc-header {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  .propuesta-section h5,
-  .propuesta-section h6,
-  .propuesta-section > .d-flex {
+  body .propuesta-section-header,
+  body .propuesta-section h5,
+  body .propuesta-section h6 {
     break-after: avoid !important;
     page-break-after: avoid !important;
   }
 
-  /* 7. Cuadrículas fijas y paginación limpia para Propuesta Conceptual y Evaluación Estética */
-  .propuesta-print-area .row,
-  .evaluacion-print-area .row {
+  /* 7. Cuadrículas limpias para Propuesta Conceptual */
+  body .propuesta-print-area .propuesta-summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin: 0 !important;
+
+    > * {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      float: none !important;
+    }
+  }
+
+  body .propuesta-print-area .propuesta-priority-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin: 0 !important;
+
+    > * {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      float: none !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+  }
+
+  /* Catálogo con flex-wrap para paginación limpia entre varias páginas */
+  body .propuesta-print-area .propuesta-catalog-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    margin: 0 !important;
+
+    > .propuesta-catalog-col {
+      flex: 0 0 calc(50% - 6px) !important;
+      width: calc(50% - 6px) !important;
+      max-width: calc(50% - 6px) !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      float: none !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+  }
+
+  body .propuesta-print-area .wf-catalog-img-wrap {
+    height: auto !important;
+    min-height: 110px !important;
+    max-height: 180px !important;
+    overflow: hidden !important;
+  }
+
+  body .propuesta-print-area .wf-catalog-img {
+    max-height: 165px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+
+  /* Cuadrículas para Evaluación Estética */
+  body .evaluacion-print-area .row {
     display: block !important;
     margin-left: -6px !important;
     margin-right: -6px !important;
@@ -596,26 +673,7 @@ body {
     }
   }
 
-  .propuesta-print-area .col-6.col-md-3 {
-    display: block !important;
-    float: left !important;
-    width: 25% !important;
-    padding-left: 6px !important;
-    padding-right: 6px !important;
-    box-sizing: border-box !important;
-  }
-
-  .propuesta-print-area .col-12.col-md-4 {
-    display: block !important;
-    float: left !important;
-    width: 33.333333% !important;
-    padding-left: 6px !important;
-    padding-right: 6px !important;
-    box-sizing: border-box !important;
-  }
-
-  .propuesta-print-area .col-12.col-md-6,
-  .evaluacion-print-area .col-12.col-md-6 {
+  body .evaluacion-print-area .col-12.col-md-6 {
     display: block !important;
     float: left !important;
     width: 50% !important;
@@ -627,23 +685,23 @@ body {
     page-break-inside: avoid !important;
   }
 
-  .propuesta-print-area .card,
-  .evaluacion-print-area .list-group-item,
-  .evaluacion-print-area .p-3.border {
+  body .propuesta-print-area .card,
+  body .evaluacion-print-area .list-group-item,
+  body .evaluacion-print-area .p-3.border {
     height: auto !important;
-    min-height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  .evaluacion-print-area h6 {
+  body .evaluacion-print-area h6 {
     break-after: avoid !important;
     page-break-after: avoid !important;
   }
 
-  .evaluacion-print-area .list-group {
+  body .evaluacion-print-area .list-group {
     overflow: visible !important;
   }
 
@@ -654,14 +712,14 @@ body {
   }
 
   /* 8. Control de saltos de página */
-  .tree-node-card,
-  .tree-root-box,
-  .propuesta-print-area .border-bottom {
+  body .tree-node-card,
+  body .tree-root-box,
+  body .wf-catalog-card {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  .propuesta-print-area img {
+  body .propuesta-print-area img {
     max-width: 100% !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;

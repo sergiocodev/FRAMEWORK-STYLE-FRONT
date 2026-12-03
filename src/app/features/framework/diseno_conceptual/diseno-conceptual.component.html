@@ -21,21 +21,22 @@
 <div class="diseno-container min-vh-100 bg-light d-flex flex-column" style="background-color: #F8FAFC !important;">
 
   <!-- Header Stepper de Fases y Requisitos de Fase 1 + Propuesta Conceptual -->
-  <app-diseno-header [project]="project" [phases]="phases" [isCompleting]="isCompleting"
+  <app-diseno-header class="no-print" [project]="project" [phases]="phases" [isCompleting]="isCompleting"
     (openPropuesta)="openPropuestaConceptualModal()" (completePhase)="completePhase()">
   </app-diseno-header>
 
   <!-- WORKSPACE PRINCIPAL -->
-  <div class="container-fluid py-3 flex-grow-1 d-flex flex-column no-print">
+  <div class="container-fluid pt-0 pb-3 flex-grow-1 d-flex flex-column no-print">
 
     <!-- BARRA DE CONTROL Y FILTROS DE ARQUITECTURA (UNIFICADA) -->
-    <div class="bg-white rounded-4 shadow-sm border p-3 mb-3">
-      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+    <div class="bg-white rounded-4 shadow-sm border p-2 px-3 mb-3">
+      <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap flex-xl-nowrap">
 
         <!-- Filtros de Clasificación de Arquitectura (Sin duplicidad de conteos) -->
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-1 flex-wrap">
           <!-- Todos -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'todos' ? 'btn-primary text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             (click)="setTypeFilter('todos')">
             <span>Todos</span>
@@ -46,7 +47,8 @@
           </button>
 
           <!-- Pantallas -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'pantalla' ? 'btn-primary text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             (click)="setTypeFilter('pantalla')">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -62,7 +64,8 @@
           </button>
 
           <!-- Módulos -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'modulo' ? 'text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             [style.backgroundColor]="selectedTypeFilter === 'modulo' ? '#6366f1' : ''"
             (click)="setTypeFilter('modulo')">
@@ -80,7 +83,8 @@
           </button>
 
           <!-- Componentes -->
-          <button class="btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 fw-medium transition-all"
+          <button class="btn btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 fw-medium transition-all"
+            style="font-size: 0.76rem;"
             [ngClass]="selectedTypeFilter === 'componente' ? 'text-white shadow-xs' : 'bg-light border text-secondary hover-bg-light'"
             [style.backgroundColor]="selectedTypeFilter === 'componente' ? '#8b5cf6' : ''"
             (click)="setTypeFilter('componente')">
@@ -97,31 +101,31 @@
           </button>
 
           <!-- Badge Wireframes -->
-          <div class="stat-pill bg-light border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs ms-1"
-            title="Wireframes en baja fidelidad cargados">
+          <div class="stat-pill bg-light border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs"
+            title="Wireframes cargados">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <span class="text-secondary small fw-medium" style="font-size: 0.75rem;">Wireframes:</span>
-            <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.7rem;">{{ wireframesAttachedCount
+            <span class="text-secondary small fw-medium" style="font-size: 0.73rem;">Wireframes:</span>
+            <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.68rem;">{{ wireframesAttachedCount
               }}/{{ totalElementsCount }}</span>
           </div>
 
           <!-- Badge Evaluados -->
           @if (wireframesAttachedCount > 0) {
-          <div class="stat-pill border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs ms-1"
+          <div class="stat-pill border px-2 py-1 rounded-pill d-flex align-items-center gap-1 shadow-xs"
             [ngClass]="evaluatedWireframesCount === wireframesAttachedCount ? 'bg-success bg-opacity-10 border-success border-opacity-25' : 'bg-light'"
             title="Wireframes con evaluación estética realizada">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
-            <span class="text-secondary small fw-medium" style="font-size: 0.75rem;">Evaluados:</span>
+            <span class="text-secondary small fw-medium" style="font-size: 0.73rem;">Evaluados:</span>
             <span class="badge rounded-pill text-white"
               [ngClass]="evaluatedWireframesCount === wireframesAttachedCount ? 'bg-success' : 'bg-secondary'"
-              style="font-size: 0.7rem;">
+              style="font-size: 0.68rem;">
               {{ evaluatedWireframesCount }}/{{ wireframesAttachedCount }}
             </span>
           </div>
@@ -129,20 +133,21 @@
         </div>
 
         <!-- Búsqueda y Filtro de Pantalla Contenedora -->
-        <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-center" style="max-width: 420px;">
-          <div class="position-relative flex-grow-1">
+        <div class="d-flex align-items-center gap-1 flex-grow-1 justify-content-end" style="min-width: 190px; max-width: 280px;">
+          <div class="position-relative flex-grow-1" style="min-width: 110px;">
             <svg class="position-absolute text-secondary"
-              style="top: 50%; transform: translateY(-50%); left: 12px; pointer-events: none;" width="15" height="15"
+              style="top: 50%; transform: translateY(-50%); left: 10px; pointer-events: none;" width="14" height="14"
               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <input type="text" class="form-control form-control-sm bg-light border-0 rounded-3"
-              style="padding-left: 2.3rem !important;" placeholder="Buscar interfaz o componente..."
+              style="padding-left: 2rem !important; font-size: 0.78rem;" placeholder="Buscar..."
               [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()">
           </div>
-          <select class="form-select form-select-sm bg-light border-0 rounded-3 w-auto"
+          <select class="form-select form-select-sm bg-light border-0 rounded-3 text-truncate"
+            style="max-width: 140px; font-size: 0.78rem;"
             [(ngModel)]="selectedParentScreenFilter" (ngModelChange)="onParentScreenFilterChange($event)"
             title="Filtrar por pantalla contenedora">
             <option value="todos">Todas las Pantallas</option>
@@ -153,13 +158,14 @@
         </div>
 
         <!-- Acciones: Nuevo Elemento y Switch Vista -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
           <!-- Botón Crear Nuevo Elemento -->
           <button
-            class="btn btn-primary btn-sm d-flex align-items-center gap-2 rounded-3 px-3 py-2 fw-bold shadow-sm hover-scale"
+            class="btn btn-primary btn-sm d-flex align-items-center gap-1 rounded-3 px-2.5 py-1 fw-bold shadow-xs hover-scale text-nowrap"
+            style="font-size: 0.78rem; height: 32px;"
             (click)="openCreateScreenModal('alta', 'pantalla')"
             title="Crear una nueva pantalla, módulo o componente reusable">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
               stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -313,9 +319,21 @@
 
                 <!-- Nombre y Descripción -->
                 <h6 class="fw-bold text-dark mb-1">{{ nodo.nombre }}</h6>
-                <p class="small text-secondary mb-3 lh-sm" style="font-size: 0.78rem;">
-                  {{ nodo.descripcion || 'Sin descripción añadida.' }}
-                </p>
+                <div class="mb-3">
+                  <p class="small text-secondary mb-0 lh-sm"
+                    [class.line-clamp-3]="!isCardExpanded(nodo.id)"
+                    style="font-size: 0.78rem;">
+                    {{ nodo.descripcion || 'Sin descripción añadida.' }}
+                  </p>
+                  @if ((nodo.descripcion?.length || 0) > 130) {
+                  <button type="button"
+                    class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                    style="font-size: 0.72rem;"
+                    (click)="toggleCardDescription(nodo.id, $event)">
+                    {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                  }
+                </div>
 
                 <!-- SECCIÓN DE WIREFRAME ASOCIADO -->
                 @let wf = getWireframeForNode(nodo.id);
@@ -376,8 +394,17 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
+                  <label class="btn btn-light btn-sm text-primary border rounded-circle p-1 mb-0 cursor-pointer"
+                    title="Cambiar imagen del wireframe" (click)="$event.stopPropagation()">
+                    <input type="file" (change)="uploadWireframeForNode($event, nodo)" accept="image/*" style="display: none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </label>
                   <button class="btn btn-light btn-sm text-danger border rounded-circle p-1"
                     title="Eliminar este wireframe" (click)="deleteWireframe(wf.id, $event)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -553,9 +580,21 @@
 
                 <!-- Nombre y Descripción -->
                 <h6 class="fw-bold text-dark mb-1">{{ nodo.nombre }}</h6>
-                <p class="small text-secondary mb-3 lh-sm" style="font-size: 0.78rem;">
-                  {{ nodo.descripcion || 'Sin descripción añadida.' }}
-                </p>
+                <div class="mb-3">
+                  <p class="small text-secondary mb-0 lh-sm"
+                    [class.line-clamp-3]="!isCardExpanded(nodo.id)"
+                    style="font-size: 0.78rem;">
+                    {{ nodo.descripcion || 'Sin descripción añadida.' }}
+                  </p>
+                  @if ((nodo.descripcion?.length || 0) > 130) {
+                  <button type="button"
+                    class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                    style="font-size: 0.72rem;"
+                    (click)="toggleCardDescription(nodo.id, $event)">
+                    {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                  }
+                </div>
 
                 <!-- SECCIÓN DE WIREFRAME ASOCIADO -->
                 @let wf = getWireframeForNode(nodo.id);
@@ -614,8 +653,17 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
+                  <label class="btn btn-light btn-sm text-primary border rounded-circle p-1 mb-0 cursor-pointer"
+                    title="Cambiar imagen del wireframe" (click)="$event.stopPropagation()">
+                    <input type="file" (change)="uploadWireframeForNode($event, nodo)" accept="image/*" style="display: none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </label>
                   <button class="btn btn-light btn-sm text-danger border rounded-circle p-1"
                     title="Eliminar este wireframe" (click)="deleteWireframe(wf.id, $event)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -789,9 +837,21 @@
 
                 <!-- Nombre y Descripción -->
                 <h6 class="fw-bold text-dark mb-1">{{ nodo.nombre }}</h6>
-                <p class="small text-secondary mb-3 lh-sm" style="font-size: 0.78rem;">
-                  {{ nodo.descripcion || 'Sin descripción añadida.' }}
-                </p>
+                <div class="mb-3">
+                  <p class="small text-secondary mb-0 lh-sm"
+                    [class.line-clamp-3]="!isCardExpanded(nodo.id)"
+                    style="font-size: 0.78rem;">
+                    {{ nodo.descripcion || 'Sin descripción añadida.' }}
+                  </p>
+                  @if ((nodo.descripcion?.length || 0) > 130) {
+                  <button type="button"
+                    class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                    style="font-size: 0.72rem;"
+                    (click)="toggleCardDescription(nodo.id, $event)">
+                    {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                  }
+                </div>
 
                 <!-- SECCIÓN DE WIREFRAME ASOCIADO -->
                 @let wf = getWireframeForNode(nodo.id);
@@ -850,8 +910,17 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
+                  <label class="btn btn-light btn-sm text-primary border rounded-circle p-1 mb-0 cursor-pointer"
+                    title="Cambiar imagen del wireframe" (click)="$event.stopPropagation()">
+                    <input type="file" (change)="uploadWireframeForNode($event, nodo)" accept="image/*" style="display: none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </label>
                   <button class="btn btn-light btn-sm text-danger border rounded-circle p-1"
                     title="Eliminar este wireframe" (click)="deleteWireframe(wf.id, $event)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -937,7 +1006,17 @@
             <tr>
               <td>
                 <div class="fw-bold text-dark">{{ nodo.nombre }}</div>
-                <div class="small text-secondary">{{ nodo.descripcion || 'Sin descripción' }}</div>
+                <div class="small text-secondary" [class.line-clamp-3]="!isCardExpanded(nodo.id)">
+                  {{ nodo.descripcion || 'Sin descripción' }}
+                </div>
+                @if ((nodo.descripcion?.length || 0) > 130) {
+                <button type="button"
+                  class="btn btn-link p-0 text-primary fw-medium text-decoration-none mt-1"
+                  style="font-size: 0.72rem;"
+                  (click)="toggleCardDescription(nodo.id, $event)">
+                  {{ isCardExpanded(nodo.id) ? 'Ver menos' : 'Ver más' }}
+                </button>
+                }
               </td>
               <td>
                 @if ((nodo.tipo || 'pantalla') === 'pantalla') {
@@ -1016,7 +1095,7 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Validar Estética' }}</span>
+                    <span>{{ isWireframeEvaluated(wf.id) ? 'Ver Evaluación' : 'Evaluar Estética' }}</span>
                   </button>
                   }
                   <button class="btn btn-sm btn-light border rounded-pill px-2"
@@ -1248,10 +1327,22 @@
               </div>
               }
 
-              <a [href]="inspectingWireframe?.base64Data" target="_blank"
-                class="text-primary fw-medium text-decoration-none text-nowrap">
-                Abrir en tamaño completo &nearr;
-              </a>
+              <div class="d-flex align-items-center gap-3">
+                <label class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 mb-0 cursor-pointer"
+                  style="font-size: 0.72rem;" title="Subir otra imagen para reemplazar este wireframe">
+                  <input type="file" (change)="uploadWireframeForNode($event, inspectingNode)" accept="image/*" style="display: none;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Cambiar imagen</span>
+                </label>
+                <a [href]="inspectingWireframe?.base64Data" target="_blank"
+                  class="text-primary fw-medium text-decoration-none text-nowrap">
+                  Abrir en tamaño completo &nearr;
+                </a>
+              </div>
             </div>
             } @else {
             <div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center text-center p-4">
@@ -1422,9 +1513,24 @@
 
             <!-- TAB 2: REQUISITOS PROVENIENTES DE FASE 1 -->
             @if (activeInspectorTab === 'functional') {
-            <p class="small text-secondary mb-3">
-              Revisa que el diseño conceptual cumpla con los requerimientos derivados de la investigación (Fase 1):
-            </p>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <p class="small text-secondary mb-0">
+                Comprueba que tu boceto de cajas grises tenga reservado el espacio para cada parte de la Fase 1 (sin colores ni textos finales):
+              </p>
+              <button type="button"
+                class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 text-nowrap flex-shrink-0 d-inline-flex align-items-center gap-1"
+                style="font-size: 0.72rem;"
+                (click)="regenerateProjectChecklist()"
+                [disabled]="isRegeneratingChecklist"
+                title="Generar nuevamente preguntas simples basadas en la Fase 1">
+                @if (isRegeneratingChecklist) {
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                <span>Actualizando...</span>
+                } @else {
+                <span>↻ Actualizar lista</span>
+                }
+              </button>
+            </div>
 
             <div class="d-flex flex-column gap-2 mb-4">
               @for (item of projectChecklist; track item.id) {
@@ -2077,65 +2183,67 @@
           <div class="propuesta-print-area bg-white p-3 p-md-4 rounded-4 border shadow-sm mx-auto"
             style="max-width: 980px;">
 
-            <!-- Encabezado del Documento -->
-            <div class="border-bottom pb-3 mb-3">
+            <!-- Encabezado del Documento (visible también al guardar en PDF) -->
+            <div class="propuesta-doc-header border-bottom pb-3 mb-4">
               <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                 <div>
-                  <span
-                    class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1 mb-1 fw-bold"
-                    style="font-size: 0.7rem;">
-                    FASE 2: DISEÑO CONCEPTUAL
-                  </span>
-                  <h3 class="fw-bold text-dark mb-1">{{ project.title || 'Proyecto sin título' }}</h3>
-                  <div class="text-secondary small" style="font-size: 0.75rem;">
+                  <h2 class="fw-bold text-primary mb-1" style="font-size: 1.5rem; letter-spacing: -0.01em;">
+                    Propuesta Conceptual
+                  </h2>
+                  <h3 class="fw-bold text-dark mb-1" style="font-size: 1.25rem;">
+                    {{ project.title || 'Proyecto sin título' }}
+                  </h3>
+                  <div class="text-secondary" style="font-size: 0.85rem;">
                     <strong>Cliente:</strong> {{ project.client || 'Cliente Interno' }} · <strong>Plataforma:</strong>
                     {{ project.type || 'Web / Móvil' }} · <strong>Estado:</strong> {{ formattedStatus }}
                   </div>
                 </div>
                 <div class="text-end">
-
-                  <div class="fw-bold text-dark small mt-1">Arquitectura &amp; Wireframes</div>
+                  <div class="fw-bold text-dark" style="font-size: 0.9rem;">Arquitectura &amp; Wireframes</div>
+                  <div class="text-muted" style="font-size: 0.8rem;">{{ today | date:'mediumDate' }}</div>
                 </div>
               </div>
             </div>
 
             <!-- 1. Resumen de la Arquitectura (Conciso y Claro) -->
             <div class="propuesta-section mb-4">
-              <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
-                  <line x1="18" y1="20" x2="18" y2="10"></line>
-                  <line x1="12" y1="20" x2="12" y2="4"></line>
-                  <line x1="6" y1="20" x2="6" y2="14"></line>
-                </svg>
-                <span>1. Resumen de la Arquitectura</span>
-              </h6>
-              <div class="row g-2 text-center">
+              <div class="propuesta-section-header d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style="font-size: 1rem;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                  </svg>
+                  <span>1. Resumen de la Arquitectura</span>
+                </h6>
+              </div>
+              <div class="propuesta-summary-grid row g-2 text-center">
                 <div class="col-6 col-md-3">
-                  <div class="p-2 bg-light rounded-3 border">
-                    <div class="fs-5 fw-bold text-primary">{{ totalScreensCount }}</div>
-                    <div class="small fw-semibold text-dark" style="font-size: 0.75rem;">Pantallas (Vistas)</div>
-                    <div class="text-muted" style="font-size: 0.65rem;">Vistas principales</div>
+                  <div class="p-2 p-md-3 bg-light rounded-3 border h-100">
+                    <div class="fs-4 fw-bold text-primary">{{ totalScreensCount }}</div>
+                    <div class="fw-semibold text-dark" style="font-size: 0.85rem;">Pantallas (Vistas)</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Vistas principales</div>
                   </div>
                 </div>
                 <div class="col-6 col-md-3">
-                  <div class="p-2 bg-light rounded-3 border">
-                    <div class="fs-5 fw-bold text-indigo">{{ totalModulesCount }}</div>
-                    <div class="small fw-semibold text-dark" style="font-size: 0.75rem;">Módulos Funcionales</div>
-                    <div class="text-muted" style="font-size: 0.65rem;">Secciones internas</div>
+                  <div class="p-2 p-md-3 bg-light rounded-3 border h-100">
+                    <div class="fs-4 fw-bold text-indigo">{{ totalModulesCount }}</div>
+                    <div class="fw-semibold text-dark" style="font-size: 0.85rem;">Módulos Funcionales</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Secciones internas</div>
                   </div>
                 </div>
                 <div class="col-6 col-md-3">
-                  <div class="p-2 bg-light rounded-3 border">
-                    <div class="fs-5 fw-bold text-purple">{{ totalComponentsCount }}</div>
-                    <div class="small fw-semibold text-dark" style="font-size: 0.75rem;">Componentes UI</div>
-                    <div class="text-muted" style="font-size: 0.65rem;">Elementos reusables</div>
+                  <div class="p-2 p-md-3 bg-light rounded-3 border h-100">
+                    <div class="fs-4 fw-bold text-purple">{{ totalComponentsCount }}</div>
+                    <div class="fw-semibold text-dark" style="font-size: 0.85rem;">Componentes UI</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Elementos reusables</div>
                   </div>
                 </div>
                 <div class="col-6 col-md-3">
-                  <div class="p-2 bg-light rounded-3 border">
-                    <div class="fs-5 fw-bold text-success">{{ wireframesAttachedCount }}/{{ totalElementsCount }}</div>
-                    <div class="small fw-semibold text-dark" style="font-size: 0.75rem;">Wireframes Adjuntos</div>
-                    <div class="text-muted" style="font-size: 0.65rem;">Baja fidelidad lista</div>
+                  <div class="p-2 p-md-3 bg-light rounded-3 border h-100">
+                    <div class="fs-4 fw-bold text-success">{{ wireframesAttachedCount }}/{{ totalElementsCount }}</div>
+                    <div class="fw-semibold text-dark" style="font-size: 0.85rem;">Wireframes Adjuntos</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Baja fidelidad lista</div>
                   </div>
                 </div>
               </div>
@@ -2143,16 +2251,16 @@
 
             <!-- 2. Diagrama de Árbol de la Arquitectura (Visual y Deductivo) -->
             <div class="propuesta-section mb-4">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+              <div class="propuesta-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style="font-size: 1rem;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
                     <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
                     <polyline points="2 17 12 22 22 17"></polyline>
                     <polyline points="2 12 12 17 22 12"></polyline>
                   </svg>
                   <span>2. Diagrama de Árbol de la Arquitectura</span>
                 </h6>
-                <span class="text-muted small" style="font-size: 0.7rem;">Estructura: Sistema &gt; Pantallas &gt;
+                <span class="text-muted" style="font-size: 0.82rem;">Estructura: Sistema &gt; Pantallas &gt;
                   Módulos y Componentes</span>
               </div>
 
@@ -2160,18 +2268,18 @@
               <div class="tree-container bg-light bg-opacity-50 p-3 rounded-3 border">
 
                 <!-- Nodo Raíz: Sistema Digital -->
-                <div class="tree-root-box mb-2">
+                <div class="tree-root-box mb-3">
                   <div
-                    class="bg-primary text-white p-1 px-2 rounded-2 d-flex align-items-center justify-content-center">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    class="bg-primary text-white p-2 rounded-2 d-flex align-items-center justify-content-center">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                       <line x1="8" y1="21" x2="16" y2="21"></line>
                       <line x1="12" y1="17" x2="12" y2="21"></line>
                     </svg>
                   </div>
                   <div>
-                    <div class="fw-bold text-dark small">{{ project.title || 'Sistema Digital' }}</div>
-                    <div class="text-secondary" style="font-size: 0.68rem;">
+                    <div class="fw-bold text-dark" style="font-size: 0.95rem;">{{ project.title || 'Sistema Digital' }}</div>
+                    <div class="text-secondary" style="font-size: 0.82rem;">
                       Raíz del Sistema · {{ project.type || 'Web / Móvil' }} · {{ totalElementsCount }} elementos
                       clasificados
                     </div>
@@ -2181,8 +2289,8 @@
                 <!-- Rama de Pantallas -->
                 <div class="tree-branch-wrapper">
                   <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-primary text-white rounded-pill px-2 py-0 small fw-bold"
-                      style="font-size: 0.7rem;">
+                    <span class="badge bg-primary text-white rounded-pill px-2 py-1 fw-bold"
+                      style="font-size: 0.78rem;">
                       PANTALLAS (Vistas Principales: {{ totalScreensCount }})
                     </span>
                   </div>
@@ -2194,13 +2302,13 @@
 
                   <div class="tree-node-card">
                     <!-- Nodo de Pantalla -->
-                    <div class="tree-node-pill">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                    <div class="tree-node-pill flex-wrap">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
                         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                         <line x1="8" y1="21" x2="16" y2="21"></line>
                         <line x1="12" y1="17" x2="12" y2="21"></line>
                       </svg>
-                      <span class="fw-bold text-dark small" style="font-size: 0.75rem;">{{ screen.nombre }}</span>
+                      <span class="fw-bold text-dark" style="font-size: 0.88rem;">{{ screen.nombre }}</span>
 
                       <!-- Badge de Prioridad -->
                       <span class="badge rounded-pill" [ngClass]="{
@@ -2208,7 +2316,7 @@
                                     'bg-warning text-dark': screen.prioridad === 'media',
                                     'bg-success text-white': screen.prioridad === 'baja',
                                     'bg-secondary text-white': !screen.prioridad
-                                  }" style="font-size: 0.62rem;">
+                                  }" style="font-size: 0.74rem;">
                         {{ (screen.prioridad || 'Sin definir') | uppercase }}
                       </span>
 
@@ -2216,8 +2324,8 @@
                       @if (wf) {
                       <span
                         class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill d-inline-flex align-items-center gap-1"
-                        style="font-size: 0.62rem;">
-                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        style="font-size: 0.74rem;">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                           stroke-width="2.5">
                           <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
@@ -2233,8 +2341,8 @@
                       <div class="tree-sub-card">
                         <span
                           class="badge bg-white text-indigo border border-indigo-subtle rounded-2 px-2 py-1 shadow-xs d-inline-flex align-items-center gap-1"
-                          style="font-size: 0.7rem;">
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          style="font-size: 0.8rem;">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -2250,8 +2358,8 @@
                       <div class="tree-sub-card">
                         <span
                           class="badge bg-white text-purple border border-purple-subtle rounded-2 px-2 py-1 shadow-xs d-inline-flex align-items-center gap-1"
-                          style="font-size: 0.7rem;">
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          style="font-size: 0.8rem;">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
                             <polyline points="2 17 12 22 22 17"></polyline>
@@ -2271,22 +2379,22 @@
                 @if (globalComponents.length > 0) {
                 <div class="tree-branch-wrapper mt-2">
                   <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-purple text-white rounded-pill px-2 py-0 small fw-bold"
-                      style="font-size: 0.7rem;">
+                    <span class="badge bg-purple text-white rounded-pill px-2 py-1 fw-bold"
+                      style="font-size: 0.78rem;">
                       COMPONENTES GLOBALES / UI KIT REUSABLE ({{ globalComponents.length }})
                     </span>
                   </div>
                   <div class="d-flex flex-wrap gap-2">
                     @for (gc of globalComponents; track gc.id) {
                     <div class="tree-node-pill py-1">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7e22ce" stroke-width="2">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7e22ce" stroke-width="2">
                         <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
                         <polyline points="2 17 12 22 22 17"></polyline>
                         <polyline points="2 12 12 17 22 12"></polyline>
                       </svg>
-                      <span class="fw-medium text-dark" style="font-size: 0.72rem;">{{ gc.nombre }}</span>
+                      <span class="fw-medium text-dark" style="font-size: 0.82rem;">{{ gc.nombre }}</span>
                       <span class="badge bg-purple-subtle text-purple border border-purple-subtle rounded-pill"
-                        style="font-size: 0.6rem;">Global</span>
+                        style="font-size: 0.72rem;">Global</span>
                     </div>
                     }
                   </div>
@@ -2298,46 +2406,46 @@
 
             <!-- 3. Matriz de Prioridades y Alcance (Roadmap MVP) -->
             <div class="propuesta-section propuesta-section-prioridades mb-4">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+              <div class="propuesta-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style="font-size: 1rem;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span>3. Matriz de Prioridades y Alcance (Roadmap MVP)</span>
                 </h6>
-                <span class="text-muted small" style="font-size: 0.7rem;">Planificación de lanzamiento</span>
+                <span class="text-muted" style="font-size: 0.82rem;">Planificación de lanzamiento</span>
               </div>
 
-              <div class="row g-2">
+              <div class="propuesta-priority-grid row g-2">
                 <!-- Alta Prioridad (MVP) -->
                 <div class="col-12 col-md-4">
                   <div
-                    class="card border border-danger border-opacity-25 rounded-3 bg-danger bg-opacity-10 p-2 shadow-xs">
+                    class="card h-100 border border-danger border-opacity-25 rounded-3 bg-danger bg-opacity-10 p-2 p-md-3 shadow-xs">
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                      <span class="badge bg-danger text-white rounded-pill px-2 py-0 small fw-bold"
-                        style="font-size: 0.68rem;">
+                      <span class="badge bg-danger text-white rounded-pill px-2 py-1 fw-bold"
+                        style="font-size: 0.78rem;">
                         Alta Prioridad (MVP)
                       </span>
-                      <span class="fw-bold text-danger small">{{ highPriorityNodos.length }}</span>
+                      <span class="fw-bold text-danger" style="font-size: 0.95rem;">{{ highPriorityNodos.length }}</span>
                     </div>
-                    <p class="text-secondary mb-2" style="font-size: 0.66rem;">Vistas críticas e indispensables para el
+                    <p class="text-secondary mb-2" style="font-size: 0.8rem;">Vistas críticas e indispensables para el
                       lanzamiento.</p>
-                    <div class="d-flex flex-column gap-1">
+                    <div class="d-flex flex-column gap-2">
                       @for (item of highPriorityNodos; track item.id) {
                       @let wf = getWireframeForNode(item.id);
-                      <div class="bg-white rounded-2 p-1 px-2 border d-flex align-items-center justify-content-between">
-                        <span class="fw-medium text-dark text-truncate" style="font-size: 0.72rem;">{{ item.nombre
-                          }}</span>
+                      <div class="bg-white rounded-2 p-2 border d-flex align-items-start justify-content-between gap-2">
+                        <span class="fw-medium text-dark"
+                          style="font-size: 0.84rem; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word;">{{ item.nombre }}</span>
                         @if (wf) {
                         <span
-                          class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill"
-                          style="font-size: 0.6rem;">Wireframe</span>
+                          class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill flex-shrink-0"
+                          style="font-size: 0.72rem;">Wireframe</span>
                         }
                       </div>
                       }
                       @if (highPriorityNodos.length === 0) {
-                      <div class="text-muted small text-center py-1" style="font-size: 0.68rem;">Sin elementos</div>
+                      <div class="text-muted text-center py-2" style="font-size: 0.8rem;">Sin elementos</div>
                       }
                     </div>
                   </div>
@@ -2346,31 +2454,31 @@
                 <!-- Media Prioridad -->
                 <div class="col-12 col-md-4">
                   <div
-                    class="card border border-warning border-opacity-25 rounded-3 bg-warning bg-opacity-10 p-2 shadow-xs">
+                    class="card h-100 border border-warning border-opacity-25 rounded-3 bg-warning bg-opacity-10 p-2 p-md-3 shadow-xs">
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                      <span class="badge bg-warning text-dark rounded-pill px-2 py-0 small fw-bold"
-                        style="font-size: 0.68rem;">
+                      <span class="badge bg-warning text-dark rounded-pill px-2 py-1 fw-bold"
+                        style="font-size: 0.78rem;">
                         Media Prioridad
                       </span>
-                      <span class="fw-bold text-warning-emphasis small">{{ mediumPriorityNodos.length }}</span>
+                      <span class="fw-bold text-warning-emphasis" style="font-size: 0.95rem;">{{ mediumPriorityNodos.length }}</span>
                     </div>
-                    <p class="text-secondary mb-2" style="font-size: 0.66rem;">Flujos secundarios de cuenta, soporte y
+                    <p class="text-secondary mb-2" style="font-size: 0.8rem;">Flujos secundarios de cuenta, soporte y
                       navegación.</p>
-                    <div class="d-flex flex-column gap-1">
+                    <div class="d-flex flex-column gap-2">
                       @for (item of mediumPriorityNodos; track item.id) {
                       @let wf = getWireframeForNode(item.id);
-                      <div class="bg-white rounded-2 p-1 px-2 border d-flex align-items-center justify-content-between">
-                        <span class="fw-medium text-dark text-truncate" style="font-size: 0.72rem;">{{ item.nombre
-                          }}</span>
+                      <div class="bg-white rounded-2 p-2 border d-flex align-items-start justify-content-between gap-2">
+                        <span class="fw-medium text-dark"
+                          style="font-size: 0.84rem; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word;">{{ item.nombre }}</span>
                         @if (wf) {
                         <span
-                          class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill"
-                          style="font-size: 0.6rem;">Wireframe</span>
+                          class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill flex-shrink-0"
+                          style="font-size: 0.72rem;">Wireframe</span>
                         }
                       </div>
                       }
                       @if (mediumPriorityNodos.length === 0) {
-                      <div class="text-muted small text-center py-1" style="font-size: 0.68rem;">Sin elementos</div>
+                      <div class="text-muted text-center py-2" style="font-size: 0.8rem;">Sin elementos</div>
                       }
                     </div>
                   </div>
@@ -2379,31 +2487,31 @@
                 <!-- Baja Prioridad -->
                 <div class="col-12 col-md-4">
                   <div
-                    class="card border border-success border-opacity-25 rounded-3 bg-success bg-opacity-10 p-2 shadow-xs">
+                    class="card h-100 border border-success border-opacity-25 rounded-3 bg-success bg-opacity-10 p-2 p-md-3 shadow-xs">
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                      <span class="badge bg-success text-white rounded-pill px-2 py-0 small fw-bold"
-                        style="font-size: 0.68rem;">
+                      <span class="badge bg-success text-white rounded-pill px-2 py-1 fw-bold"
+                        style="font-size: 0.78rem;">
                         Baja Prioridad
                       </span>
-                      <span class="fw-bold text-success small">{{ lowPriorityNodos.length }}</span>
+                      <span class="fw-bold text-success" style="font-size: 0.95rem;">{{ lowPriorityNodos.length }}</span>
                     </div>
-                    <p class="text-secondary mb-2" style="font-size: 0.66rem;">Políticas, configuraciones avanzadas o
+                    <p class="text-secondary mb-2" style="font-size: 0.8rem;">Políticas, configuraciones avanzadas o
                       versión 2.0.</p>
-                    <div class="d-flex flex-column gap-1">
+                    <div class="d-flex flex-column gap-2">
                       @for (item of lowPriorityNodos; track item.id) {
                       @let wf = getWireframeForNode(item.id);
-                      <div class="bg-white rounded-2 p-1 px-2 border d-flex align-items-center justify-content-between">
-                        <span class="fw-medium text-dark text-truncate" style="font-size: 0.72rem;">{{ item.nombre
-                          }}</span>
+                      <div class="bg-white rounded-2 p-2 border d-flex align-items-start justify-content-between gap-2">
+                        <span class="fw-medium text-dark"
+                          style="font-size: 0.84rem; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word;">{{ item.nombre }}</span>
                         @if (wf) {
                         <span
-                          class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill"
-                          style="font-size: 0.6rem;">Wireframe</span>
+                          class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill flex-shrink-0"
+                          style="font-size: 0.72rem;">Wireframe</span>
                         }
                       </div>
                       }
                       @if (lowPriorityNodos.length === 0) {
-                      <div class="text-muted small text-center py-1" style="font-size: 0.68rem;">Sin elementos</div>
+                      <div class="text-muted text-center py-2" style="font-size: 0.8rem;">Sin elementos</div>
                       }
                     </div>
                   </div>
@@ -2411,31 +2519,30 @@
               </div>
             </div>
 
-            <!-- 4. Catálogo de Wireframes Propuestos (Compacto y Visual) -->
-            <div class="propuesta-section mb-4">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+            <!-- 4. Catálogo de Wireframes Propuestos -->
+            <div class="propuesta-section propuesta-section-catalogo mb-4">
+              <div class="propuesta-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style="font-size: 1rem;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                     <circle cx="8.5" cy="8.5" r="1.5"></circle>
                     <polyline points="21 15 16 10 5 21"></polyline>
                   </svg>
                   <span>4. Catálogo de Wireframes Propuestos</span>
                 </h6>
-                <span class="text-muted small" style="font-size: 0.7rem;">Baja fidelidad vinculada ({{
+                <span class="text-muted" style="font-size: 0.82rem;">Baja fidelidad vinculada ({{
                   wireframesAttachedCount }})</span>
               </div>
 
-              <div class="row g-2">
+              <div class="propuesta-catalog-grid row g-3">
                 @for (item of nodos; track item.id) {
                 @let wf = getWireframeForNode(item.id);
                 @if (wf) {
-                <div class="col-12 col-md-6">
-                  <div class="card h-100 border rounded-3 overflow-hidden shadow-xs hover-scale">
-                    <div class="bg-light p-2 text-center border-bottom d-flex align-items-center justify-content-center"
-                      style="height: 240px; background-color: #f8fafc !important;">
-                      <img [src]="wf.base64Data" class="img-fluid rounded border shadow-2xs"
-                        style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                @let wfScore = getWireframeProgress(wf.id);
+                <div class="col-12 col-md-6 propuesta-catalog-col">
+                  <div class="card wf-catalog-card h-100 border rounded-3 overflow-hidden shadow-xs hover-scale">
+                    <div class="wf-catalog-img-wrap bg-light p-2 text-center border-bottom d-flex align-items-center justify-content-center">
+                      <img [src]="wf.base64Data" class="img-fluid rounded border shadow-2xs wf-catalog-img">
                     </div>
                     <div class="card-body p-3">
                       <div class="d-flex align-items-center justify-content-between mb-2">
@@ -2443,22 +2550,53 @@
                                         'bg-primary-subtle text-primary border border-primary-subtle': (item.tipo || 'pantalla') === 'pantalla',
                                         'bg-indigo-subtle text-indigo border border-indigo-subtle': item.tipo === 'modulo',
                                         'bg-purple-subtle text-purple-emphasis border border-purple-subtle': item.tipo === 'componente'
-                                      }" style="font-size: 0.68rem;">
+                                      }" style="font-size: 0.76rem;">
                           {{ (item.tipo || 'pantalla') | uppercase }}
                         </span>
                         <span class="badge rounded-pill" [ngClass]="{
                                         'bg-danger text-white': item.prioridad === 'alta',
                                         'bg-warning text-dark': item.prioridad === 'media',
                                         'bg-success text-white': item.prioridad === 'baja'
-                                      }" style="font-size: 0.68rem;">
+                                      }" style="font-size: 0.76rem;">
                           {{ item.prioridad | titlecase }}
                         </span>
                       </div>
-                      <h6 class="fw-bold text-dark mb-1 fs-6">{{ item.nombre }}</h6>
-                      <div class="d-flex align-items-center justify-content-between text-muted"
-                        style="font-size: 0.72rem;">
+                      <h6 class="fw-bold text-dark mb-1" style="font-size: 0.98rem; line-height: 1.35;">{{ item.nombre }}</h6>
+                      <div class="d-flex align-items-center justify-content-between flex-wrap gap-1 text-muted mb-2"
+                        style="font-size: 0.82rem;">
                         <span>{{ wf.fileName || ('Wireframe #' + wf.id) }}</span>
-                        <span class="text-secondary small">{{ item.icono ? ('En: ' + item.icono) : '' }}</span>
+                        @if (item.icono) {
+                        <span class="text-secondary">En: {{ item.icono }}</span>
+                        }
+                      </div>
+
+                      <!-- Scores de Evaluación del Wireframe -->
+                      <div class="pt-2 border-top d-flex flex-wrap align-items-center gap-2">
+                        @if (wfScore.isEvaluated) {
+                          @if (wfScore.ngoPercent !== null) {
+                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1"
+                            style="font-size: 0.78rem;">
+                            Composición (OM): <strong>{{ wfScore.ngoPercent }}%</strong>
+                          </span>
+                          }
+                          @if (wfScore.multicriteriaPercent !== null) {
+                          <span class="badge bg-indigo-subtle text-indigo border border-indigo-subtle rounded-pill px-2 py-1"
+                            style="font-size: 0.78rem;">
+                            Multicriterio: <strong>{{ wfScore.multicriteriaPercent }}%</strong>
+                          </span>
+                          }
+                          @if (wfScore.completed > 0) {
+                          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1"
+                            style="font-size: 0.78rem;">
+                            Checklist: <strong>{{ wfScore.percent }}%</strong> ({{ wfScore.completed }}/{{ wfScore.total }})
+                          </span>
+                          }
+                        } @else {
+                          <span class="badge bg-light text-secondary border rounded-pill px-2 py-1"
+                            style="font-size: 0.76rem;">
+                            Pendiente de evaluación
+                          </span>
+                        }
                       </div>
                     </div>
                   </div>
@@ -2469,9 +2607,9 @@
             </div>
 
             <!-- Footer del Documento -->
-            <div class="border-top pt-2 mt-3 d-flex justify-content-between align-items-center text-muted small"
-              style="font-size: 0.7rem;">
-              <div>STYLE Framework · <strong>Fase 2: Diseño Conceptual</strong></div>
+            <div class="border-top pt-2 mt-3 d-flex justify-content-between align-items-center text-muted"
+              style="font-size: 0.8rem;">
+              <div>STYLE Framework · <strong>Propuesta Conceptual</strong></div>
               <div>{{ today | date:'mediumDate' }}</div>
             </div>
 

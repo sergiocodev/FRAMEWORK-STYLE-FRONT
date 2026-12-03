@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { Subject, forkJoin, of } from 'rxjs';
@@ -35,7 +35,8 @@ export type InvestigationSection = 'necesidad' | 'expectativas' | 'usuarios' | '
   templateUrl: './investigation.component.html',
   styleUrls: ['./investigation.component.scss']
 })
-export class InvestigationComponent implements OnInit {
+export class InvestigationComponent implements OnInit, OnDestroy {
+  private hasPendingAutoSave = false;
   private projectService = inject(ProjectService);
   private investigationService = inject(InvestigationService);
   private route = inject(ActivatedRoute);
@@ -285,7 +286,14 @@ export class InvestigationComponent implements OnInit {
 
   triggerAutoSave(): void {
     if (!this.isLoading) {
+      this.hasPendingAutoSave = true;
       this.saveSubject.next();
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.hasPendingAutoSave && this.currentProjectId && !this.isLoading) {
+      this.saveChanges();
     }
   }
 
@@ -313,6 +321,7 @@ export class InvestigationComponent implements OnInit {
   saveChanges(): void {
     if (!this.currentProjectId) return;
 
+    this.hasPendingAutoSave = false;
     this.isSaving = true;
     this.saveSuccess = false;
 
@@ -348,6 +357,10 @@ export class InvestigationComponent implements OnInit {
       this.activeSection = 'necesidad';
       setTimeout(() => this.validationError = null, 6000);
       return;
+    }
+
+    if (this.hasPendingAutoSave) {
+      this.saveChanges();
     }
 
     this.isCompleting = true;

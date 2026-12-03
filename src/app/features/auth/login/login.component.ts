@@ -26,6 +26,7 @@ export class LoginComponent {
 
   isLoading = false;
   errorMessage = '';
+  showPassword = false;
 
   onSubmit() {
     if (this.loginForm.invalid) {
