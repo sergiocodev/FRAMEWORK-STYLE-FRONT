@@ -52,8 +52,8 @@ export class DisenoVisualIconsComponent implements OnDestroy {
 
   // Metadatos de la librería seleccionada actualmente
   activeLibrary = computed<IconLibraryMetadata>(() => {
-    const libName = this.config()?.libreria_iconos || 'Lucide Icons';
-    return ICON_LIBRARIES[libName] || ICON_LIBRARIES['Lucide Icons'];
+    const libName = this.config()?.libreria_iconos || 'Bootstrap Icons';
+    return ICON_LIBRARIES[libName] || ICON_LIBRARIES['Bootstrap Icons'] || ICON_LIBRARIES['Lucide Icons'];
   });
 
   hasMoreIcons = computed(() => {
@@ -449,7 +449,14 @@ export class DisenoVisualIconsComponent implements OnDestroy {
   actualizarConfiguracion() {
     const currentConfig = this.config();
     if (currentConfig) {
-      this.disenoVisualService.actualizarConfig(currentConfig).subscribe({
+      const updated = {
+        ...currentConfig,
+        pasos_completados: {
+          ...(currentConfig.pasos_completados || {}),
+          icons: true
+        }
+      };
+      this.disenoVisualService.actualizarConfig(updated).subscribe({
         error: err => console.error('Error al actualizar configuración de diseño visual:', err)
       });
     }

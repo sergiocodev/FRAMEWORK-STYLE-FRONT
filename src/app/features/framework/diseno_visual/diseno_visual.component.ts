@@ -48,17 +48,11 @@ export class DisenoVisualComponent implements OnInit {
 
   // Dynamic progress across the 5 systems of Visual Design
   get completedSystemsCount(): number {
-    let count = 0;
-    if ((this.disenoVisualService.colores() || []).length > 0) count++;
-    if ((this.disenoVisualService.tipografias() || []).length > 0) count++;
-    if ((this.disenoVisualService.colores() || []).length >= 2) count++;
-    if (this.disenoVisualService.config()?.libreria_iconos) count++;
-    if (this.disenoVisualService.config()?.escala_espaciado_base) count++;
-    return count;
+    return this.disenoVisualService.completedStepsCount();
   }
 
   get totalProgressPercentage(): number {
-    return Math.round((this.completedSystemsCount / 5) * 100);
+    return this.disenoVisualService.progressPercentage();
   }
 
   ngOnInit() {

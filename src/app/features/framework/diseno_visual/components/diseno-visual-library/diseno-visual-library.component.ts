@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, Input, Output, EventEmitter, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DisenoVisualService } from '../../services/diseno-visual.service';
+import { DisenoVisualService, VisualDesignStep } from '../../services/diseno-visual.service';
 import { InvestigationService } from '../../../services/investigation.service';
 import { DisenoVisualColorsComponent } from './components/diseno-visual-colors/diseno-visual-colors.component';
 import { DisenoVisualTypographyComponent } from './components/diseno-visual-typography/diseno-visual-typography.component';
@@ -8,7 +8,7 @@ import { DisenoVisualWcagComponent } from './components/diseno-visual-wcag/disen
 import { DisenoVisualIconsComponent } from './components/diseno-visual-icons/diseno-visual-icons.component';
 import { DisenoVisualLayoutComponent } from './components/diseno-visual-layout/diseno-visual-layout.component';
 
-export type SystemTab = 'colors' | 'typography' | 'wcag' | 'icons' | 'layout';
+export type SystemTab = VisualDesignStep;
 
 export interface FlowStep {
   id: SystemTab;
@@ -82,33 +82,8 @@ export class DisenoVisualLibraryComponent implements OnInit {
     }
   ];
 
-  // Seguimiento de pasos completados manualmente o por datos existentes
-  completedSteps = signal<Record<SystemTab, boolean>>({
-    colors: false,
-    typography: false,
-    wcag: false,
-    icons: false,
-    layout: false
-  });
-
   isStepCompleted(tab: SystemTab): boolean {
-    if (this.completedSteps()[tab]) return true;
-
-    // Validación automática según datos existentes en el servicio
-    switch (tab) {
-      case 'colors':
-        return (this.disenoVisualService.colores() || []).length > 0;
-      case 'typography':
-        return (this.disenoVisualService.tipografias() || []).length > 0;
-      case 'wcag':
-        return this.completedSteps()['wcag'] || (this.disenoVisualService.colores() || []).length >= 2;
-      case 'icons':
-        return !!this.disenoVisualService.config()?.libreria_iconos;
-      case 'layout':
-        return !!this.disenoVisualService.config()?.escala_espaciado_base;
-      default:
-        return false;
-    }
+    return this.disenoVisualService.isStepCompleted(tab);
   }
 
   get currentStepIndex(): number {
@@ -130,11 +105,11 @@ export class DisenoVisualLibraryComponent implements OnInit {
   }
 
   get completedStepsCount(): number {
-    return this.steps.filter((s) => this.isStepCompleted(s.id)).length;
+    return this.disenoVisualService.completedStepsCount();
   }
 
   get progressPercentage(): number {
-    return Math.round((this.completedStepsCount / this.steps.length) * 100);
+    return this.disenoVisualService.progressPercentage();
   }
 
   ngOnInit(): void {
@@ -143,7 +118,9 @@ export class DisenoVisualLibraryComponent implements OnInit {
 
   cargarDatos(): void {
     if (this.proyectoId) {
-      this.disenoVisualService.cargarDisenoVisualCompleto(this.proyectoId).subscribe();
+      if (this.disenoVisualService.config()?.proyecto_id !== this.proyectoId) {
+        this.disenoVisualService.cargarDisenoVisualCompleto(this.proyectoId).subscribe();
+      }
       this.investigationService.getInforme(this.proyectoId).subscribe({
         next: (informe: any) => {
           if (informe && informe.identidad_marca) {
@@ -159,10 +136,7 @@ export class DisenoVisualLibraryComponent implements OnInit {
   }
 
   goToNextStep(): void {
-    this.completedSteps.update((curr) => ({
-      ...curr,
-      [this.activeTab]: true
-    }));
+    this.disenoVisualService.markStepCompleted(this.activeTab);
 
     if (this.nextStep) {
       this.activeTab = this.nextStep.id;
@@ -178,10 +152,7 @@ export class DisenoVisualLibraryComponent implements OnInit {
   }
 
   markFlowCompleted(): void {
-    this.completedSteps.update((curr) => ({
-      ...curr,
-      layout: true
-    }));
+    this.disenoVisualService.markStepCompleted('layout');
     this.complete.emit();
   }
 

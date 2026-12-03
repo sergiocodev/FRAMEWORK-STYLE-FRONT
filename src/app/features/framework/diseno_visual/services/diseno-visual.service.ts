@@ -1,8 +1,10 @@
-import { Injectable, signal, effect, inject, NgZone } from '@angular/core';
+import { Injectable, signal, computed, effect, inject, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { ensureGoogleFontsLoaded } from '../utils/typography-algorithms';
+
+export type VisualDesignStep = 'colors' | 'typography' | 'wcag' | 'icons' | 'layout';
 
 export interface DisenoVisualConfig {
   id?: number;
@@ -20,6 +22,7 @@ export interface DisenoVisualConfig {
   escala_ratio?: number;
   baseline_grid_step?: number;
   arquetipo?: string;
+  pasos_completados?: Partial<Record<VisualDesignStep, boolean>> | null;
 }
 
 export interface ColorItem {
@@ -287,7 +290,8 @@ export class DisenoVisualService {
             escala_espaciado_base: 8,
             radio_borde_base: 8,
             grid_columnas: 12,
-            grid_gutter: 16
+            grid_gutter: 16,
+            pasos_completados: {}
           };
           // Try to save it immediately
           if (!this.isLiveReceiver) {
@@ -410,6 +414,57 @@ export class DisenoVisualService {
   // ---- Material Design 3 (Material You / HCT) ----
   generarConMaterialYou(request: MaterialYouGenerateRequest): Observable<MaterialYouGenerateResponse> {
     return this.http.post<MaterialYouGenerateResponse>(`${this.apiUrl}/optimizador/material-you`, request);
+  }
+
+  // ---- Progreso y Pasos Completados ----
+  private readonly allSteps: VisualDesignStep[] = ['colors', 'typography', 'wcag', 'icons', 'layout'];
+
+  public completedStepsCount = computed<number>(() => {
+    return this.allSteps.filter(step => this.isStepCompleted(step)).length;
+  });
+
+  public progressPercentage = computed<number>(() => {
+    return Math.round((this.completedStepsCount() / this.allSteps.length) * 100);
+  });
+
+  isStepCompleted(step: VisualDesignStep): boolean {
+    if (this.config()?.pasos_completados?.[step]) {
+      return true;
+    }
+    switch (step) {
+      case 'colors':
+        return (this.colores() || []).length > 0;
+      case 'typography':
+        return (this.tipografias() || []).length > 0;
+      case 'icons':
+        return (this.iconos() || []).length > 0;
+      case 'wcag':
+      case 'layout':
+        return false;
+      default:
+        return false;
+    }
+  }
+
+  markStepCompleted(step: VisualDesignStep, persist: boolean = true): void {
+    const current = this.config();
+    if (!current) return;
+    if (current.pasos_completados?.[step]) return;
+
+    const updated: DisenoVisualConfig = {
+      ...current,
+      pasos_completados: {
+        ...(current.pasos_completados || {}),
+        [step]: true
+      }
+    };
+    this.config.set(updated);
+
+    if (persist && !this.isLiveReceiver) {
+      this.actualizarConfig(updated).subscribe({
+        error: err => console.error(`Error al persistir paso completado (${step}):`, err)
+      });
+    }
   }
 
   reemplazarColoresBatch(proyectoId: number, colores: ColorItem[]): Observable<ColorItem[]> {

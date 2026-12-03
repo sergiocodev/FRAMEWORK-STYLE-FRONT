@@ -148,7 +148,14 @@ export class DisenoVisualLayoutComponent {
   actualizarConfiguracion() {
     const currentConfig = this.config();
     if (currentConfig) {
-      this.disenoVisualService.actualizarConfig(currentConfig).subscribe();
+      const updated = {
+        ...currentConfig,
+        pasos_completados: {
+          ...(currentConfig.pasos_completados || {}),
+          layout: true
+        }
+      };
+      this.disenoVisualService.actualizarConfig(updated).subscribe();
     }
   }
 }
