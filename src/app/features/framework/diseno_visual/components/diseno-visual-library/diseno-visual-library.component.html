@@ -44,7 +44,12 @@
         <button type="button"
           class="step-flow-pill d-flex align-items-center gap-2 px-3 py-2 rounded-pill transition-all text-start"
           [class.active]="activeTab === step.id" [class.completed]="isStepCompleted(step.id) && activeTab !== step.id"
-          [class.pending]="!isStepCompleted(step.id) && activeTab !== step.id" (click)="setTab(step.id)">
+          [class.pending]="!isStepCompleted(step.id) && activeTab !== step.id"
+          [class.opacity-50]="!canAccessStep(step.id)"
+          [style.cursor]="canAccessStep(step.id) ? 'pointer' : 'not-allowed'"
+          [disabled]="!canAccessStep(step.id)"
+          [title]="canAccessStep(step.id) ? step.label : 'Completa el paso anterior para desbloquear'"
+          (click)="setTab(step.id)">
 
           <!-- Number / Check Circle Indicator -->
           <span class="step-indicator-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold">

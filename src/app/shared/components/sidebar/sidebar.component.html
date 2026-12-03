@@ -11,12 +11,18 @@
   <div class="sidebar-divider"></div>
 
   <!-- Navigation Content -->
-  <div class="sidebar-nav flex-grow-1 overflow-auto custom-scrollbar">
-    <div class="nav-section" *ngFor="let section of mainSections; let i = index">
+  <div class="sidebar-nav flex-grow-1 d-flex flex-column overflow-auto custom-scrollbar">
+    <div class="nav-section d-flex flex-column" [class.flex-grow-1]="i === mainSections.length - 1" *ngFor="let section of mainSections; let i = index">
       
-      <ul class="nav flex-column align-items-center">
+      <ul class="nav flex-column align-items-center" [class.flex-grow-1]="i === mainSections.length - 1" [class.justify-content-evenly]="i === mainSections.length - 1">
         <li class="nav-item w-100 d-flex justify-content-center" *ngFor="let item of section.items">
-          <a [routerLink]="item.link" routerLinkActive="active" class="nav-link">
+          <a [routerLink]="isSectionDisabled(section.title) ? null : item.link"
+             routerLinkActive="active"
+             class="nav-link"
+             [class.opacity-50]="isSectionDisabled(section.title)"
+             [style.pointer-events]="isSectionDisabled(section.title) ? 'none' : 'auto'"
+             [attr.aria-disabled]="isSectionDisabled(section.title)"
+             [title]="isSectionDisabled(section.title) ? 'Selecciona un proyecto primero' : item.label">
             <div class="icon-wrapper">
               <span [innerHTML]="getSafeIcon(item.iconSvg)" class="icon-inner d-flex align-items-center justify-content-center"></span>
             </div>
@@ -54,21 +60,6 @@
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
       </svg>
     </button>
-
-    <!-- Notifications -->
-    <div class="position-relative">
-      <button type="button" class="sidebar-action-btn" title="Notificaciones">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-        </svg>
-        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-white rounded-circle"
-          style="width: 10px; height: 10px; margin-top: 8px; margin-left: -8px;">
-          <span class="visually-hidden">Nuevas notificaciones</span>
-        </span>
-      </button>
-    </div>
 
     <!-- User Profile Dropdown (Dropend) -->
     <div class="dropend w-100 d-flex justify-content-center">

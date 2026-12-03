@@ -131,7 +131,17 @@ export class DisenoVisualLibraryComponent implements OnInit {
     }
   }
 
+  /**
+   * Permite acceder a un paso solo si todos los pasos anteriores están completos.
+   */
+  canAccessStep(tab: SystemTab): boolean {
+    const targetIndex = this.steps.findIndex((s) => s.id === tab);
+    if (targetIndex <= 0) return true;
+    return this.steps.slice(0, targetIndex).every((s) => this.isStepCompleted(s.id));
+  }
+
   setTab(tab: SystemTab): void {
+    if (!this.canAccessStep(tab)) return;
     this.activeTab = tab;
   }
 

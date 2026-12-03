@@ -32,7 +32,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
 
-  currentProjectId = 1;
+  currentProjectId: number | null = null;
   private routerSub!: Subscription;
 
   user = computed(() => {
@@ -77,10 +77,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.currentProjectId = id;
         this.updateProjectLinks();
       }
+    } else {
+      this.currentProjectId = null;
     }
   }
 
+  isSectionDisabled(sectionTitle?: string): boolean {
+    return sectionTitle === 'FRAMEWORK STYLE' && this.currentProjectId === null;
+  }
+
   private updateProjectLinks() {
+    if (!this.currentProjectId) return;
     const frameworkSection = this.mainSections.find(s => s.title === 'FRAMEWORK STYLE');
     if (frameworkSection) {
       frameworkSection.items[0].link = `/framework/projects/${this.currentProjectId}/investigation`;
