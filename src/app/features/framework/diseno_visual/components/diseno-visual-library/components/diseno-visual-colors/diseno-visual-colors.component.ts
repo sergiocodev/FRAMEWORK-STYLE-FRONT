@@ -164,9 +164,6 @@ export class DisenoVisualColorsComponent {
 
   abrirModalEliminar(color: ColorItem) {
     this.colorToDelete = color;
-    if (this.colorToDelete && !this.colorToDelete.usos_count) {
-      this.colorToDelete.usos_count = Math.floor(Math.random() * 5);
-    }
     this.showDeleteModal = true;
   }
 
