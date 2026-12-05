@@ -5,7 +5,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { DisenoVisualService } from '../../services/diseno-visual.service';
 import { ICON_LIBRARIES } from '../../utils/icon-libraries';
 import { hexToRgb, hexToHsl, hslToHex, contrastRatio } from '../../utils/color-utils';
-import { ensureGoogleFontsLoaded, loadGoogleFont } from '../../utils/typography-algorithms';
+import { ensureGoogleFontsLoaded, loadGoogleFont, calculateOpticalTracking, extractNumericWeight } from '../../utils/typography-algorithms';
 
 @Component({
   selector: 'app-diseno-visual-preview',
@@ -442,6 +442,24 @@ export class DisenoVisualPreviewComponent implements OnInit {
     lines.push('  /* Tipografía */');
     lines.push(`  --font-family-primary: '${cfg?.fuente_principal || 'Inter'}', sans-serif;`);
     lines.push(`  --font-family-secondary: '${cfg?.fuente_secundaria || 'Inter'}', sans-serif;`);
+    if (cfg?.escala_base) lines.push(`  --typography-scale-base: ${cfg.escala_base}px;`);
+    if (cfg?.escala_ratio) lines.push(`  --typography-scale-ratio: ${cfg.escala_ratio};`);
+    if (cfg?.baseline_grid_step !== undefined && cfg?.baseline_grid_step !== null) {
+      lines.push(`  --typography-baseline-grid: ${cfg.baseline_grid_step}px;`);
+    }
+
+    const typos = this.tipografias() || [];
+    typos.forEach((t: any) => {
+      const key = (t.estilo || 'style').toLowerCase().replace(/\s+/g, '-');
+      const tracking = this.getTracking(t);
+      const weight = this.getFontWeightValue(t.peso);
+      const lh = t.line_height_px ? `${t.line_height_px}px` : `${t.interlineado}`;
+      lines.push(`  --text-${key}-size: ${t.tamano_px}px;`);
+      lines.push(`  --text-${key}-line-height: ${lh};`);
+      lines.push(`  --text-${key}-weight: ${weight};`);
+      lines.push(`  --text-${key}-tracking: ${tracking};`);
+    });
+
     lines.push('');
     lines.push('  /* Morfología y Espacio */');
     lines.push(`  --radius-base: ${cfg?.radio_borde_base ?? 8}px;`);
@@ -465,6 +483,16 @@ export class DisenoVisualPreviewComponent implements OnInit {
       colorEntries.push(`        '${slug}': '${c.hex_code}'`);
     });
 
+    const typos = this.tipografias() || [];
+    const fontSizeEntries: string[] = [];
+    typos.forEach((t: any) => {
+      const key = (t.estilo || 'style').toLowerCase().replace(/\s+/g, '-');
+      const tracking = this.getTracking(t);
+      const weight = this.getFontWeightValue(t.peso);
+      const rem = (t.tamano_px / 16).toFixed(3);
+      fontSizeEntries.push(`        '${key}': ['${rem}rem', { lineHeight: '${t.interlineado}', letterSpacing: '${tracking}', fontWeight: '${weight}' }]`);
+    });
+
     return `/** @type {import('tailwindcss').Config} */
 module.exports = {
   theme: {
@@ -475,7 +503,7 @@ ${colorEntries.join(',\n')}
       fontFamily: {
         principal: ['"${cfg?.fuente_principal || 'Inter'}"', 'sans-serif'],
         secundaria: ['"${cfg?.fuente_secundaria || 'Inter'}"', 'sans-serif'],
-      },
+      },${fontSizeEntries.length > 0 ? `\n      fontSize: {\n${fontSizeEntries.join(',\n')}\n      },` : ''}
       borderRadius: {
         base: '${cfg?.radio_borde_base ?? 8}px',
       },
@@ -502,12 +530,26 @@ ${colorEntries.join(',\n')}
       };
     });
 
+    const typos = this.tipografias() || [];
+    const typoScaleObj: Record<string, any> = {};
+    typos.forEach((t: any) => {
+      const key = (t.estilo || 'style').toLowerCase().replace(/\s+/g, '-');
+      typoScaleObj[key] = {
+        fontFamily: { $value: t.tipo_fuente === 'Principal' ? (cfg?.fuente_principal || 'Inter') : (cfg?.fuente_secundaria || 'Inter'), $type: 'fontFamily' },
+        fontSize: { $value: `${t.tamano_px}px`, $type: 'dimension' },
+        lineHeight: { $value: t.interlineado, $type: 'number' },
+        fontWeight: { $value: this.getFontWeightValue(t.peso), $type: 'fontWeight' },
+        letterSpacing: { $value: this.getTracking(t), $type: 'dimension' }
+      };
+    });
+
     const tokens = {
       color: colorObj,
       font: {
         primary: { $value: cfg?.fuente_principal || 'Inter', $type: 'fontFamily' },
         secondary: { $value: cfg?.fuente_secundaria || 'Inter', $type: 'fontFamily' }
       },
+      ...(Object.keys(typoScaleObj).length > 0 ? { typography: typoScaleObj } : {}),
       dimension: {
         borderRadiusBase: { $value: `${cfg?.radio_borde_base ?? 8}px`, $type: 'dimension' },
         spacingBase: { $value: `${cfg?.escala_espaciado_base || 8}px`, $type: 'dimension' }
@@ -536,6 +578,14 @@ ${colorEntries.join(',\n')}
     lines.push('');
     lines.push(`$font-principal: '${cfg?.fuente_principal || 'Inter'}', sans-serif;`);
     lines.push(`$font-secundaria: '${cfg?.fuente_secundaria || 'Inter'}', sans-serif;`);
+    const typos = this.tipografias() || [];
+    typos.forEach((t: any) => {
+      const key = (t.estilo || 'style').toLowerCase().replace(/\s+/g, '-');
+      lines.push(`$text-${key}-size: ${t.tamano_px}px;`);
+      lines.push(`$text-${key}-line-height: ${t.interlineado};`);
+      lines.push(`$text-${key}-weight: ${this.getFontWeightValue(t.peso)};`);
+      lines.push(`$text-${key}-tracking: ${this.getTracking(t)};`);
+    });
     lines.push(`$radius-base: ${cfg?.radio_borde_base ?? 8}px;`);
     lines.push(`$spacing-base: ${cfg?.escala_espaciado_base || 8}px;`);
 
@@ -617,10 +667,14 @@ ${colorEntries.join(',\n')}
     if (!cols || !cols.length) return fallback;
     const lower = (uso || '').toLowerCase();
 
-    // Priorizar tokens específicos de lectura sobre superficies y fondos para evitar falsos positivos con on-primary
+    // 1. Coincidencia directa por rol explícito ('uso')
+    const byRole = cols.find((c: any) => (c.uso || '').toLowerCase() === lower);
+    if (byRole) return byRole.hex_code;
+
+    // 2. Priorizar tokens específicos de lectura sobre superficies y fondos para evitar falsos positivos con on-primary
     if (lower === 'texto principal' || lower === 'text.primary') {
       const onSurface = cols.find((c: any) =>
-        (c.token_name || '').includes('on-surface') ||
+        (c.token_name || '').endsWith('.on-surface') ||
         (c.token_name || '').includes('text.primary') ||
         (c.nombre || '').toLowerCase() === 'texto principal'
       );
@@ -629,7 +683,7 @@ ${colorEntries.join(',\n')}
 
     if (lower === 'texto secundario' || lower === 'text.secondary') {
       const onSurfaceVariant = cols.find((c: any) =>
-        (c.token_name || '').includes('on-surface-variant') ||
+        (c.token_name || '').endsWith('.on-surface-variant') ||
         (c.token_name || '').includes('text.secondary') ||
         (c.nombre || '').toLowerCase() === 'texto secundario'
       );
@@ -637,8 +691,7 @@ ${colorEntries.join(',\n')}
     }
 
     const color = cols.find((c: any) =>
-      (c.uso || '').toLowerCase() === lower ||
-        (c.nombre || '').toLowerCase() === lower ||
+      (c.nombre || '').toLowerCase() === lower ||
       (c.token_name || '').toLowerCase().includes(lower)
     );
     return color ? color.hex_code : fallback;
@@ -646,8 +699,34 @@ ${colorEntries.join(',\n')}
 
   getTipografia(estilo: string) {
     const tipos = this.tipografias();
-    if (!tipos) return null;
-    return tipos.find((t: any) => t.estilo === estilo);
+    if (!tipos || !tipos.length) return null;
+    const target = (estilo || '').toLowerCase();
+    return tipos.find((t: any) => (t.estilo || '').toLowerCase() === target) || null;
+  }
+
+  getTracking(tipo: any): string {
+    if (!tipo) return '0em';
+    if (tipo.letter_spacing !== undefined && tipo.letter_spacing !== null) {
+      return `${tipo.letter_spacing}em`;
+    }
+    return calculateOpticalTracking(tipo.tamano_px || 16, tipo.peso || 'Regular (400)').cssValue;
+  }
+
+  getUiTypographyStyle(estilos: string[], minPx: number, maxPx: number): Record<string, any> {
+    for (const est of estilos) {
+      const t = this.getTipografia(est);
+      if (t) {
+        const clampedSize = Math.max(minPx, Math.min(maxPx, Number(t.tamano_px) || minPx));
+        return {
+          'font-family': t.tipo_fuente === 'Principal' ? 'var(--preview-font-primary)' : 'var(--preview-font-secondary)',
+          'font-size.px': clampedSize,
+          'font-weight': this.getFontWeightValue(t.peso),
+          'line-height': t.interlineado || 1.3,
+          'letter-spacing': this.getTracking(t)
+        };
+      }
+    }
+    return {};
   }
 
   get coloresPersonalizados(): any[] {
@@ -657,9 +736,13 @@ ${colorEntries.join(',\n')}
 
   getOnColor(bgHex: string, preferredTokenPattern: string = 'on-primary'): string {
     const cols = this.colores() || [];
-    const found = cols.find((c: any) =>
-      (c.token_name || '').toLowerCase().includes(preferredTokenPattern.toLowerCase())
-    );
+    const target = preferredTokenPattern.toLowerCase();
+    const found =
+      cols.find((c: any) => {
+        const tok = (c.token_name || '').toLowerCase();
+        return tok === target || tok.endsWith(`.${target}`) || tok === `md.sys.color.${target}`;
+      }) ||
+      cols.find((c: any) => (c.token_name || '').toLowerCase().includes(target));
     if (found) return found.hex_code;
     return contrastRatio('#FFFFFF', bgHex) >= 4.5 ? '#FFFFFF' : '#0F172A';
   }
@@ -768,49 +851,8 @@ ${colorEntries.join(',\n')}
     return Math.round((this.config()?.radio_borde_base ?? 8) / 2) || 4;
   }
 
-  contrastPairs = computed(() => {
-    const cols = this.colores() || [];
-    if (!cols.length) return [];
-
-    const surface = this.getColor('Superficie', '#FFFFFF');
-    const bg = this.getColor('Fondo', '#F8FAFC');
-    const primary = this.getColor('Principal', '#2563EB');
-    const secondary = this.getColor('Secundario', '#475569');
-    const textPrimary = this.getColor('Texto principal', '#0F172A');
-    const textSecondary = this.getColor('Texto secundario', '#64748B');
-    const onPrimary = this.getOnColor(primary, 'on-primary');
-    const onSecondary = this.getOnColor(secondary, 'on-secondary');
-
-    const evalPair = (label: string, fg: string, bgHex: string) => {
-      const ratio = contrastRatio(fg, bgHex);
-      const level = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA Grande' : 'Bajo';
-      return {
-        label,
-        fg,
-        bg: bgHex,
-        ratio: ratio.toFixed(2),
-        level,
-        passed: ratio >= 4.5
-      };
-    };
-
-    return [
-      evalPair('Texto principal sobre Superficie', textPrimary, surface),
-      evalPair('Texto secundario sobre Superficie', textSecondary, surface),
-      evalPair('Texto sobre Botón Primario', onPrimary, primary),
-      evalPair('Texto sobre Botón Secundario', onSecondary, secondary),
-      evalPair('Color Principal sobre Fondo', primary, bg)
-    ];
-  });
-
   getFontWeightValue(pesoString: string | undefined): number {
-    if (!pesoString) return 400;
-    if (pesoString.includes('800')) return 800;
-    if (pesoString.includes('700')) return 700;
-    if (pesoString.includes('600')) return 600;
-    if (pesoString.includes('500')) return 500;
-    if (pesoString.includes('300')) return 300;
-    return 400;
+    return extractNumericWeight(pesoString);
   }
 
   getPesoDisplay(peso: string | undefined): string {

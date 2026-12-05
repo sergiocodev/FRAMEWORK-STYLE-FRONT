@@ -107,12 +107,12 @@ export class LandingComponent {
       number: 3,
       name: 'Diseño Visual',
       subtext: 'Guía visual y tokens',
-      tagline: 'Paletas armónicas, WCAG 2.2, tipografía algorítmica e iconografía',
-      description: 'Asistente visual interactivo con escalas tonales 50–900, regla cromática 60-30-10, validador de contraste WCAG AA/AAA, algoritmos de emparejamiento tipográfico (Choi & Hyun, 2024), optical tracking, catálogo Iconify y exportación de tokens.',
+      tagline: 'Paletas armónicas, tipografía algorítmica e iconografía',
+      description: 'Asistente visual interactivo con escalas tonales 50–900, regla cromática 60-30-10, optimizador MSSBOA y Material You (HCT), algoritmos de emparejamiento tipográfico (Choi & Hyun, 2024), optical tracking, catálogo Iconify y exportación de tokens.',
       colorClass: 'phase-pink',
       syntaxColor: '#F472B6',
       deliverables: ['Paleta Armónica + Escala 50–900', 'Tipografía Modular & Tracking', 'Biblioteca de Iconos', 'BrandBook + Exportación CSS/Tailwind/SCSS/JSON'],
-      bestPractices: ['Contraste WCAG 2.2 AAA (7:1)', 'Emparejamiento morfológico tipográfico', 'Retícula de 12 columnas y escala de 8px']
+      bestPractices: ['Armonía cromática MSSBOA y Material You (HCT)', 'Emparejamiento morfológico tipográfico', 'Retícula de 12 columnas y escala de 8px']
     },
     {
       number: 4,
@@ -155,7 +155,7 @@ export class LandingComponent {
    Auto-generado desde STYLE · BrandBook Showcase (Fase 3)
    ========================================================================== */
 :root {
-  /* Paleta Armónica (Regla 60-30-10 + Contraste WCAG AAA) */
+  /* Paleta Armónica (Regla 60-30-10 + MSSBOA) */
   --color-principal: #2563EB;
   --color-principal-rgb: 37, 99, 235;
   --color-secundario: #7C3AED;
@@ -258,7 +258,7 @@ $icon-stroke: 1.5px;`
     "principal": {
       "$value": "#2563EB",
       "$type": "color",
-      "$description": "Color principal (60%) validado con contraste WCAG 2.2 AAA"
+      "$description": "Color principal (60%) calibrado con armonía cromática"
     },
     "acento": {
       "$value": "#10B981",
@@ -329,9 +329,9 @@ $icon-stroke: 1.5px;`
       checkers: { supported: false, text: 'Verificaciones aisladas al final' }
     },
     {
-      name: 'Asistente de Color 60-30-10 + WCAG 2.2 AAA',
-      description: 'Generación de escalas tonales 50–900, validación de contraste AA/AAA y simulación de daltonismo',
-      style: { supported: true, text: 'Validación en vivo + Escala 50–900', badge: 'Accesible' },
+      name: 'Asistente de Color 60-30-10 + MSSBOA & Material You',
+      description: 'Generación de escalas tonales 50–900, optimización bioinspirada MSSBOA y paletas HCT Material Design 3',
+      style: { supported: true, text: 'Optimización en vivo + Escala 50–900', badge: 'Armónico' },
       intuition: { supported: false, text: 'Colores elegidos a ojo' },
       figma: { supported: false, text: 'Requiere plugins externos manuales' },
       checkers: { supported: true, text: 'Solo mide pares aislados de color' }
@@ -454,15 +454,6 @@ $icon-stroke: 1.5px;`
       svgIcon: 'fonts'
     },
     {
-      id: 'wcag',
-      name: 'Estándar WCAG 2.2',
-      category: 'Accesibilidad Integrada',
-      description: 'Verificación instantánea de ratios de contraste AA y AAA sobre cada par de texto y superficie de tu paleta.',
-      badge: 'Ratio ≥ 7.0:1 AAA',
-      exampleOutput: 'Texto #F8FAFC sobre #090D16 → 18.1:1 (AAA Aprobado)',
-      svgIcon: 'wcag'
-    },
-    {
       id: 'visawi-web',
       name: 'Encuesta Pública VisAWI',
       category: 'Evaluación Fase 5',
@@ -502,7 +493,7 @@ $icon-stroke: 1.5px;`
     {
       id: 'fase-3-visual',
       phaseNumber: 3,
-      title: 'Guía Fase 3: Regla 60-30-10, WCAG 2.2 y Tipografía Modular',
+      title: 'Guía Fase 3: Regla 60-30-10, MSSBOA y Tipografía Modular',
       category: 'Fase 3 · Diseño Visual',
       readTime: '6 min de lectura',
       badge: 'Sistema Visual',

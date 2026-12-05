@@ -13,7 +13,6 @@ import {
   evaluateFontPairing,
   recommendOptimalPairings,
   validateSpatialLegibility,
-  calculateGuiTypographyScore,
   generateHarmonicScale,
   exportDesignTokens,
   resolveItemFluidClamp,
@@ -21,14 +20,15 @@ import {
   LayoutDensity,
   TypographicArchetype,
   FontPairingEvaluation,
-  TypographyHierarchyScore,
   loadGoogleFont,
-  ensureGoogleFontsLoaded
+  ensureGoogleFontsLoaded,
+  isFontInMorphologyCatalog,
+  resolveFontStatus,
+  ResolvedFontStatus
 } from '../../../../utils/typography-algorithms';
 
 import { TypographyHeaderComponent } from './components/typography-header/typography-header.component';
 import { TypographySpecTableComponent } from './components/typography-spec-table/typography-spec-table.component';
-import { TypographySpecimenComponent } from './components/typography-specimen/typography-specimen.component';
 
 @Component({
   selector: 'app-diseno-visual-typography',
@@ -37,14 +37,25 @@ import { TypographySpecimenComponent } from './components/typography-specimen/ty
     CommonModule,
     FormsModule,
     TypographyHeaderComponent,
-    TypographySpecTableComponent,
-    TypographySpecimenComponent
+    TypographySpecTableComponent
   ],
   templateUrl: './diseno-visual-typography.component.html',
   styleUrls: ['./diseno-visual-typography.component.scss']
 })
 export class DisenoVisualTypographyComponent {
   @Input({ required: true }) proyectoId!: number;
+  private _identidadMarca: any = null;
+  @Input()
+  set identidadMarca(value: any) {
+    this._identidadMarca = value;
+    this.preloadManualFonts();
+  }
+  get identidadMarca(): any {
+    return this._identidadMarca;
+  }
+
+  brandFontFeedback = '';
+  private fontLoadTick = signal<number>(0);
 
   private disenoVisualService = inject(DisenoVisualService);
   config = this.disenoVisualService.config;
@@ -118,8 +129,7 @@ export class DisenoVisualTypographyComponent {
   isNewTypography = false;
   editingTypography: Partial<TypographyItem> = {};
 
-  // Modo de visualización dual UI/UX (Tokens vs Muestrario Visual)
-  vistaModo: 'tokens' | 'visual' = 'tokens';
+  // Modo de visualización (Especificaciones vs Vista Técnica)
   modoAvanzado = false;
   mostrarGridOverlay = false;
   textoMuestra = 'El veloz murciélago hindú comía feliz cardillo y kiwi.';
@@ -181,13 +191,13 @@ export class DisenoVisualTypographyComponent {
   ];
 
   ratios = [
-    { nombre: 'Minor Second (1.067)', valor: 1.067 },
-    { nombre: 'Major Second (1.125)', valor: 1.125 },
-    { nombre: 'Minor Third (1.200)', valor: 1.200 },
-    { nombre: 'Major Third (1.250)', valor: 1.250 },
-    { nombre: 'Perfect Fourth (1.333)', valor: 1.333 },
-    { nombre: 'Augmented Fourth (1.414)', valor: 1.414 },
-    { nombre: 'Golden Ratio (1.618)', valor: 1.618 }
+    { nombre: 'Minor Second (1.067) · Móvil / Tablas', valor: 1.067 },
+    { nombre: 'Major Second (1.125) · Dashboards', valor: 1.125 },
+    { nombre: 'Minor Third (1.200) · UI Compacta', valor: 1.200 },
+    { nombre: 'Major Third (1.250) · SaaS / Recomendado', valor: 1.250 },
+    { nombre: 'Perfect Fourth (1.333) · Editorial', valor: 1.333 },
+    { nombre: 'Augmented Fourth (1.414) · Landing', valor: 1.414 },
+    { nombre: 'Golden Ratio (1.618) · Hero / Display', valor: 1.618 }
   ];
 
   constructor() {
@@ -195,6 +205,8 @@ export class DisenoVisualTypographyComponent {
     effect(() => {
       const cfg = this.config();
       if (cfg) {
+        this.ensureFontInList(cfg.fuente_principal);
+        this.ensureFontInList(cfg.fuente_secundaria);
         this.loadGoogleFont(cfg.fuente_principal);
         this.loadGoogleFont(cfg.fuente_secundaria);
 
@@ -259,9 +271,119 @@ export class DisenoVisualTypographyComponent {
     loadGoogleFont(fontFamily);
   }
 
+  private ensureFontInList(fontName?: string): void {
+    const clean = (fontName || '').trim();
+    if (!clean) return;
+    const exists = this.fuentesDisponibles.some((f) => f.toLowerCase() === clean.toLowerCase());
+    if (!exists) {
+      this.fuentesDisponibles = [clean, ...this.fuentesDisponibles];
+    }
+  }
+
+  get manualFontPrimary(): string {
+    return (this.identidadMarca?.tipografia?.principal || '').trim();
+  }
+
+  get manualFontSecondary(): string {
+    return (this.identidadMarca?.tipografia?.secundaria || '').trim();
+  }
+
+  isCatalogFont(fontName?: string): boolean {
+    return isFontInMorphologyCatalog(fontName);
+  }
+
+  private preloadManualFonts(): void {
+    for (const font of [this.manualFontPrimary, this.manualFontSecondary]) {
+      if (font) {
+        loadGoogleFont(font, () => this.fontLoadTick.update((n) => n + 1));
+      }
+    }
+  }
+
+  getManualFontEntries(): Array<{
+    role: 'principal' | 'secundaria';
+    label: string;
+    name: string;
+    status: ResolvedFontStatus;
+    suggestion: string | null;
+  }> {
+    this.fontLoadTick(); // subscribe template to async Google Font load/error events
+    const entries: Array<{ role: 'principal' | 'secundaria'; label: string; name: string }> = [
+      { role: 'principal', label: 'Principal', name: this.manualFontPrimary },
+      { role: 'secundaria', label: 'Secundaria', name: this.manualFontSecondary }
+    ];
+    return entries
+      .filter((e) => Boolean(e.name))
+      .map((e) => {
+        const resolved = resolveFontStatus(e.name);
+        return { ...e, ...resolved };
+      });
+  }
+
+  applyManualFontCorrection(role: 'principal' | 'secundaria', correctedFont: string): void {
+    if (!this._identidadMarca) return;
+    this._identidadMarca = {
+      ...this._identidadMarca,
+      tipografia: {
+        ...(this._identidadMarca.tipografia || {}),
+        [role]: correctedFont
+      }
+    };
+    this.preloadManualFonts();
+    this.aplicarTipografiaManual();
+  }
+
+  aplicarTipografiaManual(): void {
+    const cfg = this.config();
+    if (!cfg) return;
+
+    const primary = this.manualFontPrimary;
+    let secondary = this.manualFontSecondary;
+
+    if (primary) {
+      this.ensureFontInList(primary);
+      this.loadGoogleFont(primary);
+      cfg.fuente_principal = primary;
+
+      // Si el manual solo define fuente principal, sugerir la mejor secundaria del catálogo
+      if (!secondary) {
+        const recs = recommendOptimalPairings(primary, this.selectedArchetype(), cfg.fuente_secundaria || '');
+        if (recs.length > 0) {
+          secondary = recs[0].secondaryFont;
+        }
+      }
+    }
+
+    if (secondary) {
+      this.ensureFontInList(secondary);
+      this.loadGoogleFont(secondary);
+      cfg.fuente_secundaria = secondary;
+    }
+
+    if (primary || secondary) {
+      this.actualizarConfiguracion();
+      this.brandFontFeedback = 'Fuentes del manual de marca aplicadas al sistema tipográfico.';
+      setTimeout(() => { this.brandFontFeedback = ''; }, 3500);
+    }
+  }
+
   // =========================================================================
   // MODELO 4: EVALUACIÓN DE EMPAREJAMIENTO TIPOGRÁFICO (NMF / CHOI & HYUN 2024)
   // =========================================================================
+  isPrimaryInCatalog = computed<boolean>(() => {
+    const principal = this.config()?.fuente_principal || 'Inter';
+    return isFontInMorphologyCatalog(principal);
+  });
+
+  isSecondaryInCatalog = computed<boolean>(() => {
+    const secundaria = this.config()?.fuente_secundaria || 'Inter';
+    return isFontInMorphologyCatalog(secundaria);
+  });
+
+  canEvaluatePairing = computed<boolean>(() => {
+    return this.isPrimaryInCatalog() && this.isSecondaryInCatalog();
+  });
+
   pairingEvaluation = computed<FontPairingEvaluation>(() => {
     const cfg = this.config();
     const principal = cfg?.fuente_principal || 'Inter';
@@ -270,6 +392,7 @@ export class DisenoVisualTypographyComponent {
   });
 
   recommendedPairings = computed(() => {
+    if (!this.isPrimaryInCatalog()) return [];
     const cfg = this.config();
     const principal = cfg?.fuente_principal || 'Inter';
     const secundaria = cfg?.fuente_secundaria || '';
@@ -327,34 +450,6 @@ export class DisenoVisualTypographyComponent {
   cancelarEscalaPreview() {
     this.tipografiasPreview.set(null);
   }
-
-  // =========================================================================
-  // MODELO 6: SCORE MULTIFACTORIAL DE JERARQUÍA EN GUI (0 - 100)
-  // =========================================================================
-  hierarchyScore = computed<TypographyHierarchyScore>(() => {
-    const lista = this.tipografiasPreview() || this.tipografias();
-    const cfg = this.config();
-    return calculateGuiTypographyScore(
-      lista,
-      cfg?.fuente_principal || 'Inter',
-      cfg?.fuente_secundaria || 'Inter',
-      this.escalaBase,
-      {
-        gridStep: this.baselineGridStep(),
-        archetype: this.selectedArchetype(),
-        includeFluid: this.enableFluidClamp()
-      }
-    );
-  });
-
-  scoreLecturabilidad = computed(() => {
-    const h = this.hierarchyScore();
-    return {
-      score: `Grado ${h.grade} (${h.overallScore}/100)`,
-      color: h.gradeBadge,
-      mensaje: h.diagnostics[0] || 'Jerarquía balanceada para interfaces gráficas modernas.'
-    };
-  });
 
   // =========================================================================
   // MODELO 1: TRACKING ÓPTICO PARA RENDERIZADO

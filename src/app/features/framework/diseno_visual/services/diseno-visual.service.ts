@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { ensureGoogleFontsLoaded } from '../utils/typography-algorithms';
 
-export type VisualDesignStep = 'colors' | 'typography' | 'wcag' | 'icons' | 'layout';
+export type VisualDesignStep = 'colors' | 'typography' | 'icons' | 'layout';
 
 export interface DisenoVisualConfig {
   id?: number;
@@ -69,10 +69,10 @@ export interface MSSBOAOptimizeRequest {
   base_hex: string;
   harmony_type?: string;
   mode?: string;
-  wcag_target?: string;
   population_size?: number;
   max_iterations?: number;
   seed?: number;
+  pinned_colors?: Record<string, string>;
 }
 
 export interface MSSBOAOptimizedColor {
@@ -84,12 +84,9 @@ export interface MSSBOAOptimizedColor {
 }
 
 export interface MSSBOAAestheticMetrics {
-  contrast_score: number;
   harmony_score: number;
   diversity_score: number;
   fitness_score: number;
-  min_contrast: number;
-  wcag_compliant: boolean;
   harmony_template: string;
   theme_mode: string;
 }
@@ -109,6 +106,7 @@ export interface MaterialYouGenerateRequest {
   mode?: string; // light, dark
   contrast_level?: number; // -1.0 to 1.0
   image_base64?: string;
+  pinned_colors?: Record<string, string>;
 }
 
 export interface MaterialYouColorToken {
@@ -417,7 +415,7 @@ export class DisenoVisualService {
   }
 
   // ---- Progreso y Pasos Completados ----
-  private readonly allSteps: VisualDesignStep[] = ['colors', 'typography', 'wcag', 'icons', 'layout'];
+  private readonly allSteps: VisualDesignStep[] = ['colors', 'typography', 'icons', 'layout'];
 
   public completedStepsCount = computed<number>(() => {
     return this.allSteps.filter(step => this.isStepCompleted(step)).length;
@@ -438,7 +436,6 @@ export class DisenoVisualService {
         return (this.tipografias() || []).length > 0;
       case 'icons':
         return (this.iconos() || []).length > 0;
-      case 'wcag':
       case 'layout':
         return false;
       default:

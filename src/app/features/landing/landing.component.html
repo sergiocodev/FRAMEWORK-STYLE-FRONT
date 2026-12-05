@@ -1,4 +1,5 @@
-<div class="devtools-landing" [class.dark-theme]="(themeService.isDarkTheme$ | async) ?? true">
+<!-- Force dark theme on landing while light theme is hidden; original: [class.dark-theme]="(themeService.isDarkTheme$ | async) ?? true" -->
+<div class="devtools-landing" [class.dark-theme]="true">
 
   <!-- ============================================================ -->
   <!-- 1. STICKY DEVELOPER NAVBAR                                  -->
@@ -40,8 +41,8 @@
 
       <!-- Right Action Tools -->
       <div class="d-flex align-items-center gap-2 gap-sm-3">
-        <!-- Theme Toggle Switch -->
-        <button type="button" class="btn-theme-toggle" (click)="themeService.toggleTheme()"
+        <!-- Theme Toggle Switch (oculto temporalmente para mantener solo modo oscuro) -->
+        <button *ngIf="false" type="button" class="btn-theme-toggle" (click)="themeService.toggleTheme()"
           title="Cambiar entre modo oscuro y modo claro" aria-label="Cambiar tema">
           <i class="bi" [class.bi-moon-stars-fill]="(themeService.isDarkTheme$ | async)"
             [class.bi-sun-fill]="!(themeService.isDarkTheme$ | async)"></i>
@@ -88,7 +89,7 @@
           STYLE es un <strong>software asistente
             interactivo</strong>
           que te guía paso a paso por 5 fases metodológicas —desde la investigación hasta la validación con
-          <strong>WCAG 2.2</strong>, <strong>VisAWI</strong>, <strong>Calista AI</strong> y <strong>Topología Gestalt
+          <strong>VisAWI</strong>, <strong>Calista AI</strong> y <strong>Topología Gestalt
             (TDA)</strong>—
           y exporta tus tokens listos en CSS, Tailwind, SCSS y JSON.
         </p>
@@ -142,8 +143,8 @@
         <div class="hero-metrics-strip d-flex flex-wrap justify-content-center gap-3 gap-md-4">
           <div class="metric-pill">
             <span class="syntax-string font-mono me-1">●</span>
-            <span class="metric-label">Color &amp; Accesibilidad:</span>
-            <span class="metric-value font-mono syntax-string">60-30-10 · WCAG 2.2 AAA</span>
+            <span class="metric-label">Color &amp; Armonía:</span>
+            <span class="metric-value font-mono syntax-string">60-30-10 · MSSBOA &amp; M3</span>
           </div>
           <div class="metric-pill">
             <span class="syntax-function font-mono me-1">◆</span>
@@ -279,7 +280,7 @@
                     <div class="c-bar bar-10" style="background: #10B981;" title="10% Acento">10%</div>
                   </div>
                   <div class="d-flex justify-content-between text-muted mb-2">
-                    <span>Contraste WCAG 2.2:</span> <span class="syntax-string fw-bold">7.4:1 AAA</span>
+                    <span>Armonía Cromática:</span> <span class="syntax-string fw-bold">MSSBOA 97.7%</span>
                   </div>
                   <div class="d-flex justify-content-between text-muted mb-2">
                     <span>Escala Tipográfica:</span> <span class="syntax-function fw-bold">Major Third (1.25)</span>
@@ -434,7 +435,7 @@
                 STYLE · BrandBook Showcase (Fase 3) */</span></div>
             <div class="code-row"><span class="line-num">2</span><span class="syntax-keyword">:root</span> &#123;</div>
             <div class="code-row"><span class="line-num">3</span> <span class="syntax-comment">/* Paleta Armónica (Regla
-                60-30-10 + Contraste WCAG AAA) */</span></div>
+                60-30-10 + Armonía Cromática) */</span></div>
             <div class="code-row"><span class="line-num">4</span> <span class="syntax-prop">--color-principal</span>:
               <span class="syntax-string">#2563EB</span>;
             </div>
@@ -575,7 +576,7 @@
             <div class="code-row"><span class="line-num">5</span> <span class="syntax-function">"$type"</span>: <span
                 class="syntax-string">"color"</span>,</div>
             <div class="code-row"><span class="line-num">6</span> <span class="syntax-function">"$description"</span>:
-              <span class="syntax-string">"Color principal (60%) validado con contraste WCAG 2.2 AAA"</span>
+              <span class="syntax-string">"Color principal (60%) calibrado con armonía cromática"</span>
             </div>
             <div class="code-row"><span class="line-num">7</span> &#125;,</div>
             <div class="code-row"><span class="line-num">8</span> <span class="syntax-prop">"acento"</span>: &#123;
@@ -770,7 +771,7 @@
           class="comparison-footer d-flex flex-wrap align-items-center justify-content-between p-3 border-top border-light border-opacity-10">
           <div class="d-flex align-items-center gap-2 text-muted font-mono text-xs">
             <i class="bi bi-info-circle syntax-function"></i>
-            <span>Fundamentado en WCAG 2.2, VisAWI (Muck et al.), Modelo Calista (Delitzas et al., 2023) y Choi &amp;
+            <span>Fundamentado en MSSBOA, Material You (HCT), VisAWI (Muck et al.), Modelo Calista (Delitzas et al., 2023) y Choi &amp;
               Hyun (Nature 2024).</span>
           </div>
           <a href="#documentation" class="dev-link-accent font-mono text-xs text-decoration-none">
@@ -864,14 +865,6 @@
                 <line x1="12" y1="4" x2="12" y2="20" />
               </svg>
 
-              <!-- SVG: WCAG 2.2 -->
-              <svg *ngIf="item.svgIcon === 'wcag'" width="26" height="26" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 3v18" />
-                <path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" fill-opacity="0.35" />
-              </svg>
-
               <!-- SVG: Encuesta VisAWI -->
               <svg *ngIf="item.svgIcon === 'survey'" width="26" height="26" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -922,7 +915,7 @@
             <i class="bi bi-search"></i>
           </span>
           <input type="text" class="form-control font-mono"
-            placeholder="Buscar guías (ej. 'visawi', 'gestalt', '60-30-10', 'wcag', 'calista', 'tailwind')..."
+            placeholder="Buscar guías (ej. 'visawi', 'gestalt', '60-30-10', 'mssboa', 'calista', 'tailwind')..."
             [ngModel]="docsFilter()" (ngModelChange)="docsFilter.set($event)">
           <button *ngIf="docsFilter()" type="button" class="input-group-text font-mono text-xs text-muted border-0"
             (click)="docsFilter.set('')" title="Limpiar filtro">
@@ -1014,7 +1007,7 @@
           </div>
           <p class="text-secondary text-xs font-mono mb-3" style="max-width: 340px; line-height: 1.6;">
             Software asistente con buenas prácticas para diseñar interfaces gráficas (GUI) con propósito,
-            accesibilidad WCAG 2.2 y estética científicamente validada.
+            armonía cromática y estética científicamente validada.
           </p>
           <div class="system-status-indicator font-mono text-xs d-inline-flex align-items-center gap-2">
             <span class="live-dot"></span>
@@ -1042,7 +1035,7 @@
             <li><a href="#documentation" class="footer-link">VisAWI Psicométrico</a></li>
             <li><a href="#documentation" class="footer-link">Modelo Calista AI</a></li>
             <li><a href="#documentation" class="footer-link">Topología Gestalt TDA</a></li>
-            <li><a href="#documentation" class="footer-link">WCAG 2.2</a></li>
+            <li><a href="#documentation" class="footer-link">Guías de Diseño</a></li>
           </ul>
         </div>
 

@@ -8,11 +8,11 @@
 }
 
 .preview-container {
-  background-color: #f8fafc;
+  background-color: var(--preview-bg-color, #f8fafc);
   border-radius: 16px;
   position: relative;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: #0f172a;
+  font-family: var(--preview-font-secondary, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  color: var(--preview-text-color, #0f172a);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
   display: flex;
   flex-direction: column;
@@ -150,12 +150,12 @@
 }
 
 .bento-item {
-  background: #ffffff;
+  background: var(--preview-surface-color, #ffffff);
   border-radius: 16px;
   padding: 1.35rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--preview-border-color, #e2e8f0);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  color: #0f172a;
+  color: var(--preview-text-color, #0f172a);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
   display: flex;
   flex-direction: column;
@@ -236,12 +236,12 @@
 }
 
 .bento-title {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--preview-font-primary, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #475569;
+  color: var(--preview-text-secondary-color, #475569);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -250,8 +250,8 @@
 .badge-token-count {
   font-size: 0.72rem;
   font-weight: 600;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--preview-surface-alt-color, #f1f5f9);
+  color: var(--preview-text-secondary-color, #475569);
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
 }
@@ -310,8 +310,8 @@
 }
 
 .color-ramp-card {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.07);
+  background: var(--preview-surface-color, #ffffff);
+  border: 1px solid var(--preview-border-color, rgba(0, 0, 0, 0.07));
   border-radius: 12px;
   padding: 1rem;
   display: flex;
@@ -473,8 +473,8 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0.5rem 0.85rem;
-    background: #ffffff;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: var(--preview-surface-color, #ffffff);
+    border: 1px solid var(--preview-border-color, rgba(0, 0, 0, 0.1));
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 
@@ -3406,7 +3406,7 @@
   }
 }
 
-/* Contraste y Legibilidad WCAG */
+/* Contraste y Legibilidad */
 .contrast-pairs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

@@ -75,17 +75,17 @@ export class DisenoVisualColorsComponent {
     { id: 'Matsuda_Y', label: 'Plantilla Matsuda Tipo Y (Tríada extendida)' }
   ];
   mssboaThemeMode: string = 'light';
-  mssboaWcagTarget: string = 'AA';
   mssboaPopulationSize: number = 30;
   mssboaIterations: number = 50;
   mssboaResult: MSSBOAOptimizeResponse | null = null;
   mssboaApplyMode: 'replace' | 'append' = 'replace';
   mssboaFeedbackMessage: string = '';
+  mssboaActiveTab: 'tokens' | 'preview' = 'tokens';
 
   // Colores fijos opcionales del Manual de Marca (Anclaje / Pinning)
   usePinnedManualColors = false;
-  pinnedSecondaryHex = '';
-  pinnedSurfaceHex = '';
+  pinnedManualColors: Array<{ rol: string; hex: string; enabled: boolean; nombre?: string }> = [];
+  brandImportFeedback = '';
 
   // Material You (Material Design 3 / HCT) State
   showMaterialYouModal = false;
@@ -116,7 +116,7 @@ export class DisenoVisualColorsComponent {
   myFeedbackMessage = '';
   myImageFileName = '';
   myImageBase64: string | null = null;
-  myActiveTab: 'tokens' | 'tonal' = 'tokens';
+  myActiveTab: 'tokens' | 'tonal' | 'preview' = 'tokens';
   myTonalKeys: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100];
 
   // Color utilities re-exposed for templates
@@ -251,14 +251,10 @@ export class DisenoVisualColorsComponent {
 
   // --- MSSBOA Optimizer ---
   private resolveBaseHex(): string {
-    const brandColors = this.identidadMarca?.colores;
-    if (typeof brandColors === 'string') {
-      const match = brandColors.match(/#(?:[0-9a-fA-F]{3}){1,2}\b/);
-      if (match) return match[0];
-    } else if (Array.isArray(brandColors) && brandColors.length > 0) {
-      const brandCol = brandColors[0];
-      const hex = typeof brandCol === 'string' ? brandCol : brandCol?.hex || brandCol?.codigo;
-      if (hex) return hex;
+    const manualColors = this.getManualBrandColors();
+    if (manualColors.length > 0) {
+      const principal = manualColors.find((c) => c.rol === 'Principal');
+      return (principal || manualColors[0]).hex;
     }
 
     const primaryCol = this.colores().find((c: ColorItem) => c.uso === 'Principal');
@@ -270,6 +266,7 @@ export class DisenoVisualColorsComponent {
     this.showMssboaModal = true;
     this.mssboaFeedbackMessage = '';
     this.mssboaBaseHex = this.resolveBaseHex();
+    this.prefillPinnedManualColors();
 
     if (!this.mssboaResult) {
       this.ejecutarMSSBOA();
@@ -288,9 +285,9 @@ export class DisenoVisualColorsComponent {
       base_hex: this.mssboaBaseHex,
       harmony_type: this.mssboaHarmonyType,
       mode: this.mssboaThemeMode,
-      wcag_target: this.mssboaWcagTarget,
       population_size: this.mssboaPopulationSize,
-      max_iterations: this.mssboaIterations
+      max_iterations: this.mssboaIterations,
+      pinned_colors: this.usePinnedManualColors ? this.buildPinnedColorsMap() : undefined
     };
 
     this.disenoVisualService.optimizarConMSSBOA(req).subscribe({
@@ -331,7 +328,8 @@ export class DisenoVisualColorsComponent {
       (err) => {
         console.error('Error aplicando paleta MSSBOA:', err);
         this.mssboaFeedbackMessage = 'Error al persistir los colores en el servidor.';
-      }
+      },
+      false
     );
   }
 
@@ -346,6 +344,7 @@ export class DisenoVisualColorsComponent {
       this.showMaterialYouModal = true;
       this.myFeedbackMessage = '';
       this.myBaseHex = this.resolveBaseHex();
+      this.prefillPinnedManualColors();
 
       if (!this.myResult) {
         this.ejecutarMaterialYou();
@@ -365,7 +364,8 @@ export class DisenoVisualColorsComponent {
         variant: this.myVariant,
         mode: this.myThemeMode,
         contrast_level: this.myContrastLevel,
-        image_base64: this.myImageBase64 || undefined
+        image_base64: this.myImageBase64 || undefined,
+        pinned_colors: this.usePinnedManualColors ? this.buildPinnedColorsMap() : undefined
       };
 
       this.disenoVisualService.generarConMaterialYou(req).subscribe({
@@ -436,60 +436,274 @@ export class DisenoVisualColorsComponent {
         (err) => {
           console.error('Error aplicando paleta Material You:', err);
           this.myFeedbackMessage = 'Error al persistir los colores en el servidor.';
-        }
+        },
+        false
       );
     }
 
     /**
-     * Aplica anclaje opcional de colores del manual de marca (secundario y superficie)
-     * sobre la paleta generada antes de persistirla.
+     * Combina los colores del manual de marca (Fase 1) y los de la paleta activa (Fase 3)
+     * eliminando duplicados por código HEX.
      */
-    private applyPinnedManualColors(colores: ColorItem[]): ColorItem[] {
-      if (!this.usePinnedManualColors) return colores;
+    get suggestedBrandColors(): Array<{ hex: string; title: string; isManual: boolean }> {
+      const seen = new Set<string>();
+      const result: Array<{ hex: string; title: string; isManual: boolean }> = [];
 
-      const isValidHex = (hex: string) => /^#[0-9A-Fa-f]{6}$/.test(hex.trim());
-      const pinnedRules: Array<{
-        hex: string;
-        tokenNames: string[];
-        usoKeywords: string[];
-        fallback: Omit<ColorItem, 'proyecto_id' | 'orden'>;
-      }> = [
-        {
-          hex: this.pinnedSecondaryHex.trim(),
-          tokenNames: ['secondary', 'color-secondary', '--md-sys-color-secondary'],
-          usoKeywords: ['secundario', 'secondary'],
-          fallback: {
-            hex_code: this.pinnedSecondaryHex.trim(),
-            nombre: 'Secundario (Manual)',
-            token_name: 'secondary',
-            uso: 'Color secundario del manual de marca'
-          }
-        },
-        {
-          hex: this.pinnedSurfaceHex.trim(),
-          tokenNames: ['surface', 'background', 'color-surface', 'color-background', '--md-sys-color-surface', '--md-sys-color-background'],
-          usoKeywords: ['superficie', 'fondo', 'surface', 'background'],
-          fallback: {
-            hex_code: this.pinnedSurfaceHex.trim(),
-            nombre: 'Superficie (Manual)',
-            token_name: 'surface',
-            uso: 'Color de superficie/fondo del manual de marca'
+      for (const mc of this.getManualBrandColors()) {
+        const hex = this.normalizeHex6(mc.hex);
+        if (!hex || seen.has(hex)) continue;
+        seen.add(hex);
+        result.push({ hex, title: `Manual (${mc.rol}): ${hex}`, isManual: true });
+      }
+
+      for (const c of this.colores()) {
+        const hex = this.normalizeHex6(c.hex_code);
+        if (!hex || seen.has(hex)) continue;
+        seen.add(hex);
+        result.push({ hex, title: `${c.nombre} (${hex})`, isManual: false });
+        if (result.length >= 6) break;
+      }
+
+      return result;
+    }
+
+    /**
+     * Normaliza un código HEX (#RGB o #RRGGBB) a formato #RRGGBB en mayúsculas.
+     */
+    private normalizeHex6(raw?: string): string | null {
+      if (!raw || typeof raw !== 'string') return null;
+      const trimmed = raw.trim();
+      const m6 = trimmed.match(/^#([0-9a-fA-F]{6})$/);
+      if (m6) return `#${m6[1].toUpperCase()}`;
+      const m3 = trimmed.match(/^#([0-9a-fA-F]{3})$/);
+      if (m3) {
+        const [r, g, b] = m3[1].split('');
+        return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+      }
+      return null;
+    }
+
+    /**
+     * Infiere el rol de UI a partir de una etiqueta textual del manual de marca.
+     */
+    private inferRoleFromLabel(label: string): string | null {
+      const norm = label.toLowerCase();
+      if (/principal|primario|primary|base|marca/.test(norm)) return 'Principal';
+      if (/secundario|secondary/.test(norm)) return 'Secundario';
+      if (/acento|terciario|accent|tertiary/.test(norm)) return 'Acento';
+      if (/texto\s*secundario|text\s*secondary/.test(norm)) return 'Texto secundario';
+      if (/texto|text/.test(norm)) return 'Texto principal';
+      if (/fondo|background|\bbg\b/.test(norm)) return 'Fondo';
+      if (/superficie|surface|tarjeta|card/.test(norm)) return 'Superficie';
+      if (/borde|border/.test(norm)) return 'Borde';
+      if (/éxito|exito|success/.test(norm)) return 'Éxito';
+      if (/advertencia|warning/.test(norm)) return 'Advertencia';
+      if (/error|danger/.test(norm)) return 'Error';
+      if (/información|informacion|info/.test(norm)) return 'Información';
+      return null;
+    }
+
+    /**
+     * Extrae todos los colores definidos en el manual de marca (Fase 1),
+     * soportando tanto `paleta_manual` estructurada como texto libre en `colores`.
+     */
+    getManualBrandColors(): Array<{ rol: string; hex: string; enabled: boolean; nombre?: string }> {
+      const paletaManual = this.identidadMarca?.paleta_manual;
+      if (Array.isArray(paletaManual) && paletaManual.length > 0) {
+        const parsed: Array<{ rol: string; hex: string; enabled: boolean; nombre?: string }> = [];
+        for (const item of paletaManual) {
+          const hex = this.normalizeHex6(item?.hex || item?.hex_code || item?.codigo);
+          if (!hex) continue;
+          parsed.push({
+            rol: item?.rol || item?.uso || 'Personalizado',
+            hex,
+            enabled: true,
+            nombre: item?.nombre
+          });
+        }
+        if (parsed.length > 0) return parsed;
+      }
+
+      const rawColors = this.identidadMarca?.colores;
+      const defaultPositionalRoles = ['Principal', 'Secundario', 'Acento', 'Fondo', 'Superficie'];
+      const results: Array<{ rol: string; hex: string; enabled: boolean; nombre?: string }> = [];
+      const seenHexes = new Set<string>();
+
+      if (typeof rawColors === 'string' && rawColors.trim()) {
+        const segments = rawColors.split(/[,;\n]+/);
+        for (const seg of segments) {
+          const hexMatches = seg.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g);
+          if (!hexMatches) continue;
+          const inferredRole = this.inferRoleFromLabel(seg);
+          for (const rawHex of hexMatches) {
+            const hex = this.normalizeHex6(rawHex);
+            if (!hex || seenHexes.has(hex)) continue;
+            seenHexes.add(hex);
+            const fallbackRole = defaultPositionalRoles[results.length] || 'Personalizado';
+            results.push({
+              rol: inferredRole || fallbackRole,
+              hex,
+              enabled: true
+            });
           }
         }
-      ];
+      } else if (Array.isArray(rawColors)) {
+        for (const item of rawColors) {
+          const rawHex = typeof item === 'string' ? item : item?.hex || item?.codigo;
+          const hex = this.normalizeHex6(rawHex);
+          if (!hex || seenHexes.has(hex)) continue;
+          seenHexes.add(hex);
+          const rol = typeof item === 'object' ? (item?.rol || item?.uso) : null;
+          results.push({
+            rol: rol || defaultPositionalRoles[results.length] || 'Personalizado',
+            hex,
+            enabled: true
+          });
+        }
+      }
+
+      return results;
+    }
+
+    /**
+     * Prellena los colores anclados del manual de marca (incluyendo Principal para fidelidad exacta).
+     */
+    private prefillPinnedManualColors(): void {
+      if (this.pinnedManualColors.length > 0) return;
+
+      const manualColors = this.getManualBrandColors();
+      if (manualColors.length > 0) {
+        this.pinnedManualColors = manualColors.map((c) => ({ ...c, enabled: true }));
+        this.usePinnedManualColors = true;
+      }
+    }
+
+    /**
+     * Detecta si un color estructural del manual contradice la polaridad del tema (light/dark).
+     */
+    isPolarityConflict(rol: string, hex: string, mode: string): boolean {
+      const norm = this.normalizeHex6(hex);
+      if (!norm) return false;
+      const hsl = hexToHsl(norm);
+      if (!hsl) return false;
+
+      const isDark = mode === 'dark';
+      if (rol === 'Fondo' || rol === 'Superficie') {
+        return (isDark && hsl.l > 0.55) || (!isDark && hsl.l < 0.40);
+      }
+      if (rol === 'Borde') {
+        return (isDark && hsl.l > 0.65) || (!isDark && hsl.l < 0.35);
+      }
+      if (rol === 'Texto principal' || rol === 'Texto secundario') {
+        return (isDark && hsl.l < 0.45) || (!isDark && hsl.l > 0.60);
+      }
+      return false;
+    }
+
+    addPinnedManualColor(): void {
+      this.usePinnedManualColors = true;
+      this.pinnedManualColors.push({
+        rol: 'Secundario',
+        hex: '#7C3AED',
+        enabled: true
+      });
+    }
+
+    removePinnedManualColor(index: number): void {
+      this.pinnedManualColors.splice(index, 1);
+      if (this.pinnedManualColors.length === 0) {
+        this.usePinnedManualColors = false;
+      }
+    }
+
+    private buildPinnedColorsMap(): Record<string, string> | undefined {
+      const map: Record<string, string> = {};
+      for (const item of this.pinnedManualColors) {
+        if (!item.enabled) continue;
+        const hex = this.normalizeHex6(item.hex);
+        if (!hex || !item.rol) continue;
+        map[item.rol] = hex;
+      }
+      return Object.keys(map).length > 0 ? map : undefined;
+    }
+
+    /**
+     * Importa directamente los colores del manual de marca de la Fase 1 al Design System,
+     * fusionándolos por rol sin alterar sus códigos HEX originales.
+     */
+    importarColoresManual(): void {
+      const manualColors = this.getManualBrandColors();
+      if (manualColors.length === 0) return;
+
+      const roleToToken: Record<string, string> = {
+        'Principal': 'color.primary',
+        'Secundario': 'color.secondary',
+        'Acento': 'color.accent',
+        'Fondo': 'color.background',
+        'Superficie': 'color.surface',
+        'Borde': 'color.border',
+        'Texto principal': 'color.text.primary',
+        'Texto secundario': 'color.text.secondary',
+        'Éxito': 'color.success',
+        'Advertencia': 'color.warning',
+        'Error': 'color.error',
+        'Información': 'color.info'
+      };
+
+      const nuevos: ColorItem[] = manualColors.map((c, idx) => ({
+        proyecto_id: this.proyectoId,
+        hex_code: c.hex,
+        nombre: c.nombre || `${c.rol} (Manual)`,
+        token_name: roleToToken[c.rol] || `color.brand.${idx + 1}`,
+        uso: c.rol,
+        orden: idx
+      }));
+
+      this.persistGeneratedPalette(
+        nuevos,
+        'append',
+        () => {
+          this.brandImportFeedback = `Se importaron ${nuevos.length} color(es) del manual de marca.`;
+          setTimeout(() => { this.brandImportFeedback = ''; }, 3500);
+        },
+        (err) => {
+          console.error('Error importando colores del manual:', err);
+          this.brandImportFeedback = 'Error al importar los colores del manual.';
+        },
+        false
+      );
+    }
+
+    /**
+     * Aplica anclaje opcional de colores del manual de marca en cliente (usado por Material You).
+     */
+    private applyPinnedManualColors<
+      T extends { hex_code: string; token_name?: string; uso?: string }
+    >(colores: T[]): T[] {
+      if (!this.usePinnedManualColors) return colores;
+
+      const pinnedMap = this.buildPinnedColorsMap();
+      if (!pinnedMap) return colores;
 
       const result = colores.map((c) => ({ ...c }));
-      for (const rule of pinnedRules) {
-        if (!isValidHex(rule.hex)) continue;
+      for (const [rol, hex] of Object.entries(pinnedMap)) {
+        const rolLower = rol.toLowerCase();
         const idx = result.findIndex((c) => {
-          const token = (c.token_name || '').toLowerCase();
           const uso = (c.uso || '').toLowerCase();
-          return rule.tokenNames.includes(token) || rule.usoKeywords.some((kw) => uso.includes(kw));
+          const token = (c.token_name || '').toLowerCase();
+          return uso === rolLower || uso.includes(rolLower) || token.includes(rolLower);
         });
         if (idx >= 0) {
-          result[idx] = { ...result[idx], hex_code: rule.hex };
+          result[idx] = { ...result[idx], hex_code: hex };
         } else {
-          result.push({ ...rule.fallback, proyecto_id: this.proyectoId, orden: result.length });
+          result.push({
+            hex_code: hex,
+            nombre: `${rol} (Manual)`,
+            token_name: `color.manual.${rolLower.replace(/\s+/g, '-')}`,
+            uso: rol,
+            proyecto_id: this.proyectoId,
+            orden: result.length
+          } as unknown as T);
         }
       }
       return result;
@@ -502,9 +716,10 @@ export class DisenoVisualColorsComponent {
       nuevosColores: ColorItem[],
       applyMode: 'replace' | 'append',
       onSuccess: () => void,
-      onError: (err: unknown) => void
+      onError: (err: unknown) => void,
+      applyClientPinning: boolean = true
     ): void {
-      const coloresConAnclaje = this.applyPinnedManualColors(nuevosColores);
+      const coloresConAnclaje = applyClientPinning ? this.applyPinnedManualColors(nuevosColores) : nuevosColores;
 
       if (applyMode === 'replace') {
         this.disenoVisualService.reemplazarColoresBatch(this.proyectoId, coloresConAnclaje).subscribe({
@@ -547,6 +762,17 @@ export class DisenoVisualColorsComponent {
           c => c.token_name === `md.sys.color.${cleanId}` || c.token_name.endsWith(cleanId)
         );
         return found?.hex_code || fallback;
+      }
+
+      getMssboaTokenHex(tokenName: string, fallback: string = '#000000'): string {
+        const found = this.mssboaResult?.colores?.find(
+          c => c.token_name === tokenName || c.uso.toLowerCase() === tokenName.toLowerCase()
+        );
+        return found?.hex_code || fallback;
+      }
+
+      getContrastText(bgHex: string): string {
+        return this.contrastRatio(bgHex, '#ffffff') >= 3.0 ? '#ffffff' : '#0f172a';
       }
     }
 

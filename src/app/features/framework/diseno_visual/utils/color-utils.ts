@@ -25,7 +25,7 @@ export function hexToRgb(hex: string): RgbColor | null {
 }
 
 /**
- * Calcula la luminancia relativa conforme a las directrices WCAG 2.1
+ * Calcula la luminancia relativa sRGB de un color
  */
 export function luminance(r: number, g: number, b: number): number {
   const a = [r, g, b].map((v) => {

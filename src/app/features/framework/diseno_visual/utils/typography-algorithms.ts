@@ -1420,6 +1420,131 @@ export function extractNumericWeight(weightInput: string | number | undefined): 
   return 400;
 }
 
+export const SYSTEM_WEB_SAFE_FONTS: readonly string[] = [
+  'Arial',
+  'Helvetica',
+  'Verdana',
+  'Tahoma',
+  'Trebuchet MS',
+  'Georgia',
+  'Times New Roman',
+  'Courier New',
+  'Segoe UI'
+];
+
+const EXTRA_GOOGLE_FONTS: readonly string[] = [
+  'Plus Jakarta Sans',
+  'DM Sans',
+  'JetBrains Mono',
+  'Bebas Neue',
+  'Source Sans 3',
+  'Manrope',
+  'IBM Plex Sans'
+];
+
+export type FontLoadState = 'idle' | 'loading' | 'loaded' | 'error';
+export type ResolvedFontStatus = 'catalog' | 'google' | 'system' | 'loading' | 'not_found';
+
+const googleFontStatusCache = new Map<string, FontLoadState>();
+const googleFontListeners = new Map<string, Set<(status: FontLoadState) => void>>();
+
+function notifyGoogleFontListeners(cacheKey: string, status: FontLoadState): void {
+  googleFontStatusCache.set(cacheKey, status);
+  const listeners = googleFontListeners.get(cacheKey);
+  if (listeners) {
+    listeners.forEach((cb) => cb(status));
+    googleFontListeners.delete(cacheKey);
+  }
+}
+
+export function getKnownFontCatalog(): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const name of [...Object.keys(FONT_MORPHOLOGY_CATALOG), ...EXTRA_GOOGLE_FONTS, ...SYSTEM_WEB_SAFE_FONTS]) {
+    const key = name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(name);
+    }
+  }
+  return result;
+}
+
+export function isSystemFont(fontName?: string): boolean {
+  if (!fontName || !fontName.trim()) return false;
+  const clean = fontName.trim().replace(/\s+/g, ' ').toLowerCase();
+  return SYSTEM_WEB_SAFE_FONTS.some((f) => f.toLowerCase() === clean);
+}
+
+export function isFontInMorphologyCatalog(fontName?: string): boolean {
+  if (!fontName || !fontName.trim()) return false;
+  const clean = fontName.trim().replace(/\s+/g, ' ').toLowerCase();
+  return Object.keys(FONT_MORPHOLOGY_CATALOG).some((k) => k.toLowerCase() === clean);
+}
+
+function levenshteinDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+      prev = temp;
+    }
+  }
+  return dp[n];
+}
+
+/**
+ * Busca la fuente más cercana en el catálogo conocido cuando hay errores de escritura o espacios faltantes.
+ */
+export function findClosestFontMatch(fontName?: string): string | null {
+  const clean = (fontName || '').trim().replace(/\s+/g, ' ');
+  if (clean.length < 3) return null;
+
+  const lower = clean.toLowerCase();
+  const compact = lower.replace(/\s+/g, '');
+  const catalog = getKnownFontCatalog();
+
+  // Coincidencia exacta o sin espacios (ej. "opensans" -> "Open Sans")
+  for (const candidate of catalog) {
+    const candLower = candidate.toLowerCase();
+    if (candLower === lower) return null; // Ya es exacta
+    if (candLower.replace(/\s+/g, '') === compact) return candidate;
+  }
+
+  let bestMatch: string | null = null;
+  let bestDist = Infinity;
+  const maxAllowed = compact.length <= 5 ? 1 : compact.length <= 9 ? 2 : 3;
+
+  for (const candidate of catalog) {
+    const candCompact = candidate.toLowerCase().replace(/\s+/g, '');
+    const dist = levenshteinDistance(compact, candCompact);
+    if (dist <= maxAllowed && dist < bestDist) {
+      bestDist = dist;
+      bestMatch = candidate;
+    }
+  }
+  return bestMatch;
+}
+
+/**
+ * Normaliza espacios y capitalización si coincide con una fuente conocida (incluyendo sin espacios).
+ */
+export function normalizeFontInput(fontName?: string): string {
+  const clean = (fontName || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return '';
+  const lower = clean.toLowerCase();
+  const compact = lower.replace(/\s+/g, '');
+  const exact = getKnownFontCatalog().find(
+    (f) => f.toLowerCase() === lower || f.toLowerCase().replace(/\s+/g, '') === compact
+  );
+  return exact || clean;
+}
+
 export function getFontProfile(fontName: string): FontMorphologyProfile {
   if (!fontName) {
     return FONT_MORPHOLOGY_CATALOG['Inter'];
@@ -1437,16 +1562,71 @@ export function getFontProfile(fontName: string): FontMorphologyProfile {
     return FONT_MORPHOLOGY_CATALOG[matchKey];
   }
 
-  // Fallback por defecto analítico
-  const isSerifGuess = /serif|georgia|times|garamond|baskerville/i.test(cleanName);
+  // Fallback analítico extendido para fuentes externas al catálogo
+  if (/mono|code|courier|consolas|fira\s*code|jetbrains/i.test(cleanName)) {
+    return {
+      name: cleanName,
+      category: 'Sans-Serif Neutra',
+      serifness: 0.0,
+      geometry: 0.65,
+      decorativeness: 0.25,
+      xHeightRatio: 0.72,
+      strokeContrast: 1.0,
+      primarySuitability: 'body',
+      archetypes: ['tech', 'dashboard']
+    };
+  }
+
+  if (/serif|georgia|times|garamond|baskerville|bodoni|didot/i.test(cleanName)) {
+    return {
+      name: cleanName,
+      category: 'Serif',
+      serifness: 0.9,
+      geometry: 0.4,
+      decorativeness: 0.3,
+      xHeightRatio: 0.68,
+      strokeContrast: 1.8,
+      primarySuitability: 'both',
+      archetypes: ['editorial']
+    };
+  }
+
+  if (/slab|display|bebas|oswald|anton|impact/i.test(cleanName)) {
+    return {
+      name: cleanName,
+      category: 'Display',
+      serifness: 0.15,
+      geometry: 0.7,
+      decorativeness: 0.7,
+      xHeightRatio: 0.74,
+      strokeContrast: 1.3,
+      primarySuitability: 'headings',
+      archetypes: ['editorial', 'tech']
+    };
+  }
+
+  if (/round|nunito|quicksand|comfortaa|fredoka|varela/i.test(cleanName)) {
+    return {
+      name: cleanName,
+      category: 'Sans-Serif Geométrica',
+      serifness: 0.0,
+      geometry: 0.85,
+      decorativeness: 0.35,
+      xHeightRatio: 0.72,
+      strokeContrast: 1.05,
+      primarySuitability: 'both',
+      archetypes: ['friendly']
+    };
+  }
+
   return {
     name: cleanName,
-    category: isSerifGuess ? 'Serif' : 'Sans-Serif Neutra',
-    serifness: isSerifGuess ? 0.9 : 0.0,
+    category: 'Sans-Serif Neutra',
+    serifness: 0.0,
     geometry: 0.5,
     decorativeness: 0.2,
     xHeightRatio: 0.70,
-    strokeContrast: isSerifGuess ? 1.8 : 1.1,
+    strokeContrast: 1.1,
     primarySuitability: 'both',
     archetypes: ['saas']
   };
@@ -1454,19 +1634,125 @@ export function getFontProfile(fontName: string): FontMorphologyProfile {
 
 /**
  * Inyecta dinámicamente la hoja de estilo de Google Fonts en el <head> del documento
- * para garantizar la disponibilidad inmediata de fuentes en cualquier componente o modal.
+ * y registra su estado real de carga (evitando peticiones innecesarias para fuentes del sistema).
  */
-export function loadGoogleFont(fontFamily: string): void {
-  if (!fontFamily || typeof document === 'undefined') return;
-  const fontNameFormatted = fontFamily.trim().replace(/\s+/g, '+');
+export function loadGoogleFont(
+  fontFamily: string,
+  onStatusChange?: (status: FontLoadState) => void
+): void {
+  const clean = (fontFamily || '').trim().replace(/\s+/g, ' ');
+  if (!clean || typeof document === 'undefined') return;
+
+  if (isSystemFont(clean)) {
+    googleFontStatusCache.set(clean.toLowerCase(), 'loaded');
+    onStatusChange?.('loaded');
+    return;
+  }
+
+  const cacheKey = clean.toLowerCase();
+  const cached = googleFontStatusCache.get(cacheKey);
+  if (cached === 'loaded' || cached === 'error') {
+    onStatusChange?.(cached);
+    return;
+  }
+
+  if (onStatusChange) {
+    let listeners = googleFontListeners.get(cacheKey);
+    if (!listeners) {
+      listeners = new Set();
+      googleFontListeners.set(cacheKey, listeners);
+    }
+    listeners.add(onStatusChange);
+  }
+
+  const fontNameFormatted = clean.replace(/\s+/g, '+');
   const linkId = `google-font-${fontNameFormatted.toLowerCase()}`;
-  if (!document.getElementById(linkId)) {
-    const link = document.createElement('link');
+  let link = document.getElementById(linkId) as HTMLLinkElement | null;
+
+  if (!link) {
+    googleFontStatusCache.set(cacheKey, 'loading');
+    link = document.createElement('link');
     link.id = linkId;
     link.rel = 'stylesheet';
     link.href = `https://fonts.googleapis.com/css2?family=${fontNameFormatted}:wght@300;400;500;600;700;800&display=swap`;
+    link.addEventListener('load', () => notifyGoogleFontListeners(cacheKey, 'loaded'));
+    link.addEventListener('error', () => notifyGoogleFontListeners(cacheKey, 'error'));
     document.head.appendChild(link);
+  } else if (!cached || cached === 'idle') {
+    if (link.sheet) {
+      notifyGoogleFontListeners(cacheKey, 'loaded');
+    } else {
+      googleFontStatusCache.set(cacheKey, 'loading');
+      link.addEventListener('load', () => notifyGoogleFontListeners(cacheKey, 'loaded'));
+      link.addEventListener('error', () => notifyGoogleFontListeners(cacheKey, 'error'));
+    }
   }
+}
+
+export function getGoogleFontLoadState(fontFamily?: string): FontLoadState {
+  const clean = (fontFamily || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!clean) return 'idle';
+  return googleFontStatusCache.get(clean) || 'idle';
+}
+
+export function isFontAvailableLocally(fontFamily?: string): boolean {
+  const clean = (fontFamily || '').trim().replace(/\s+/g, ' ');
+  if (!clean || typeof document === 'undefined') return false;
+
+  // 1. Verificar si existe un @font-face cargado explícitamente con ese nombre
+  if (document.fonts && typeof (document.fonts as any)[Symbol.iterator] === 'function') {
+    for (const face of Array.from(document.fonts)) {
+      const faceFamily = (face.family || '').replace(/^['"]|['"]$/g, '').trim().toLowerCase();
+      if (faceFamily === clean.toLowerCase() && face.status === 'loaded') {
+        return true;
+      }
+    }
+  }
+
+  // 2. Medición real en Canvas comparando contra fuentes genéricas del sistema
+  // (document.fonts.check() devuelve true para cualquier fuente sin @font-face)
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+
+    const sampleText = 'mmmmmmmmmmlli1234567890WwQq@';
+    const sanitized = clean.replace(/["\\]/g, '');
+    const baseFallbacks = ['monospace', 'sans-serif', 'serif'];
+
+    for (const base of baseFallbacks) {
+      ctx.font = `72px ${base}`;
+      const baseWidth = ctx.measureText(sampleText).width;
+      ctx.font = `72px "${sanitized}", ${base}`;
+      const testWidth = ctx.measureText(sampleText).width;
+      if (testWidth !== baseWidth) {
+        return true;
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function resolveFontStatus(fontFamily?: string): {
+  status: ResolvedFontStatus;
+  suggestion: string | null;
+} {
+  const clean = (fontFamily || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return { status: 'not_found', suggestion: null };
+  if (isFontInMorphologyCatalog(clean)) return { status: 'catalog', suggestion: null };
+  if (isSystemFont(clean)) return { status: 'system', suggestion: null };
+
+  const loadState = getGoogleFontLoadState(clean);
+  if (loadState === 'loaded') return { status: 'google', suggestion: null };
+  if (loadState === 'loading') return { status: 'loading', suggestion: null };
+  if (loadState === 'error') {
+    if (isFontAvailableLocally(clean)) return { status: 'system', suggestion: null };
+    return { status: 'not_found', suggestion: findClosestFontMatch(clean) };
+  }
+
+  return { status: 'loading', suggestion: findClosestFontMatch(clean) };
 }
 
 export function ensureGoogleFontsLoaded(fonts: (string | undefined | null)[]): void {

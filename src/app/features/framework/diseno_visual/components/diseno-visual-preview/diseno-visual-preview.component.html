@@ -22,7 +22,7 @@
           </div>
           <div class="text-end flex-shrink-0" style="max-width: 240px;">
             <div class="fw-bold text-dark small mt-1">Sistema de Diseño STYLE</div>
-            <div class="text-muted small" style="font-size: 0.7rem; line-height: 1.3;">Colores, Tipografía, Contraste, Iconografía y Layout</div>
+            <div class="text-muted small" style="font-size: 0.7rem; line-height: 1.3;">Colores, Tipografía, Iconografía y Layout</div>
           </div>
         </div>
       </div>
@@ -37,7 +37,10 @@
             </svg>
             Paleta de Colores & Rampas Cromáticas (50–900)
           </div>
-          <span class="badge-token-count">{{ colores().length }} Tokens Configurados</span>
+          <div class="d-flex align-items-center gap-2">
+            <span class="token-code-chip" *ngIf="colores().length > 0">{{ motorColorActivo() }}</span>
+            <span class="badge-token-count">{{ colores().length }} Tokens Configurados</span>
+          </div>
         </div>
 
         <!-- Filtros de Categoría para Bento Grid -->
@@ -117,7 +120,12 @@
             </svg>
             Live Type Playpen & Escala Tipográfica
           </div>
-          <span class="badge-token-count">{{ tipografias().length }} Niveles</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="token-code-chip" *ngIf="config()?.escala_base || config()?.escala_ratio">
+              Base {{ config()?.escala_base || 16 }}px &middot; Ratio {{ config()?.escala_ratio || 1.25 }}
+            </span>
+            <span class="badge-token-count">{{ tipografias().length }} Niveles</span>
+          </div>
         </div>
 
         <div class="live-type-toolbar">
@@ -135,7 +143,8 @@
         <div class="typo-list custom-scrollbar">
           <div class="typo-row" *ngFor="let tipo of tipografias()">
             <div class="typo-specimen"
-              [style.font-family]="tipo.tipo_fuente === 'Principal' ? 'var(--preview-font-primary)' : 'var(--preview-font-secondary)'">
+              [style.font-family]="tipo.tipo_fuente === 'Principal' ? 'var(--preview-font-primary)' : 'var(--preview-font-secondary)'"
+              [style.font-weight]="getFontWeightValue(tipo.peso)">
               Aa
             </div>
             <div class="typo-details">
@@ -148,7 +157,8 @@
                 <div class="typo-sample"
                   [style.font-family]="tipo.tipo_fuente === 'Principal' ? 'var(--preview-font-primary)' : 'var(--preview-font-secondary)'"
                   [style.font-weight]="getFontWeightValue(tipo.peso)" [style.font-size.px]="tipo.tamano_px"
-                  [style.line-height]="tipo.interlineado" [style.color]="getColor('Texto principal', '#1f2937')">
+                  [style.line-height]="tipo.interlineado" [style.letter-spacing]="getTracking(tipo)"
+                  [style.color]="getColor('Texto principal', '#1f2937')">
                   {{ customPreviewText || 'Texto de muestra tipográfica' }}
                 </div>
                 <div class="anatomy-guide-line"></div>
@@ -157,50 +167,13 @@
             <div class="typo-meta">
               <span class="meta-px">{{ tipo.tamano_px }}px</span>
               <span class="meta-weight">{{ getPesoDisplay(tipo.peso) }}</span>
-              <span class="meta-leading">{{ tipo.interlineado }}x</span>
+              <span class="meta-leading">{{ tipo.interlineado }}x &middot; {{ getTracking(tipo) }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 3. Validación de Contraste (WCAG) -->
-      <div class="bento-item bento-contrast" (mousemove)="onCardMouseMove($event)">
-        <div class="bento-title-row">
-          <div class="bento-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M12 2a10 10 0 0 1 0 20z"></path>
-            </svg>
-            Contraste y Legibilidad (WCAG)
-          </div>
-          <span class="badge-token-count">{{ contrastPairs().length }} Pares Clave</span>
-        </div>
-
-        <div class="contrast-pairs-grid">
-          <div class="contrast-pair-card" *ngFor="let pair of contrastPairs()">
-            <div class="contrast-sample-box" [style.background-color]="pair.bg" [style.color]="pair.fg">
-              <div class="d-flex align-items-baseline gap-2 min-w-0 flex-grow-1">
-                <span class="fw-bold flex-shrink-0">Aa</span>
-                <span class="small text-truncate">Texto de ejemplo</span>
-              </div>
-              <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                <span class="badge bg-white text-dark border" style="font-size: 0.66rem;">{{ pair.ratio }}:1</span>
-                <span class="badge rounded-pill"
-                  [ngClass]="pair.passed ? 'bg-success text-white' : 'bg-warning text-dark'"
-                  style="font-size: 0.66rem;">
-                  {{ pair.level }}
-                </span>
-              </div>
-            </div>
-            <div class="d-flex flex-column mt-2 min-w-0">
-              <span class="fw-semibold text-dark text-truncate" style="font-size: 0.78rem;">{{ pair.label }}</span>
-              <span class="text-muted text-truncate" style="font-size: 0.7rem;">{{ pair.fg }} sobre {{ pair.bg }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Iconografía -->
+      <!-- 3. Iconografía -->
       <div class="bento-item bento-icons" (mousemove)="onCardMouseMove($event)">
         <div class="bento-title-row">
           <div class="bento-title">
@@ -312,7 +285,8 @@
 
       <!-- SAAS APPLICATION BROWSER WINDOW (10. BIG ELEMENTS) -->
       <div class="saas-browser-window" [class.viewport-desktop]="saasViewportMode === 'desktop'"
-        [class.viewport-tablet]="saasViewportMode === 'tablet'" [class.viewport-mobile]="saasViewportMode === 'mobile'">
+        [class.viewport-tablet]="saasViewportMode === 'tablet'" [class.viewport-mobile]="saasViewportMode === 'mobile'"
+        [ngStyle]="getUiTypographyStyle(['Body', 'Párrafo', 'Cuerpo'], 12, 16)">
 
         <!-- Top Browser Chrome / Window Bar -->
         <div class="saas-window-topbar">
@@ -385,8 +359,9 @@
             <!-- Brand Logo (01. Colors & 02. Typography) -->
             <div class="saas-brand-box">
               <div class="brand-logo-sq" [style.background-color]="getColor('Principal', '#2563eb')"
+                [style.color]="'var(--preview-on-primary-color, #ffffff)'"
                 [style.border-radius.px]="halfRadius">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                   <line x1="2" y1="10" x2="22" y2="10"></line>
                 </svg>
@@ -439,7 +414,8 @@
             <!-- Bottom User Profile Card (09. Small Elements & 11. Cards) -->
             <div class="sidebar-user-footer">
               <div class="user-avatar-wrap">
-                <div class="saas-avatar" [style.background-color]="getColor('Principal', '#2563eb')">NP</div>
+                <div class="saas-avatar" [style.background-color]="getColor('Principal', '#2563eb')"
+                  [style.color]="'var(--preview-on-primary-color, #ffffff)'">NP</div>
                 <span class="avatar-online-dot"></span>
               </div>
               <div class="user-info-text">
@@ -510,7 +486,8 @@
                     <span class="b-sep">/</span>
                     <span class="b-current">Liquidaciones & Conciliación</span>
                   </div>
-                  <h2 class="saas-page-title" [style.font-family]="'var(--preview-font-primary)'">Consola de Pagos & Tesorería</h2>
+                  <h2 class="saas-page-title" [style.font-family]="'var(--preview-font-primary)'"
+                    [ngStyle]="getUiTypographyStyle(['H2', 'H1', 'Display'], 17, 26)">Consola de Pagos & Tesorería</h2>
                 </div>
 
                 <!-- Header Search (06. Textfields) & Actions (08. Buttons) -->
@@ -683,7 +660,8 @@
               <div class="saas-table-card" [style.border-radius.px]="config()?.radio_borde_base ?? 8">
                 <div class="table-card-topbar">
                   <div class="table-title-group">
-                    <h3 class="table-heading" [style.font-family]="'var(--preview-font-primary)'">Registro de Operaciones &
+                    <h3 class="table-heading" [style.font-family]="'var(--preview-font-primary)'"
+                      [ngStyle]="getUiTypographyStyle(['H4', 'H3', 'H2'], 14, 20)">Registro de Operaciones &
                       Conciliación Bancaria</h3>
                     <span class="table-sub">Transacciones de cobro en tiempo real procesadas a través de la pasarela
                       multicanal</span>
@@ -849,7 +827,8 @@
                     <span class="b-sep">/</span>
                     <span class="b-current">Cuentas & Transferencias</span>
                   </div>
-                  <h2 class="saas-page-title" [style.font-family]="'var(--preview-font-primary)'">Configuración de Pagos & Tesorería
+                  <h2 class="saas-page-title" [style.font-family]="'var(--preview-font-primary)'"
+                    [ngStyle]="getUiTypographyStyle(['H2', 'H1', 'Display'], 17, 26)">Configuración de Pagos & Tesorería
                   </h2>
                 </div>
 
@@ -887,7 +866,8 @@
                 <!-- CARD 1: IDENTIDAD FISCAL & CUENTA BANCARIA (06. Textfields & 09. Small Elements) -->
                 <div class="saas-form-card" [style.border-radius.px]="config()?.radio_borde_base ?? 8">
                   <div class="form-card-header">
-                    <h3 class="form-card-title" [style.font-family]="'var(--preview-font-primary)'">Perfil de Tesorería & Cuenta
+                    <h3 class="form-card-title" [style.font-family]="'var(--preview-font-primary)'"
+                      [ngStyle]="getUiTypographyStyle(['H4', 'H3', 'H2'], 14, 20)">Perfil de Tesorería & Cuenta
                       Receptora</h3>
                     <p class="form-card-desc">Información fiscal corporativa, cuenta bancaria de abono y contacto
                       oficial.</p>
@@ -895,7 +875,8 @@
 
                   <!-- Avatar Upload Row (09. Small Elements) -->
                   <div class="avatar-uploader-row mb-4">
-                    <div class="saas-large-avatar" [style.background-color]="getColor('Principal', '#2563eb')">
+                    <div class="saas-large-avatar" [style.background-color]="getColor('Principal', '#2563eb')"
+                      [style.color]="'var(--preview-on-primary-color, #ffffff)'">
                       <span>NP</span>
                     </div>
                     <div class="avatar-meta-col">
@@ -978,7 +959,8 @@
                 <!-- CARD 2: PROTOCOLOS DE SEGURIDAD & WEBHOOKS (07. Selectors & 09. Small Elements) -->
                 <div class="saas-form-card" [style.border-radius.px]="config()?.radio_borde_base ?? 8">
                   <div class="form-card-header">
-                    <h3 class="form-card-title" [style.font-family]="'var(--preview-font-primary)'">Seguridad Transaccional &
+                    <h3 class="form-card-title" [style.font-family]="'var(--preview-font-primary)'"
+                      [ngStyle]="getUiTypographyStyle(['H4', 'H3', 'H2'], 14, 20)">Seguridad Transaccional &
                       Integración API</h3>
                     <p class="form-card-desc">Divisa base de liquidación, Webhooks en producción y autenticación 2FA.
                     </p>
@@ -1115,7 +1097,8 @@
                     <span class="b-sep">/</span>
                     <span class="b-current">Planes & Tarifas</span>
                   </div>
-                  <h2 class="saas-page-title" [style.font-family]="'var(--preview-font-primary)'">Tarifas de Procesamiento & Planes
+                  <h2 class="saas-page-title" [style.font-family]="'var(--preview-font-primary)'"
+                    [ngStyle]="getUiTypographyStyle(['H2', 'H1', 'Display'], 17, 26)">Tarifas de Procesamiento & Planes
                     de Cobro</h2>
                 </div>
 
@@ -1199,7 +1182,8 @@
 
                 <!-- TIER 2: BUSINESS SCALE (FEATURED CON COLOR PRIMARIO) -->
                 <div class="pricing-card card-featured" [style.border-radius.px]="config()?.radio_borde_base ?? 8">
-                  <div class="featured-ribbon-tag" [style.background-color]="getColor('Principal', '#2563eb')">
+                  <div class="featured-ribbon-tag" [style.background-color]="getColor('Principal', '#2563eb')"
+                    [style.color]="'var(--preview-on-primary-color, #ffffff)'">
                     TASA PREFERENCIAL
                   </div>
 

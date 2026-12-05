@@ -9,8 +9,7 @@ import {
   FontPairingEvaluation,
   FontPairingRecommendation,
   LayoutDensity,
-  TypographicArchetype,
-  TypographyHierarchyScore
+  TypographicArchetype
 } from '../../../../../../utils/typography-algorithms';
 import { TypographyEqualizerComponent } from '../typography-equalizer/typography-equalizer.component';
 
@@ -23,8 +22,10 @@ import { TypographyEqualizerComponent } from '../typography-equalizer/typography
 })
 export class TypographyHeaderComponent {
   @Input() config: DisenoVisualConfig | null = null;
-  @Input() scoreLecturabilidad: { score: string; color: string; mensaje: string } | null = null;
   @Input() pairingEvaluation: FontPairingEvaluation | null = null;
+  @Input() isPrimaryInCatalog: boolean = true;
+  @Input() isSecondaryInCatalog: boolean = true;
+  @Input() canEvaluatePairing: boolean = true;
   @Input() fuentesDisponibles: string[] = [];
   @Input() selectedArchetype: TypographicArchetype = 'saas';
   @Input() arquetipos: Array<{ id: TypographicArchetype; label: string; desc: string }> = [];
@@ -36,7 +37,6 @@ export class TypographyHeaderComponent {
   @Input() baselineGridStep: number = 4;
   @Input() gridModes: Array<{ label: string; value: number }> = [];
   @Input() enableFluidClamp: boolean = true;
-  @Input() hierarchyScore: TypographyHierarchyScore | null = null;
   @Input() progresionAscendente: TypographyItem[] = [];
   @Input() maxTamanoPx: number = 64;
 
@@ -48,6 +48,20 @@ export class TypographyHeaderComponent {
   @Output() layoutDensityChange = new EventEmitter<LayoutDensity>();
   @Output() baselineGridStepChange = new EventEmitter<number | string>();
   @Output() enableFluidClampChange = new EventEmitter<boolean>();
+
+  get externalFontsLabel(): string {
+    const missing: string[] = [];
+    const primary = this.config?.fuente_principal?.trim();
+    const secondary = this.config?.fuente_secundaria?.trim();
+
+    if (!this.isPrimaryInCatalog && primary) {
+      missing.push(primary);
+    }
+    if (!this.isSecondaryInCatalog && secondary && secondary.toLowerCase() !== (primary || '').toLowerCase()) {
+      missing.push(secondary);
+    }
+    return missing.join(' y ');
+  }
 
   onConfigChange() {
     this.configChange.emit();

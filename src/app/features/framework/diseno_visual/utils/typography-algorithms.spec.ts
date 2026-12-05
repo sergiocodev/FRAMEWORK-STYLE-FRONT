@@ -9,7 +9,11 @@ import {
   generateHarmonicScale,
   exportDesignTokens,
   FONT_MORPHOLOGY_CATALOG,
-  extractNumericWeight
+  extractNumericWeight,
+  SYSTEM_WEB_SAFE_FONTS,
+  loadGoogleFont,
+  resolveFontStatus,
+  isFontAvailableLocally
 } from './typography-algorithms';
 
 describe('Typography Mathematical Models & Algorithms', () => {
@@ -297,6 +301,62 @@ describe('Typography Mathematical Models & Algorithms', () => {
       expect(extractNumericWeight('ExtraBold (800)')).toBe(800);
       expect(extractNumericWeight(500)).toBe(500);
       expect(extractNumericWeight('medium')).toBe(500);
+    });
+  });
+
+  describe('10. Font Loading, System Fonts & Misspelled Font Resolution', () => {
+    it('debe inyectar CSS de Google Fonts para fuentes de catálogo (Inter) y externas (DM Sans)', () => {
+      const states: string[] = [];
+      loadGoogleFont('Inter', (s) => states.push(s));
+      const interLink = document.getElementById('google-font-inter') as HTMLLinkElement | null;
+      expect(interLink).not.toBeNull();
+      expect(interLink?.href).toContain('fonts.googleapis.com/css2?family=Inter');
+      expect(resolveFontStatus('Inter').status).toBe('catalog');
+
+      const dmStatesA: string[] = [];
+      const dmStatesB: string[] = [];
+      loadGoogleFont('DM Sans', (s) => dmStatesA.push(s));
+      loadGoogleFont('DM Sans', (s) => dmStatesB.push(s));
+
+      const dmLink = document.getElementById('google-font-dm+sans') as HTMLLinkElement | null;
+      expect(dmLink).not.toBeNull();
+      expect(dmLink?.href).toContain('fonts.googleapis.com/css2?family=DM+Sans');
+
+      dmLink?.dispatchEvent(new Event('load'));
+      expect(dmStatesA).toContain('loaded');
+      expect(dmStatesB).toContain('loaded');
+      expect(resolveFontStatus('DM Sans').status).toBe('google');
+    });
+
+    it('no debe consultar Google Fonts para SYSTEM_WEB_SAFE_FONTS (Arial, Georgia) y debe resolverlas como system', () => {
+      for (const sysFont of ['Arial', 'Georgia']) {
+        expect(SYSTEM_WEB_SAFE_FONTS).toContain(sysFont);
+        const statuses: string[] = [];
+        loadGoogleFont(sysFont, (s) => statuses.push(s));
+
+        const linkId = `google-font-${sysFont.toLowerCase().replace(/\s+/g, '+')}`;
+        expect(document.getElementById(linkId)).toBeNull();
+        expect(statuses).toEqual(['loaded']);
+        expect(resolveFontStatus(sysFont)).toEqual({ status: 'system', suggestion: null });
+      }
+    });
+
+    it('debe marcar fuentes mal escritas como not_found tras error de Google Fonts y sugerir la más cercana', () => {
+      expect(isFontAvailableLocally('FuenteInexistenteXYZ123')).toBeFalse();
+
+      const typoStates: string[] = [];
+      loadGoogleFont('Interr', (s) => typoStates.push(s));
+      const typoLink = document.getElementById('google-font-interr') as HTMLLinkElement | null;
+      expect(typoLink).not.toBeNull();
+
+      typoLink?.dispatchEvent(new Event('error'));
+      expect(typoStates).toContain('error');
+      expect(resolveFontStatus('Interr')).toEqual({ status: 'not_found', suggestion: 'Inter' });
+
+      loadGoogleFont('Montserat');
+      const montLink = document.getElementById('google-font-montserat') as HTMLLinkElement | null;
+      montLink?.dispatchEvent(new Event('error'));
+      expect(resolveFontStatus('Montserat')).toEqual({ status: 'not_found', suggestion: 'Montserrat' });
     });
   });
 });

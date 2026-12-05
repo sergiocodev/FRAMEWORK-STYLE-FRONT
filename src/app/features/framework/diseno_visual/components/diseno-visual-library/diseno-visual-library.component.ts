@@ -4,7 +4,6 @@ import { DisenoVisualService, VisualDesignStep } from '../../services/diseno-vis
 import { InvestigationService } from '../../../services/investigation.service';
 import { DisenoVisualColorsComponent } from './components/diseno-visual-colors/diseno-visual-colors.component';
 import { DisenoVisualTypographyComponent } from './components/diseno-visual-typography/diseno-visual-typography.component';
-import { DisenoVisualWcagComponent } from './components/diseno-visual-wcag/diseno-visual-wcag.component';
 import { DisenoVisualIconsComponent } from './components/diseno-visual-icons/diseno-visual-icons.component';
 import { DisenoVisualLayoutComponent } from './components/diseno-visual-layout/diseno-visual-layout.component';
 
@@ -25,7 +24,6 @@ export interface FlowStep {
     CommonModule,
     DisenoVisualColorsComponent,
     DisenoVisualTypographyComponent,
-    DisenoVisualWcagComponent,
     DisenoVisualIconsComponent,
     DisenoVisualLayoutComponent
   ],
@@ -43,7 +41,7 @@ export class DisenoVisualLibraryComponent implements OnInit {
   identidadMarca: any = null;
   activeTab: SystemTab = 'colors';
 
-  // Flujo secuencial estructurado (5 sistemas de diseño visual)
+  // Flujo secuencial estructurado (4 sistemas de diseño visual)
   steps: FlowStep[] = [
     {
       id: 'colors',
@@ -60,22 +58,15 @@ export class DisenoVisualLibraryComponent implements OnInit {
       description: 'Jerarquía y Fuentes'
     },
     {
-      id: 'wcag',
-      stepNumber: 3,
-      label: 'Contraste',
-      icon: 'contrast',
-      description: 'Matriz y Accesibilidad'
-    },
-    {
       id: 'icons',
-      stepNumber: 4,
+      stepNumber: 3,
       label: 'Iconografía',
       icon: 'icons',
       description: 'Librerías y SVG'
     },
     {
       id: 'layout',
-      stepNumber: 5,
+      stepNumber: 4,
       label: 'Espaciado & Layout',
       icon: 'grid',
       description: 'Grilla de 8pt y Formas'

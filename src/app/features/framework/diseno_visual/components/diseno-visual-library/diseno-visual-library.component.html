@@ -110,20 +110,12 @@
     <!-- Sistema 2: Tipografía & Escalas -->
     @if (activeTab === 'typography') {
     <section id="section-typography">
-      <app-diseno-visual-typography [proyectoId]="proyectoId">
+      <app-diseno-visual-typography [proyectoId]="proyectoId" [identidadMarca]="identidadMarca">
       </app-diseno-visual-typography>
     </section>
     }
 
-    <!-- Sistema 3: Contraste & WCAG 2.1 -->
-    @if (activeTab === 'wcag') {
-    <section id="section-wcag">
-      <app-diseno-visual-wcag [proyectoId]="proyectoId">
-      </app-diseno-visual-wcag>
-    </section>
-    }
-
-    <!-- Sistema 4: Iconografía -->
+    <!-- Sistema 3: Iconografía -->
     @if (activeTab === 'icons') {
     <section id="section-icons">
       <app-diseno-visual-icons [proyectoId]="proyectoId">

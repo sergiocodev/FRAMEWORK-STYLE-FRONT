@@ -1,11 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TypographyItem } from '../../../../../../services/diseno-visual.service';
-import {
-  calculateDynamicLineHeight,
-  TypographicArchetype,
-  TypographyHierarchyScore
-} from '../../../../../../utils/typography-algorithms';
+import { calculateDynamicLineHeight } from '../../../../../../utils/typography-algorithms';
 
 @Component({
   selector: 'app-typography-equalizer',
@@ -19,9 +15,6 @@ export class TypographyEqualizerComponent {
   @Input() escalaBase: number = 16;
   @Input() escalaRatio: number = 1.25;
   @Input() baselineGridStep: number = 4;
-  @Input() selectedArchetype: TypographicArchetype = 'saas';
-  @Input() enableFluidClamp: boolean = true;
-  @Input() hierarchyScore: TypographyHierarchyScore | null = null;
   @Input() maxTamanoPx: number = 64;
 
   getBarHeightPercentage(tamanoPx: number): number {

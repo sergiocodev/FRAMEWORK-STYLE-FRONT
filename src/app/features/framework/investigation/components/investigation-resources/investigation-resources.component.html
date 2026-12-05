@@ -76,7 +76,8 @@
             2. Identidad Institucional y Lineamientos de Marca
           </label>
           <p class="text-muted mb-0 small" style="font-size: 0.82rem;">
-            Indica si existe un manual de marca formal, los colores institucionales y la tipografía o lineamientos visuales.
+            Indica si existe un manual de marca formal, los colores institucionales y la tipografía o lineamientos
+            visuales.
           </p>
         </div>
       </div>
@@ -99,7 +100,8 @@
               ¿Cuenta con manual de marca o lineamientos visuales oficiales?
             </label>
             <span class="text-muted small" style="font-size: 0.78rem;">
-              Activa si el cliente dispone de paleta, tipografía y lineamientos estandarizados (puedes subir el logo en la sección de archivos).
+              Activa si el cliente dispone de paleta, tipografía y lineamientos estandarizados (puedes subir el logo en
+              la sección de archivos).
             </span>
           </div>
         </div>
@@ -119,50 +121,135 @@
                 Nombre de la Empresa o Producto <span class="text-muted fw-normal">(Opcional)</span>
               </label>
             </div>
-            <p class="text-muted small mb-2" style="font-size: 0.75rem;">Identificador comercial de la marca o sistema a diseñar</p>
+            <p class="text-muted small mb-2" style="font-size: 0.75rem;">Identificador comercial de la marca o sistema a
+              diseñar</p>
             <input type="text" class="form-control form-control-sm modern-input"
-              placeholder="Ej: TechNova, Estudio Norte..."
-              [(ngModel)]="identidadMarca.nombre"
-              (ngModelChange)="onIdentidadMarcaChange()"
-              [disabled]="!identidadMarca.tieneManual">
+              placeholder="Ej: TechNova, Estudio Norte..." [(ngModel)]="identidadMarca.nombre"
+              (ngModelChange)="onIdentidadMarcaChange()" [disabled]="!identidadMarca.tieneManual">
           </div>
         </div>
 
-        <!-- Colores Principales -->
-        <div class="col-12 col-md-6">
+        <!-- Colores del Manual de Marca (Grilla horizontal) -->
+        <div class="col-12 col-lg-7">
           <div class="p-3 rounded-3 border bg-light-subtle h-100">
-            <div class="d-flex align-items-center justify-content-between mb-1">
-              <label class="form-label text-dark fw-medium mb-0 small" style="font-size: 0.82rem;">
-                Colores Principales
-              </label>
-              <!-- Live Swatches -->
-              <div class="color-swatches-preview d-flex align-items-center gap-1" *ngIf="identidadMarca.tieneManual && colorSwatches.length > 0">
-                <span class="swatch-circle" *ngFor="let color of colorSwatches" [style.background-color]="color"
-                  [title]="color"></span>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+              <div class="d-flex align-items-center gap-2">
+                <label class="form-label text-dark fw-medium mb-0 small" style="font-size: 0.82rem;">
+                  Colores del Manual de Marca
+                </label>
+                <!-- Live Swatches -->
+                <div class="color-swatches-preview d-flex align-items-center gap-1"
+                  *ngIf="identidadMarca.tieneManual && colorSwatches.length > 0">
+                  <span class="swatch-circle" *ngFor="let color of colorSwatches" [style.background-color]="color"
+                    [title]="color"></span>
+                </div>
               </div>
+              <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.74rem;"
+                (click)="addBrandColor()" [disabled]="!identidadMarca.tieneManual">
+                + Agregar color
+              </button>
             </div>
-            <p class="text-muted small mb-2" style="font-size: 0.75rem;">Códigos HEX o nombres de color</p>
-            <div class="d-flex align-items-center gap-2">
-              <input type="text" class="form-control form-control-sm modern-input"
-                placeholder="Ej: Primario #FF3366, Secundario #7C3AED, Fondo #F8FAFC" [(ngModel)]="identidadMarca.colores"
-                (ngModelChange)="onIdentidadMarcaChange()"
-                [disabled]="!identidadMarca.tieneManual">
+            <p class="text-muted small mb-2" style="font-size: 0.75rem;">
+              Define cada color con su rol.
+            </p>
+
+            <!-- Grilla horizontal de colores -->
+            @if (paletaManual.length > 0) {
+            <div class="row g-2">
+              @for (item of paletaManual; track $index) {
+              <div class="col-12 col-sm-6">
+                <div class="p-2 rounded-2 border bg-white h-100 d-flex flex-column gap-2">
+                  <div class="d-flex align-items-center gap-1 flex-nowrap">
+                    <input type="color" class="form-control form-control-color border-0 p-0 flex-shrink-0"
+                      style="width: 28px; height: 28px; cursor: pointer;" [(ngModel)]="item.hex"
+                      (ngModelChange)="onPaletaManualChange()" [disabled]="!identidadMarca.tieneManual"
+                      title="Seleccionar color">
+                    <input type="text" class="form-control form-control-sm font-monospace px-1 flex-shrink-0"
+                      style="width: 78px; font-size: 0.75rem;" [(ngModel)]="item.hex"
+                      (ngModelChange)="onPaletaManualChange()" [disabled]="!identidadMarca.tieneManual"
+                      placeholder="#000000">
+                    <select class="form-select form-select-sm flex-grow-1 px-2"
+                      style="min-width: 0; font-size: 0.75rem;" [(ngModel)]="item.rol"
+                      (ngModelChange)="onPaletaManualChange()" [disabled]="!identidadMarca.tieneManual">
+                      @for (rol of rolesMarcaDisponibles; track rol) {
+                      <option [value]="rol">{{ rol }}</option>
+                      }
+                    </select>
+                    <button type="button" class="btn btn-sm text-danger p-0 px-1 border-0 flex-shrink-0"
+                      (click)="removeBrandColor($index)" [disabled]="!identidadMarca.tieneManual"
+                      title="Quitar color">&times;</button>
+                  </div>
+                  <input type="text" class="form-control form-control-sm" style="font-size: 0.74rem;"
+                    [(ngModel)]="item.nombre" (ngModelChange)="onPaletaManualChange()"
+                    [disabled]="!identidadMarca.tieneManual" placeholder="Nombre (opcional)">
+                </div>
+              </div>
+              }
             </div>
+            }
           </div>
         </div>
 
         <!-- Tipografía y Notas de Marca -->
-        <div class="col-12 col-md-6">
-          <div class="p-3 rounded-3 border bg-light-subtle h-100">
-            <label class="form-label text-dark fw-medium mb-1 small" style="font-size: 0.82rem;">
-              Tipografía y Notas de Marca
-            </label>
-            <p class="text-muted small mb-2" style="font-size: 0.75rem;">Tipografía corporativa o lineamientos visuales (los logos se suben en Archivos)
-            </p>
-            <input type="text" class="form-control form-control-sm modern-input"
-              placeholder="Ej: Usar tipografía Roboto, encabezados en negrita y cuerpo legible..."
-              [(ngModel)]="identidadMarca.notas" (ngModelChange)="onIdentidadMarcaChange()"
-              [disabled]="!identidadMarca.tieneManual">
+        <div class="col-12 col-lg-5">
+          <div class="p-3 rounded-3 border bg-light-subtle h-100 d-flex flex-column justify-content-between">
+            <div>
+              <label class="form-label text-dark fw-medium mb-1 small" style="font-size: 0.82rem;">
+                Tipografía y Notas de Marca
+              </label>
+              <p class="text-muted small mb-2" style="font-size: 0.75rem;">
+                Elige o escribe las fuentes del manual y registra notas visuales (los logos se suben en Archivos).
+              </p>
+
+              <datalist id="fuentesMarcaList">
+                @for (font of fuentesSugeridas; track font) {
+                <option [value]="font"></option>
+                }
+              </datalist>
+
+              <div class="row g-2 mb-2">
+                <div class="col-12 col-sm-6">
+                  <label class="form-label text-muted mb-1" style="font-size: 0.72rem;">Fuente Principal</label>
+                  <input type="text" list="fuentesMarcaList" class="form-control form-control-sm modern-input"
+                    placeholder="Ej: Inter, Montserrat, Arial..." [(ngModel)]="tipografiaManual.principal"
+                    (ngModelChange)="onTipografiaChange()" (blur)="normalizeManualFont('principal')"
+                    [disabled]="!identidadMarca.tieneManual">
+                  <div *ngIf="identidadMarca.tieneManual && getFontSuggestion('principal') as sugPrincipal"
+                    class="mt-1 d-flex align-items-center gap-1 flex-wrap" style="font-size: 0.7rem;">
+                    <span class="text-warning-emphasis">¿Quisiste decir</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-underline fw-semibold"
+                      style="font-size: 0.7rem;" (click)="applyFontSuggestion('principal', sugPrincipal)">
+                      {{ sugPrincipal }}
+                    </button>
+                    <span class="text-warning-emphasis">?</span>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="form-label text-muted mb-1" style="font-size: 0.72rem;">Fuente Secundaria</label>
+                  <input type="text" list="fuentesMarcaList" class="form-control form-control-sm modern-input"
+                    placeholder="Ej: Roboto, Open Sans..." [(ngModel)]="tipografiaManual.secundaria"
+                    (ngModelChange)="onTipografiaChange()" (blur)="normalizeManualFont('secundaria')"
+                    [disabled]="!identidadMarca.tieneManual">
+                  <div *ngIf="identidadMarca.tieneManual && getFontSuggestion('secundaria') as sugSecundaria"
+                    class="mt-1 d-flex align-items-center gap-1 flex-wrap" style="font-size: 0.7rem;">
+                    <span class="text-warning-emphasis">¿Quisiste decir</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-underline fw-semibold"
+                      style="font-size: 0.7rem;" (click)="applyFontSuggestion('secundaria', sugSecundaria)">
+                      {{ sugSecundaria }}
+                    </button>
+                    <span class="text-warning-emphasis">?</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label text-muted mb-1" style="font-size: 0.72rem;">Notas y lineamientos</label>
+              <textarea class="form-control form-control-sm modern-input" rows="2"
+                placeholder="Ej: Encabezados en negrita, cuerpo mínimo 14px, tono minimalista..."
+                [(ngModel)]="identidadMarca.notas" (ngModelChange)="onIdentidadMarcaChange()"
+                [disabled]="!identidadMarca.tieneManual"></textarea>
+            </div>
           </div>
         </div>
       </div>
@@ -242,17 +329,17 @@
                   <polyline points="10 9 9 9 8 9"></polyline>
                 </svg>
                 } @else if (isImageFile(file)) {
-                  @if (getFilePreviewUrl(file)) {
-                  <img [src]="getFilePreviewUrl(file)" [alt]="file.name" class="file-thumb-img"
-                    (click)="openImagePreview(file)" title="Ver imagen">
-                  } @else {
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                    <polyline points="21 15 16 10 5 21"></polyline>
-                  </svg>
-                  }
+                @if (getFilePreviewUrl(file)) {
+                <img [src]="getFilePreviewUrl(file)" [alt]="file.name" class="file-thumb-img"
+                  (click)="openImagePreview(file)" title="Ver imagen">
+                } @else {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                }
                 } @else {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">

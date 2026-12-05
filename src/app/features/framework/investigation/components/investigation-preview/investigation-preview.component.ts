@@ -26,7 +26,13 @@ export class InvestigationPreviewComponent implements OnChanges {
 
   @Input() recursos: any[] = [];
   @Input() restricciones: string = '';
-  @Input() identidadMarca: { tieneManual: boolean, nombre?: string, colores: string, notas: string } = { tieneManual: false, nombre: '', colores: '', notas: '' };
+  @Input() identidadMarca: {
+    tieneManual: boolean;
+    nombre?: string;
+    colores: string;
+    notas: string;
+    tipografia?: { principal?: string; secundaria?: string };
+  } = { tieneManual: false, nombre: '', colores: '', notas: '' };
 
   safeMarkdown: SafeHtml = '';
   copySuccess: boolean = false;
@@ -176,8 +182,17 @@ export class InvestigationPreviewComponent implements OnChanges {
       if ((this.identidadMarca?.colores || '').trim()) {
         brandLines.push(`<strong>Colores:</strong> ${this.formatReportText(this.identidadMarca.colores, '')}`);
       }
+      const typoPrincipal = (this.identidadMarca?.tipografia?.principal || '').trim();
+      const typoSecundaria = (this.identidadMarca?.tipografia?.secundaria || '').trim();
+      if (typoPrincipal || typoSecundaria) {
+        const typoParts = [
+          typoPrincipal ? `Principal: ${this.formatReportText(typoPrincipal, '')}` : '',
+          typoSecundaria ? `Secundaria: ${this.formatReportText(typoSecundaria, '')}` : ''
+        ].filter(Boolean);
+        brandLines.push(`<strong>Tipografía corporativa:</strong> ${typoParts.join(' · ')}`);
+      }
       if ((this.identidadMarca?.notas || '').trim()) {
-        brandLines.push(`<strong>Tipografía y notas:</strong> ${this.formatReportText(this.identidadMarca.notas, '')}`);
+        brandLines.push(`<strong>Notas visuales:</strong> ${this.formatReportText(this.identidadMarca.notas, '')}`);
       }
     }
     const brandHtml = brandLines.length > 0

@@ -88,7 +88,21 @@ export class InvestigationComponent implements OnInit, OnDestroy {
   get restricciones() { return this._restricciones; }
   set restricciones(v) { this._restricciones = v; this.triggerAutoSave(); }
 
-  private _identidadMarca: { tieneManual: boolean; nombre?: string; colores: string; notas: string } = { tieneManual: false, nombre: '', colores: '', notas: '' };
+  private _identidadMarca: {
+    tieneManual: boolean;
+    nombre?: string;
+    colores: string;
+    notas: string;
+    paleta_manual?: Array<{ hex: string; rol: string; nombre?: string }>;
+    tipografia?: { principal?: string; secundaria?: string };
+  } = {
+    tieneManual: false,
+    nombre: '',
+    colores: '',
+    notas: '',
+    paleta_manual: [],
+    tipografia: { principal: '', secundaria: '' }
+  };
   get identidadMarca() { return this._identidadMarca; }
   set identidadMarca(v) { this._identidadMarca = v; this.triggerAutoSave(); }
 
@@ -225,7 +239,20 @@ export class InvestigationComponent implements OnInit, OnDestroy {
           : [];
         this.analisisActual = data.informe.analisis_actual || '';
         this.restricciones = data.informe.restricciones || '';
-        this.identidadMarca = { tieneManual: false, nombre: '', colores: '', notas: '', ...(data.informe.identidad_marca || {}) };
+        const rawIdentidad = data.informe.identidad_marca || {};
+        this.identidadMarca = {
+          tieneManual: false,
+          nombre: '',
+          colores: '',
+          notas: '',
+          paleta_manual: [],
+          ...rawIdentidad,
+          tipografia: {
+            principal: '',
+            secundaria: '',
+            ...(rawIdentidad.tipografia || {})
+          }
+        };
 
         // Map Arquetipos
         this.usuarios = data.arquetipos.map((a: any) => {

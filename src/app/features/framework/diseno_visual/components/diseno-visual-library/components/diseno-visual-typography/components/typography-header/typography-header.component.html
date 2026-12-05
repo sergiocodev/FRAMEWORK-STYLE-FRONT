@@ -4,11 +4,6 @@
     <h6 class="fw-bold d-flex align-items-center gap-2 mb-0">
       Sistema Tipográfico Inteligente
     </h6>
-    <span *ngIf="scoreLecturabilidad"
-      class="badge bg-{{scoreLecturabilidad.color}} bg-opacity-10 text-{{scoreLecturabilidad.color}} border border-{{scoreLecturabilidad.color}} px-3 py-1"
-      style="font-size: 0.75rem;">
-      Índice GUI: {{scoreLecturabilidad.score}}
-    </span>
   </div>
   <div class="text-muted small mb-3">
     Basado en modelos psicofísicos de frecuencia espacial, curvas de interletrado óptico y afinidad
@@ -22,11 +17,18 @@
         <h6 class="fw-bold mb-2 text-dark d-flex align-items-center justify-content-between"
           style="font-size: 0.82rem;" *ngIf="pairingEvaluation">
           <span>Emparejamiento Morfológico</span>
-          <span
+          <span *ngIf="canEvaluatePairing; else externalPairingBadge"
             class="badge bg-{{pairingEvaluation.badgeColor}} bg-opacity-10 text-{{pairingEvaluation.badgeColor}} border border-{{pairingEvaluation.badgeColor}}"
             style="font-size: 0.68rem;">
             {{ pairingEvaluation.verdict }} ({{ pairingEvaluation.harmonyScore }}%)
           </span>
+          <ng-template #externalPairingBadge>
+            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary"
+              style="font-size: 0.68rem;"
+              title="Una o más fuentes no pertenecen al catálogo morfológico calibrado">
+              Perfil Externo
+            </span>
+          </ng-template>
         </h6>
 
         <div class="row g-2 mb-2">
@@ -60,8 +62,9 @@
           </div>
         </div>
 
-        <!-- Diagnóstico de Diferenciación y Compatibilidad Visual -->
-        <div class="p-2 rounded-3 bg-white border border-light mb-2" *ngIf="pairingEvaluation">
+        <!-- Diagnóstico de Diferenciación y Compatibilidad Visual (solo catálogo calibrado) -->
+        <ng-container *ngIf="pairingEvaluation && canEvaluatePairing; else externalPairingNotice">
+        <div class="p-2 rounded-3 bg-white border border-light mb-2">
           <!-- Cabecera del diagnóstico -->
           <div class="d-flex align-items-center justify-content-between mb-1">
             <div class="d-flex align-items-center gap-1">
@@ -107,9 +110,16 @@
             <span class="lh-sm">{{ pairingEvaluation.actionableTip }}</span>
           </div>
         </div>
+        </ng-container>
+        <ng-template #externalPairingNotice>
+          <div class="p-2 rounded-3 bg-light border border-light mb-2 text-muted" style="font-size: 0.7rem;">
+            Evaluación morfológica disponible solo cuando ambas fuentes pertenecen al catálogo calibrado
+            (<strong class="text-dark">{{ externalFontsLabel }}</strong> usa perfil externo).
+          </div>
+        </ng-template>
 
-        <!-- Recomendaciones automáticas según el Arquetipo seleccionado -->
-        <div class="mt-auto pt-1">
+        <!-- Recomendaciones automáticas según el Arquetipo seleccionado (solo si la Principal está en el catálogo) -->
+        <div class="mt-auto pt-1" *ngIf="isPrimaryInCatalog && recommendedPairings.length > 0; else noCatalogSuggestions">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <label class="small text-muted mb-0 fw-bold" style="font-size: 0.68rem;">
               Sugerencias para {{ selectedArchetype | uppercase }}:
@@ -130,12 +140,17 @@
             </button>
           </div>
         </div>
+        <ng-template #noCatalogSuggestions>
+          <div class="mt-auto pt-1 text-muted" style="font-size: 0.67rem;" *ngIf="!isPrimaryInCatalog">
+            Las sugerencias morfológicas se habilitan al seleccionar una fuente principal del catálogo.
+          </div>
+        </ng-template>
       </div>
     </div>
 
     <!-- Columna 2: Generador de Escala & Ritmo Vertical -->
     <div class="col-lg-7">
-      <div class="card border h-100 p-3 bg-white shadow-sm d-flex flex-column justify-content-between">
+      <div class="card border h-100 p-3 bg-white shadow-sm d-flex flex-column gap-3">
         <div>
           <!-- Cabecera con Tooltip Explicativo -->
           <div class="d-flex align-items-center gap-1 mb-2">
@@ -151,29 +166,32 @@
             </span>
           </div>
 
-          <!-- Inputs de configuración matemática reactiva (4 columnas proporcionales) -->
+          <!-- Inputs de configuración matemática reactiva (2 columnas x 2 filas) -->
           <div class="row g-2 align-items-end mb-2">
-            <div class="col-3">
-              <label class="small text-muted mb-1 fw-semibold" style="font-size: 0.68rem;">Base (px)</label>
+            <div class="col-6">
+              <label class="small text-muted mb-1 fw-semibold" style="font-size: 0.68rem;"
+                title="Tamaño del texto Body: 14px para dashboards densos; 16px estándar recomendado (1rem); 18–20px para lectura editorial. Evita bajar de 14px.">Base (px)</label>
               <input type="number" class="form-control form-control-sm" [ngModel]="escalaBase"
                 (ngModelChange)="onEscalaBaseChange($event)">
             </div>
-            <div class="col-3">
-              <label class="small text-muted mb-1 fw-semibold" style="font-size: 0.68rem;">Ratio Modular</label>
+            <div class="col-6">
+              <label class="small text-muted mb-1 fw-semibold" style="font-size: 0.68rem;"
+                title="Define el salto entre tamaños: 1.067–1.125 para dashboards densos; 1.200–1.250 recomendado para SaaS/UI; 1.333–1.618 para editorial y landing pages">Ratio Modular</label>
               <select class="form-select form-select-sm" [ngModel]="escalaRatio" (ngModelChange)="onEscalaRatioChange($event)">
                 <option *ngFor="let r of ratios" [value]="r.valor">{{r.nombre}}</option>
               </select>
             </div>
-            <div class="col-3">
-              <label class="small text-muted mb-1 fw-semibold" style="font-size: 0.68rem;">Densidad</label>
+            <div class="col-6">
+              <label class="small text-muted mb-1 fw-semibold" style="font-size: 0.68rem;"
+                title="Ajusta el interlineado (±6%): Compacto para dashboards y tablas densas; Estándar para UI general; Espacioso para lectura editorial continua">Densidad</label>
               <select class="form-select form-select-sm" [ngModel]="layoutDensity"
                 (ngModelChange)="onLayoutDensityChange($event)">
-                <option value="compact">Compacto</option>
-                <option value="normal">Estándar</option>
-                <option value="comfortable">Espacioso</option>
+                <option value="compact">Compacto (Dashboards / Tablas)</option>
+                <option value="normal">Estándar (UI General)</option>
+                <option value="comfortable">Espacioso (Lectura / Editorial)</option>
               </select>
             </div>
-            <div class="col-3">
+            <div class="col-6">
               <label class="small text-muted mb-1 fw-semibold" style="font-size: 0.68rem;"
                 title="En UI los bloques se alinean a 4px/8px; en lectura editorial continua conviene priorizar el ratio">Ritmo Vertical</label>
               <select class="form-select form-select-sm" [ngModel]="baselineGridStep"
@@ -182,30 +200,15 @@
               </select>
             </div>
           </div>
-
-          <!-- Switch Tipografía fluida responsiva -->
-          <div class="d-flex align-items-center pt-1 border-top border-light small text-muted mb-2"
-            style="font-size: 0.7rem;">
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" id="fluidClampSwitchHeader" [ngModel]="enableFluidClamp"
-                (ngModelChange)="onEnableFluidClampChange($event)">
-              <label class="form-check-label" for="fluidClampSwitchHeader"
-                title="Adapta suavemente los tamaños entre pantallas móviles y de escritorio mediante funciones fluidas en CSS (clamp), exportando interlineados proporcionales">
-                Escala Fluida Responsiva (Móvil / Desktop)
-              </label>
-            </div>
-          </div>
         </div>
 
-        <!-- Componente Hijo: Equalizer & Métricas -->
+        <!-- Componente Hijo: Equalizer -->
         <app-typography-equalizer
+          class="flex-grow-1 d-flex flex-column"
           [progresionAscendente]="progresionAscendente"
           [escalaBase]="escalaBase"
           [escalaRatio]="escalaRatio"
           [baselineGridStep]="baselineGridStep"
-          [selectedArchetype]="selectedArchetype"
-          [enableFluidClamp]="enableFluidClamp"
-          [hierarchyScore]="hierarchyScore"
           [maxTamanoPx]="maxTamanoPx">
         </app-typography-equalizer>
       </div>
