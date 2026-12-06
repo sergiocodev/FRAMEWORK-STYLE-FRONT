@@ -302,7 +302,9 @@ export class DisenoDetalladoComponent implements OnInit {
     if (!isNaN(itemIdNum) && itemIdNum > 0) {
       this.disenoService.updateChecklistItem(this.projectId, screen._dbId, itemIdNum, estadoBackend).subscribe({
         next: (res) => {
-          screen.status = res.diseno_estado === 'verificado' ? 'Verificada' : 'En revisión';
+          if (screen.status !== 'Verificada' || res.diseno_estado === 'verificado') {
+            screen.status = res.diseno_estado === 'verificado' ? 'Verificada' : 'En revisión';
+          }
         },
         error: (err) => {
           console.error('Error al guardar estado de validación:', err);

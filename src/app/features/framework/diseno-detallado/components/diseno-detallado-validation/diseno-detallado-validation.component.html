@@ -130,7 +130,9 @@
       </div>
       <div>
         <h6 class="fw-bold text-success mb-0" style="font-size: 0.82rem;">Pantalla Verificada</h6>
-        <p class="mb-0 text-success opacity-75 small" style="font-size: 0.7rem;">Cumple con los estilos de la Fase 3.</p>
+        <p class="mb-0 text-success opacity-75 small" style="font-size: 0.7rem;">
+          {{ checklistStats.completed }} de {{ checklistStats.total }} criterios confirmados.
+        </p>
       </div>
     </div>
     <button class="btn btn-outline-secondary w-100 fw-bold btn-sm py-1.5" (click)="toggleMarkVerified.emit()">
