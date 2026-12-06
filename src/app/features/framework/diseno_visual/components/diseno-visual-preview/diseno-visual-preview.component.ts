@@ -463,10 +463,10 @@ export class DisenoVisualPreviewComponent implements OnInit {
     lines.push('');
     lines.push('  /* Morfología y Espacio */');
     lines.push(`  --radius-base: ${cfg?.radio_borde_base ?? 8}px;`);
-    lines.push(`  --spacing-base: ${cfg?.escala_espaciado_base || 8}px;`);
-    lines.push(`  --icon-stroke-width: ${cfg?.grosor_iconos || 1.5}px;`);
-    lines.push(`  --grid-columns: ${cfg?.grid_columnas || 12};`);
-    lines.push(`  --grid-gutter: ${cfg?.grid_gutter || 16}px;`);
+    lines.push(`  --spacing-base: ${cfg?.escala_espaciado_base ?? 8}px;`);
+    lines.push(`  --icon-stroke-width: ${cfg?.grosor_iconos ?? 1.5}px;`);
+    lines.push(`  --grid-columns: ${cfg?.grid_columnas ?? 12};`);
+    lines.push(`  --grid-gutter: ${cfg?.grid_gutter ?? 16}px;`);
     lines.push('}');
 
     return lines.join('\n');
@@ -788,9 +788,9 @@ ${colorEntries.join(',\n')}
     const textPrimaryRgb = hexToRgb(textPrimaryHex) || { r: 15, g: 23, b: 42 };
     const textSecondaryHex = this.getColor('Texto secundario', isDarkTheme ? '#94a3b8' : '#64748b');
 
-    const baseSpacing = cfg?.escala_espaciado_base || 8;
-    const gridGutter = cfg?.grid_gutter || 16;
-    const gridColumns = cfg?.grid_columnas || 12;
+    const baseSpacing = cfg?.escala_espaciado_base ?? 8;
+    const gridGutter = cfg?.grid_gutter ?? 16;
+    const gridColumns = cfg?.grid_columnas ?? 12;
     const kpiColSpan = Math.max(1, Math.floor(gridColumns / 4));
     const halfColSpan = Math.max(1, Math.floor(gridColumns / 2));
 

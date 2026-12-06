@@ -135,6 +135,48 @@ export interface MaterialYouGenerateResponse {
   tonal_palettes?: { [paletteName: string]: { [tone: number]: string } };
 }
 
+export interface LayoutRecommendationValues {
+  escala_espaciado_base: number;
+  radio_borde_base: number;
+  grid_columnas: number;
+  grid_gutter: number;
+}
+
+export interface LayoutRecommendationAxis {
+  id: string;
+  label: string;
+  score: number;
+  status: 'optimal' | 'acceptable' | 'warning';
+  rationale: string;
+}
+
+export interface LayoutWireframeMetricsSummary {
+  count: number;
+  avg_density: number;
+  avg_uniformity: number;
+  avg_simplicity: number;
+}
+
+export interface LayoutRecommendationContext {
+  plataforma: string;
+  arquetipo: string;
+  arquetipo_label: string;
+  baseline_grid_step: number;
+  escala_base: number;
+  fuente_principal: string;
+  font_category: string;
+  estilo_iconos: string;
+  theme_mode: 'light' | 'dark';
+  wireframe_metrics?: LayoutWireframeMetricsSummary | null;
+}
+
+export interface LayoutRecommendationResponse {
+  recommended: LayoutRecommendationValues;
+  overall_score: number;
+  axes: LayoutRecommendationAxis[];
+  context: LayoutRecommendationContext;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -412,6 +454,29 @@ export class DisenoVisualService {
   // ---- Material Design 3 (Material You / HCT) ----
   generarConMaterialYou(request: MaterialYouGenerateRequest): Observable<MaterialYouGenerateResponse> {
     return this.http.post<MaterialYouGenerateResponse>(`${this.apiUrl}/optimizador/material-you`, request);
+  }
+
+  // ---- Recomendación Inteligente de Layout ----
+  obtenerRecomendacionLayout(
+    proyectoId: number,
+    params?: Partial<LayoutRecommendationValues>
+  ): Observable<LayoutRecommendationResponse> {
+    const query = new URLSearchParams();
+    if (params?.escala_espaciado_base !== undefined) {
+      query.set('escala_espaciado_base', String(params.escala_espaciado_base));
+    }
+    if (params?.radio_borde_base !== undefined) {
+      query.set('radio_borde_base', String(params.radio_borde_base));
+    }
+    if (params?.grid_columnas !== undefined) {
+      query.set('grid_columnas', String(params.grid_columnas));
+    }
+    if (params?.grid_gutter !== undefined) {
+      query.set('grid_gutter', String(params.grid_gutter));
+    }
+    const qs = query.toString();
+    const url = `${this.apiUrl}/${proyectoId}/layout/recomendacion${qs ? `?${qs}` : ''}`;
+    return this.http.get<LayoutRecommendationResponse>(url);
   }
 
   // ---- Progreso y Pasos Completados ----
