@@ -1799,6 +1799,16 @@
     padding: 1rem 0.75rem;
   }
 
+  &.has-baseline {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(var(--preview-accent-rgb, 59, 130, 246), 0.14) 0,
+      rgba(var(--preview-accent-rgb, 59, 130, 246), 0.14) 1px,
+      transparent 1px,
+      transparent var(--preview-baseline-grid, 8px)
+    );
+  }
+
   .overlay-grid-column {
     background: rgba(var(--preview-primary-rgb, 37, 99, 235), 0.05);
     border-left: 1px dashed rgba(var(--preview-primary-rgb, 37, 99, 235), 0.35);
@@ -3434,7 +3444,100 @@
   min-width: 0;
 }
 
-/* Print / PDF Styles for Guía Visual */
+/* UI REAL: Arquetipo, Grosor de Iconos & Iconografía del Sistema */
+.saas-preview-wrapper {
+  .saas-nav-item svg,
+  .saas-search-input-box svg,
+  .btn-saas-secondary svg,
+  .btn-saas-primary svg,
+  .saas-icon-svg-wrap ::ng-deep svg {
+    stroke-width: var(--preview-icon-stroke, 1.5px) !important;
+  }
+
+  .saas-icon-svg-wrap ::ng-deep svg * {
+    stroke-width: var(--preview-icon-stroke, 1.5px) !important;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.saas-archetype-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.22rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(var(--preview-secondary-rgb, 71, 85, 105), 0.12);
+  color: var(--preview-secondary-color, #475569);
+  border: 1px solid rgba(var(--preview-secondary-rgb, 71, 85, 105), 0.25);
+  white-space: nowrap;
+}
+
+.saas-icons-showcase-card {
+  margin-top: var(--preview-spacing-md, 1rem);
+  background: var(--preview-surface-color, #ffffff);
+  border: 1px solid var(--preview-border-color, #e2e8f0);
+  padding: var(--preview-spacing-base, 0.85rem) var(--preview-spacing-lg, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--preview-spacing-sm, 0.65rem);
+}
+
+.saas-icons-showcase-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--preview-spacing-sm, 0.5rem);
+  flex-wrap: wrap;
+}
+
+.saas-icon-lib-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--preview-radius-base, 8px);
+  background: var(--preview-secondary-color, #475569);
+  color: var(--preview-on-secondary-color, #ffffff);
+}
+
+.saas-icons-grid-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: var(--preview-spacing-xs, 4px);
+}
+
+.saas-icon-chip-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.35rem;
+  background: var(--preview-surface-alt-color, #f8fafc);
+  border: 1px solid var(--preview-border-color, #e2e8f0);
+  color: var(--preview-text-color, #0f172a);
+
+  .saas-icon-svg-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--preview-primary-color, #2563eb);
+
+    ::ng-deep svg {
+      width: 18px !important;
+      height: 18px !important;
+    }
+  }
+
+  .saas-icon-label {
+    font-size: 0.65rem;
+    color: var(--preview-text-secondary-color, #64748b);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Print / PDF Styles for Guía Visual (Compacto) */
 @media print {
   .preview-container {
     background: #ffffff !important;
@@ -3446,15 +3549,22 @@
 
   .preview-content {
     padding: 0 !important;
-    gap: 1rem !important;
+    gap: 0.5rem !important;
   }
 
   .guia-print-header {
     display: block !important;
     width: 100% !important;
     box-sizing: border-box !important;
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.6rem !important;
     break-after: avoid !important;
     page-break-after: avoid !important;
+
+    h3 {
+      font-size: 1.05rem !important;
+      margin-bottom: 0.15rem !important;
+    }
   }
 
   .bento-grid {
@@ -3466,15 +3576,28 @@
     display: block !important;
     width: 100% !important;
     box-sizing: border-box !important;
-    margin-bottom: 1.25rem !important;
+    padding: 0.65rem 0.75rem !important;
+    margin-bottom: 0.65rem !important;
+    border-radius: 10px !important;
     box-shadow: none !important;
     border: 1px solid #e2e8f0 !important;
     overflow: visible !important;
   }
 
   .bento-title-row {
+    margin-bottom: 0.5rem !important;
     break-after: avoid !important;
     page-break-after: avoid !important;
+
+    .bento-title {
+      font-size: 0.82rem !important;
+    }
+
+    .badge-token-count,
+    .token-code-chip {
+      font-size: 0.65rem !important;
+      padding: 0.1rem 0.45rem !important;
+    }
   }
 
   .bento-colors,
@@ -3490,16 +3613,69 @@
     page-break-inside: avoid !important;
   }
 
+  /* Colores: 4 columnas compactas */
   .colors-chromatic-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 0.75rem !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 0.45rem !important;
+  }
+
+  .color-ramp-card {
+    padding: 0.45rem !important;
+    gap: 0.35rem !important;
+    border-radius: 8px !important;
+
+    .ramp-card-header {
+      .color-dot {
+        width: 9px !important;
+        height: 9px !important;
+        flex-shrink: 0 !important;
+      }
+
+      .color-token-name {
+        font-size: 0.64rem !important;
+        max-width: 100% !important;
+      }
+    }
+
+    .color-swatch-display {
+      height: 22px !important;
+      border-radius: 5px !important;
+
+      .swatch-hex-badge {
+        font-size: 0.58rem !important;
+        padding: 1px 4px !important;
+      }
+    }
+
+    .chromatic-ramp-bar {
+      height: 14px !important;
+      border-radius: 4px !important;
+    }
+
+    .ramp-card-footer {
+      .footer-role {
+        font-size: 0.56rem !important;
+      }
+
+      .footer-name {
+        font-size: 0.66rem !important;
+      }
+
+      .footer-hex {
+        font-size: 0.6rem !important;
+
+        svg {
+          display: none !important;
+        }
+      }
+    }
   }
 
   .contrast-pairs-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 0.75rem !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 0.45rem !important;
   }
 
   .color-ramp-card,
@@ -3516,8 +3692,144 @@
     display: none !important;
   }
 
+  /* Tipografía: 2 columnas compactas con escala proporcional */
   .typo-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.35rem 0.6rem !important;
     max-height: none !important;
     overflow: visible !important;
+    padding-right: 0 !important;
+  }
+
+  .typo-row {
+    padding: 0.3rem 0.45rem !important;
+    gap: 0.45rem !important;
+    border: 1px solid #f1f5f9 !important;
+    border-radius: 6px !important;
+  }
+
+  .typo-specimen {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.95rem !important;
+    border-radius: 6px !important;
+  }
+
+  .typo-details {
+    .typo-role {
+      gap: 0.25rem !important;
+      margin-bottom: 1px !important;
+
+      .token-code-chip {
+        font-size: 0.6rem !important;
+        padding: 0.05rem 0.35rem !important;
+      }
+
+      .font-tag {
+        font-size: 0.6rem !important;
+      }
+    }
+
+    .typo-sample {
+      zoom: 0.62;
+      line-height: 1.2 !important;
+      max-height: 2.5em !important;
+      overflow: hidden !important;
+    }
+
+    .anatomy-guide-line {
+      display: none !important;
+    }
+  }
+
+  .typo-meta {
+    .meta-px {
+      font-size: 0.68rem !important;
+    }
+
+    .meta-weight,
+    .meta-leading {
+      font-size: 0.58rem !important;
+    }
+  }
+
+  /* Iconografía compacta */
+  .icon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)) !important;
+    gap: 0.35rem !important;
+  }
+
+  .premium-icon-box {
+    border-radius: 6px !important;
+
+    ::ng-deep svg {
+      width: 15px !important;
+      height: 15px !important;
+    }
+  }
+
+  /* Layout: 3 sub-bloques en paralelo */
+  .bento-layout {
+    .layout-showcase-stack {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 0.5rem !important;
+    }
+
+    .layout-sub-card {
+      padding: 0.5rem 0.6rem !important;
+      border-radius: 8px !important;
+    }
+
+    .layout-sub-header {
+      margin-bottom: 0.45rem !important;
+      flex-wrap: wrap !important;
+      gap: 0.25rem !important;
+    }
+
+    .layout-sub-title {
+      font-size: 0.64rem !important;
+    }
+
+    .layout-sub-chip {
+      font-size: 0.6rem !important;
+    }
+
+    .spacing-ruler-grid {
+      zoom: 0.68;
+    }
+
+    .radius-live-display {
+      gap: 0.5rem !important;
+
+      .radius-shape-box {
+        width: 44px !important;
+        height: 44px !important;
+        flex-shrink: 0 !important;
+      }
+
+      .radius-role-title {
+        font-size: 0.7rem !important;
+      }
+
+      .radius-role-desc {
+        font-size: 0.62rem !important;
+        line-height: 1.25 !important;
+      }
+    }
+
+    .grid-showcase-box {
+      padding: 0.45rem !important;
+
+      .grid-columns-container {
+        height: 36px !important;
+      }
+
+      .grid-info-footer {
+        font-size: 0.62rem !important;
+        margin-top: 0.35rem !important;
+      }
+    }
   }
 }

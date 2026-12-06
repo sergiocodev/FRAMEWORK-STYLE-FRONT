@@ -309,6 +309,10 @@
 
           <!-- SELECTOR DE VIEWPORT & TOGGLE DE RETÍCULA -->
           <div class="d-flex align-items-center gap-2">
+            <span class="saas-archetype-chip" *ngIf="config()?.arquetipo" title="Arquetipo Tipográfico">
+              {{ config()?.arquetipo }}
+            </span>
+
             <button type="button" class="btn-grid-overlay-toggle" [class.active]="saasShowGridOverlay"
               (click)="toggleGridOverlay()"
               title="Superponer Guías de Grilla del Sistema de Diseño (Figma Grid Overlay)">
@@ -318,7 +322,7 @@
                 <line x1="15" y1="15" x2="15" y2="21"></line>
                 <line x1="15" y1="3" x2="15" y2="9"></line>
               </svg>
-              <span>Grilla: {{ config()?.grid_columnas || 12 }} Col &middot; {{ config()?.grid_gutter || 16 }}px</span>
+              <span>Grilla: {{ config()?.grid_columnas || 12 }} Col &middot; {{ config()?.grid_gutter || 16 }}px<ng-container *ngIf="config()?.baseline_grid_step"> &middot; Base {{ config()?.baseline_grid_step }}px</ng-container></span>
             </button>
 
             <div class="viewport-device-switcher">
@@ -437,7 +441,8 @@
           <main class="saas-main-viewport">
 
             <!-- SUPERPOSICIÓN DE RETÍCULA DINÁMICA (FIGMA-STYLE GRID OVERLAY) -->
-            <div class="saas-layout-grid-overlay" *ngIf="saasShowGridOverlay">
+            <div class="saas-layout-grid-overlay" *ngIf="saasShowGridOverlay"
+              [class.has-baseline]="!!config()?.baseline_grid_step">
               <div class="overlay-grid-column" *ngFor="let col of arrayColumnas; let i = index">
                 <span class="overlay-col-badge">Col {{ i + 1 }}</span>
               </div>
@@ -811,6 +816,31 @@
                       </tr>
                     </tbody>
                   </table>
+                </div>
+              </div>
+
+              <!-- ICONOGRAFÍA DEL SISTEMA EN USO (LIBRERÍA, ESTILO, GROSOR E ÍCONOS SELECCIONADOS) -->
+              <div class="saas-icons-showcase-card" [style.border-radius.px]="config()?.radio_borde_base ?? 8">
+                <div class="saas-icons-showcase-header">
+                  <div class="table-title-group">
+                    <h3 class="table-heading" [style.font-family]="'var(--preview-font-primary)'"
+                      [ngStyle]="getUiTypographyStyle(['H4', 'H3', 'H2'], 14, 18)">Iconografía del Sistema</h3>
+                    <span class="table-sub">
+                      {{ customIconsSafe().length > 0 ? (customIconsSafe().length + ' íconos seleccionados del proyecto') : 'Muestra de librería activa' }}
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="saas-icon-lib-badge">{{ config()?.libreria_iconos || 'Lucide Icons' }}</span>
+                    <span class="category-chip">{{ config()?.estilo_iconos || 'Lineal' }} &middot; {{ config()?.grosor_iconos || 1.5 }}px</span>
+                  </div>
+                </div>
+                <div class="saas-icons-grid-strip">
+                  <div class="saas-icon-chip-box" *ngFor="let icon of uiSystemIcons"
+                    [title]="icon.name + ' (' + icon.token + ')'"
+                    [style.border-radius.px]="halfRadius">
+                    <div class="saas-icon-svg-wrap" [innerHTML]="icon.svg"></div>
+                    <span class="saas-icon-label">{{ icon.name }}</span>
+                  </div>
                 </div>
               </div>
               <!-- END SCREEN 1: DASHBOARD -->

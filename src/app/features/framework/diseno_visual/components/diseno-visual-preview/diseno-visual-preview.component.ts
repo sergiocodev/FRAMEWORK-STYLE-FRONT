@@ -646,6 +646,18 @@ ${colorEntries.join(',\n')}
     });
   });
 
+  get uiSystemIcons(): { name: string; token: string; svg: SafeHtml }[] {
+    const custom = this.customIconsSafe();
+    if (custom.length > 0) {
+      return custom.map((c: any) => ({
+        name: c.nombre || c.token_name || 'icon',
+        token: c.token_name || `icon.${c.nombre}`,
+        svg: c.safeSvg
+      }));
+    }
+    return this.currentLibraryIcons.slice(0, 10);
+  }
+
   get arrayColumnas() {
     const columnas = this.config()?.grid_columnas || 12;
     return new Array(columnas);
@@ -717,11 +729,13 @@ ${colorEntries.join(',\n')}
       const t = this.getTipografia(est);
       if (t) {
         const clampedSize = Math.max(minPx, Math.min(maxPx, Number(t.tamano_px) || minPx));
+        const resolvedLineHeight = t.interlineado
+          || (t.line_height_px && t.tamano_px ? Number((t.line_height_px / t.tamano_px).toFixed(2)) : 1.3);
         return {
           'font-family': t.tipo_fuente === 'Principal' ? 'var(--preview-font-primary)' : 'var(--preview-font-secondary)',
           'font-size.px': clampedSize,
           'font-weight': this.getFontWeightValue(t.peso),
-          'line-height': t.interlineado || 1.3,
+          'line-height': resolvedLineHeight,
           'letter-spacing': this.getTracking(t)
         };
       }
@@ -809,6 +823,7 @@ ${colorEntries.join(',\n')}
       '--preview-spacing-xl': `${Math.round(baseSpacing * 4)}px`,
       '--preview-grid-gutter': `${gridGutter}px`,
       '--preview-grid-columns': `${gridColumns}`,
+      '--preview-baseline-grid': `${cfg?.baseline_grid_step ?? 8}px`,
       '--preview-kpi-col-span': `${kpiColSpan}`,
       '--preview-half-col-span': `${halfColSpan}`,
       '--preview-icon-stroke': `${cfg?.grosor_iconos || 1.5}px`,
@@ -848,7 +863,8 @@ ${colorEntries.join(',\n')}
   }
 
   get halfRadius(): number {
-    return Math.round((this.config()?.radio_borde_base ?? 8) / 2) || 4;
+    const base = this.config()?.radio_borde_base ?? 8;
+    return base === 0 ? 0 : Math.max(2, Math.round(base / 2));
   }
 
   getFontWeightValue(pesoString: string | undefined): number {
