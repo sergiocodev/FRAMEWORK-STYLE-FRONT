@@ -52,6 +52,7 @@ export class DisenoDetalladoComponent implements OnInit {
 
   checklists: ChecklistItem[] = [];
   isSidebarOpen = true;
+  isRevalidating = false;
 
   constructor(
     private disenoService: DisenoDetalladoService,
@@ -164,6 +165,37 @@ export class DisenoDetalladoComponent implements OnInit {
     }
   }
 
+  private applyDesignResponse(screen: Fase4Pantalla, design: any, includeImageUrl: boolean = true) {
+    if (!design) return;
+    if (includeImageUrl && design.archivo_url) {
+      screen.image = environment.apiUrl + (design.archivo_url.startsWith('/') ? '' : '/') + design.archivo_url;
+    }
+    screen.status = design.estado === 'verificado' ? 'Verificada' : 'En revisión';
+
+    if (design.alertas && design.alertas.length > 0) {
+      screen.alerts = design.alertas.map((a: any) => ({
+        id: a.id.toString(),
+        type: a.tipo as 'error' | 'warning' | 'info',
+        element: a.elemento,
+        message: a.mensaje,
+        detected: a.detectado,
+        expected: a.esperado
+      }));
+    } else {
+      screen.alerts = [];
+    }
+
+    if (design.checklist && design.checklist.length > 0) {
+      this.checklists = design.checklist.map((c: any) => ({
+        id: c.id.toString(),
+        label: c.pregunta,
+        checked: c.estado === 'aprobado' || c.estado === 'aceptado'
+      }));
+    } else {
+      this.checklists = [];
+    }
+  }
+
   loadDesignForScreen(screen: Fase4Pantalla) {
     this.checklists = [];
 
@@ -176,29 +208,7 @@ export class DisenoDetalladoComponent implements OnInit {
     this.disenoService.getDesign(this.projectId, screen._dbId).subscribe({
       next: (design) => {
         if (design && design.archivo_url) {
-          screen.image = environment.apiUrl + (design.archivo_url.startsWith('/') ? '' : '/') + design.archivo_url;
-          screen.status = design.estado === 'verificado' ? 'Verificada' : 'En revisión';
-
-          if (design.alertas && design.alertas.length > 0) {
-            screen.alerts = design.alertas.map((a: any) => ({
-              id: a.id.toString(),
-              type: a.tipo as 'error' | 'warning' | 'info',
-              element: a.elemento,
-              message: a.mensaje,
-              detected: a.detectado,
-              expected: a.esperado
-            }));
-          } else {
-            screen.alerts = [];
-          }
-
-          if (design.checklist && design.checklist.length > 0) {
-            this.checklists = design.checklist.map((c: any) => ({
-              id: c.id.toString(),
-              label: c.pregunta,
-              checked: c.estado === 'aprobado' || c.estado === 'aceptado'
-            }));
-          }
+          this.applyDesignResponse(screen, design, true);
         }
       },
       error: (err) => {
@@ -302,6 +312,41 @@ export class DisenoDetalladoComponent implements OnInit {
     } else {
       this.updateScreenStatus();
     }
+  }
+
+  addChecklistItem(pregunta: string) {
+    const screen = this.currentScreen;
+    const cleanText = (pregunta || '').trim();
+    if (!screen || !cleanText) return;
+
+    this.disenoService.addChecklistItem(this.projectId, screen._dbId, cleanText).subscribe({
+      next: (created) => {
+        this.checklists.push({
+          id: created.id.toString(),
+          label: created.pregunta,
+          checked: created.estado === 'aprobado' || created.estado === 'aceptado'
+        });
+        screen.status = created.diseno_estado === 'verificado' ? 'Verificada' : 'En revisión';
+      },
+      error: (err) => {
+        console.error('Error al agregar criterio:', err);
+        this.dialogService.error('No se pudo agregar el criterio al checklist.');
+      }
+    });
+  }
+
+  deleteChecklistItem(item: ChecklistItem) {
+    const screen = this.currentScreen;
+    const itemIdNum = Number(item.id);
+    if (!screen || isNaN(itemIdNum) || itemIdNum <= 0) return;
+
+    this.disenoService.deleteChecklistItem(this.projectId, screen._dbId, itemIdNum).subscribe({
+      next: (res) => {
+        this.checklists = this.checklists.filter(c => c.id !== item.id);
+        screen.status = res.diseno_estado === 'verificado' ? 'Verificada' : 'En revisión';
+      },
+      error: (err) => console.error('Error al eliminar criterio:', err)
+    });
   }
 
   get currentScreen(): Fase4Pantalla | undefined {
@@ -410,33 +455,33 @@ export class DisenoDetalladoComponent implements OnInit {
       next: (design) => {
         screen.isAnalyzing = false;
         screen.tieneDiseno = true;
-        screen.status = design.estado === 'verificado' ? 'Verificada' : 'En revisión';
-
-        if (design.alertas && design.alertas.length > 0) {
-          screen.alerts = design.alertas.map((a: any) => ({
-            id: a.id.toString(),
-            type: a.tipo as 'error' | 'warning' | 'info',
-            element: a.elemento,
-            message: a.mensaje,
-            detected: a.detectado,
-            expected: a.esperado
-          }));
-        } else {
-          screen.alerts = [];
-        }
-
-        if (design.checklist && design.checklist.length > 0) {
-          this.checklists = design.checklist.map((c: any) => ({
-            id: c.id.toString(),
-            label: c.pregunta,
-            checked: c.estado === 'aprobado' || c.estado === 'aceptado'
-          }));
-        }
+        this.applyDesignResponse(screen, design, false);
       },
       error: (err) => {
         screen.isAnalyzing = false;
         console.error('Error uploading design', err);
         this.dialogService.error('Ocurrió un error al analizar el diseño.');
+      }
+    });
+  }
+
+  revalidateCurrentDesign() {
+    const screen = this.currentScreen;
+    if (!screen || !screen.image || this.isRevalidating) return;
+
+    this.isRevalidating = true;
+    screen.isAnalyzing = true;
+    this.disenoService.revalidateDesign(this.projectId, screen._dbId).subscribe({
+      next: (design) => {
+        this.isRevalidating = false;
+        screen.isAnalyzing = false;
+        this.applyDesignResponse(screen, design, true);
+      },
+      error: (err) => {
+        this.isRevalidating = false;
+        screen.isAnalyzing = false;
+        console.error('Error re-validating design', err);
+        this.dialogService.error('Ocurrió un error al re-validar contra la Fase 3.');
       }
     });
   }

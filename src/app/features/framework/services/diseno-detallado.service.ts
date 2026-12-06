@@ -100,8 +100,28 @@ export class DisenoDetalladoService {
     return this.http.delete(`${this.apiUrl}/api/proyectos/${proyectoId}/pantallas/${nodoId}/diseno-detallado`);
   }
 
+  revalidateDesign(proyectoId: number, nodoId: number): Observable<DisenoDetalladoArchivo> {
+    return this.http.post<DisenoDetalladoArchivo>(
+      `${this.apiUrl}/api/proyectos/${proyectoId}/pantallas/${nodoId}/diseno-detallado/revalidar`,
+      {}
+    );
+  }
+
   updateChecklistItem(proyectoId: number, nodoId: number, itemId: number, estado: 'aprobado' | 'rechazado'): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/api/proyectos/${proyectoId}/pantallas/${nodoId}/diseno-detallado/checklist/${itemId}`, { estado });
+  }
+
+  addChecklistItem(proyectoId: number, nodoId: number, pregunta: string): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/api/proyectos/${proyectoId}/pantallas/${nodoId}/diseno-detallado/checklist`,
+      { pregunta }
+    );
+  }
+
+  deleteChecklistItem(proyectoId: number, nodoId: number, itemId: number): Observable<any> {
+    return this.http.delete<any>(
+      `${this.apiUrl}/api/proyectos/${proyectoId}/pantallas/${nodoId}/diseno-detallado/checklist/${itemId}`
+    );
   }
 
   updateDesignStatus(proyectoId: number, nodoId: number, estado: 'verificado' | 'en_revision' | 'pendiente'): Observable<any> {

@@ -31,8 +31,10 @@
 
       <!-- Right Column: Child Component - Validación de Guía de Estilos y Alertas IA -->
       <app-diseno-detallado-validation class="col-12 col-xl-3 d-flex flex-column gap-3" [screen]="currentScreen"
-        [screens]="screens" [checklists]="checklists" (selectScreen)="selectScreen($event)"
-        (toggleCheck)="toggleCheck($event)" (toggleMarkVerified)="toggleMarkVerified()">
+        [screens]="screens" [checklists]="checklists" [isRevalidating]="isRevalidating"
+        (selectScreen)="selectScreen($event)" (toggleCheck)="toggleCheck($event)"
+        (toggleMarkVerified)="toggleMarkVerified()" (revalidate)="revalidateCurrentDesign()"
+        (addCriterion)="addChecklistItem($event)" (deleteCriterion)="deleteChecklistItem($event)">
       </app-diseno-detallado-validation>
 
     </div>

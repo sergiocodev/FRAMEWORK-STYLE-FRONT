@@ -14,3 +14,86 @@
 .hover-opacity-100:hover {
   opacity: 1 !important;
 }
+
+.screens-list-scroll {
+  gap: 10px;
+  max-height: calc(100vh - 320px);
+  padding: 2px;
+}
+
+.screen-panel-card {
+  position: relative;
+  padding: 12px 14px;
+  background-color: #ffffff;
+  border-color: #e2e8f0 !important;
+}
+
+.screen-panel-card:hover {
+  border-color: #cbd5e1 !important;
+  background-color: #f8fafc;
+}
+
+.screen-panel-active {
+  background: linear-gradient(135deg, #f8fbff 0%, #eff6ff 100%) !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12) !important;
+}
+
+.screen-title-text {
+  font-size: 0.84rem;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.screen-index-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background-color: #f1f5f9;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.screen-panel-active .screen-index-badge {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.screen-card-meta {
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.screen-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  opacity: 0.65;
+  transition: all 0.15s ease;
+}
+
+.screen-icon-action:hover {
+  opacity: 1;
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.screen-icon-danger:hover {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}

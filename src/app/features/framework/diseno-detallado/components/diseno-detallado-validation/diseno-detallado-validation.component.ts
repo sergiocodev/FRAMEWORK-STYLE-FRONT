@@ -29,10 +29,23 @@ export class DisenoDetalladoValidationComponent {
   @Input() screen?: Fase4Pantalla;
   @Input() screens: Fase4Pantalla[] = [];
   @Input() checklists: ChecklistItem[] = [];
+  @Input() isRevalidating: boolean = false;
 
   @Output() selectScreen = new EventEmitter<string>();
   @Output() toggleCheck = new EventEmitter<ChecklistItem>();
   @Output() toggleMarkVerified = new EventEmitter<void>();
+  @Output() revalidate = new EventEmitter<void>();
+  @Output() addCriterion = new EventEmitter<string>();
+  @Output() deleteCriterion = new EventEmitter<ChecklistItem>();
+
+  newCriterionText = '';
+
+  submitNewCriterion() {
+    const text = this.newCriterionText.trim();
+    if (!text) return;
+    this.addCriterion.emit(text);
+    this.newCriterionText = '';
+  }
 
   get isAllChecked(): boolean {
     return this.checklists.length > 0 && this.checklists.every(c => c.checked);
@@ -46,9 +59,9 @@ export class DisenoDetalladoValidationComponent {
     return { completed, total, percent };
   }
 
-  getColorFromLabel(label: string): string | null {
-    const match = label.match(/#(?:[0-9a-fA-F]{3}){1,2}\b/);
-    return match ? match[0] : null;
+  getColorsFromLabel(label: string): string[] {
+    const matches = label.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g);
+    return matches ? Array.from(new Set(matches)).slice(0, 3) : [];
   }
 
   onSelectScreenId(id: string) {
