@@ -3,8 +3,19 @@
     <!-- Top Meta & Title Row -->
     <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
 
-      <!-- Left side: Phase Chip, Title, Client -->
+      <!-- Left side: Back Button (in sub-views), Phase Chip, Title, Client -->
       <div class="d-flex align-items-center gap-2 min-w-0">
+        @if (!showFinalizeButton) {
+        <button type="button"
+          class="btn btn-sm btn-light border rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1 fw-medium text-secondary flex-shrink-0"
+          style="font-size: 0.75rem;"
+          (click)="goBack()"
+          title="Volver a la vista principal de evaluación">
+          <i class="bi bi-arrow-left"></i>
+          <span>Volver</span>
+        </button>
+        }
+
         <!-- Phase Tag Pill -->
         <span class="badge phase-chip fw-bold flex-shrink-0">
           FASE 5

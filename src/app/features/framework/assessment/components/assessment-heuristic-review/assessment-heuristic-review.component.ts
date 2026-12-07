@@ -17,7 +17,6 @@ import {
 } from '../../../../../models/assessment.model';
 import { PageHeaderComponent, BreadcrumbItem } from '../../../../../shared/components/page-header/page-header.component';
 import { AssessmentHeaderComponent } from '../shared/assessment-header/assessment-header.component';
-import { NavTabsComponent } from '../../../../../shared/components/nav-tabs/nav-tabs.component';
 import { FindingAddModalComponent } from '../executive-summary/assessment-findings/assessment-findings.component';
 import { ScreenDetailModalComponent } from '../executive-summary/assessment-prototypes/assessment-prototypes.component';
 import { HeuristicScreenViewerComponent } from './components/heuristic-screen-viewer/heuristic-screen-viewer.component';
@@ -31,7 +30,6 @@ import { HeuristicPrinciplesEvaluatorComponent } from './components/heuristic-pr
     FormsModule,
     RouterModule,
     AssessmentHeaderComponent,
-    NavTabsComponent,
     FindingAddModalComponent,
     ScreenDetailModalComponent,
     HeuristicScreenViewerComponent,

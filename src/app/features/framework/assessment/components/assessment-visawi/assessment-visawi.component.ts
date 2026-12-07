@@ -14,7 +14,6 @@ import {
   VisawiEncuestaRespuestaInput
 } from '../../../../../models/assessment.model';
 import { AssessmentHeaderComponent } from '../shared/assessment-header/assessment-header.component';
-import { NavTabsComponent } from '../../../../../shared/components/nav-tabs/nav-tabs.component';
 import {
   VisawiShareToolbarComponent,
   VisawiOverviewStripComponent,
@@ -36,7 +35,6 @@ import {
     FormsModule,
     RouterModule,
     AssessmentHeaderComponent,
-    NavTabsComponent,
     VisawiShareToolbarComponent,
     VisawiOverviewStripComponent,
     VisawiRadarCardComponent,

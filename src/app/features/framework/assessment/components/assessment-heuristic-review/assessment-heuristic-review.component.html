@@ -12,9 +12,6 @@
     (exportReport)="exportReport()">
   </app-assessment-header>
 
-  <!-- Barra de Pestañas de Navegación (Shared Component) -->
-  <app-nav-tabs [projectId]="projectId" activeTab="revision-heuristica"></app-nav-tabs>
-
   <!-- Loading State -->
   @if (isLoading) {
     <div class="container-fluid px-4 py-5 text-center flex-grow-1 d-flex flex-column justify-content-center align-items-center">

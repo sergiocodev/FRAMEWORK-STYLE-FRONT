@@ -12,7 +12,6 @@ import {
   CalistaModeloInfo
 } from '../../../../../models/assessment.model';
 import { AssessmentHeaderComponent } from '../shared/assessment-header/assessment-header.component';
-import { NavTabsComponent } from '../../../../../shared/components/nav-tabs/nav-tabs.component';
 import {
   CalistaToolbarComponent,
   CalistaScreenViewerComponent,
@@ -30,7 +29,6 @@ import {
     FormsModule,
     RouterModule,
     AssessmentHeaderComponent,
-    NavTabsComponent,
     CalistaToolbarComponent,
     CalistaScreenViewerComponent,
     CalistaAestheticCardComponent,

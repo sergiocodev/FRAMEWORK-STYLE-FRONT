@@ -17,7 +17,6 @@ import {
   HallazgoSugerido
 } from '../../../../../models/gestalt-tda.model';
 import { AssessmentHeaderComponent } from '../shared/assessment-header/assessment-header.component';
-import { NavTabsComponent } from '../../../../../shared/components/nav-tabs/nav-tabs.component';
 import {
   TopologyMetricsSummaryComponent,
   TopologySimplicialViewerComponent,
@@ -33,7 +32,6 @@ import {
     FormsModule,
     RouterModule,
     AssessmentHeaderComponent,
-    NavTabsComponent,
     TopologyMetricsSummaryComponent,
     TopologySimplicialViewerComponent,
     TopologyPersistenceDiagramComponent,
