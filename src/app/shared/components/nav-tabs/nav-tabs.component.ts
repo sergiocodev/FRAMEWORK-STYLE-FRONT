@@ -72,7 +72,7 @@ export class NavTabsComponent {
     return [
       {
         id: 'resumen',
-        label: 'Resumen Ejecutivo',
+        label: 'Resumen de Evaluación de Interfaz',
         icon: 'bi bi-speedometer2',
         routerLink: ['/framework/projects', projectId, 'evaluacion'],
         exact: true

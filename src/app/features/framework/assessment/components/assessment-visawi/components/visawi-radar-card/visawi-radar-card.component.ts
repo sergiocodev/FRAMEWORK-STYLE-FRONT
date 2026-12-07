@@ -2,13 +2,6 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EvaluacionEsteticaResponse, VisawiMetrica } from '../../../../../../../models/assessment.model';
 
-const VISAWI_RECOMMENDATIONS: Record<string, string> = {
-  'Simplicidad': 'Reducir la sobrecarga cognitiva: eliminar elementos redundantes o innecesarios, aumentar el espaciado (whitespace) y simplificar la disposición de controles para que la pantalla no se perciba saturada.',
-  'Claridad': 'Transmitir apariencia profesional y estructura limpia: ordenar los bloques temáticos de forma comprensible a primera vista y renovar estilos visuales que puedan percibirse anticuados.',
-  'Diversidad': 'Aumentar el dinamismo y atractivo visual: incorporar ritmo visual interactivo, variedad estética y creatividad en componentes destacados para evitar monotonía visual.',
-  'Armonía': 'Armonizar la paleta cromática: garantizar que los colores convivan en equilibrio armónico, no choquen entre sí y transmitan una sensación agradable y cohesiva.'
-};
-
 @Component({
   selector: 'app-visawi-radar-card',
   standalone: true,
@@ -36,7 +29,8 @@ export class VisawiRadarCardComponent {
     const n = metricas.length || 4;
 
     return metricas.map((m: VisawiMetrica, idx: number) => {
-      const currentScore = Math.max(1, Math.min(7, m.puntaje || 0));
+      const rawScore = Number(m.puntaje || 0);
+      const currentScore = rawScore <= 0 ? 0 : Math.max(1, Math.min(7, rawScore));
       const r = (currentScore / 7) * maxRadius;
       const angleRad = (idx * (360 / n)) * (Math.PI / 180);
       const x = center.x + r * Math.sin(angleRad);
@@ -67,7 +61,7 @@ export class VisawiRadarCardComponent {
   }
 
   get lowestVisawiMetric(): { dimension: string; puntaje: number; target: number; gap: number; recommendation: string } | null {
-    const metricas = this.assessment?.visawi_metricas || [];
+    const metricas = (this.assessment?.visawi_metricas || []).filter(m => Number(m.puntaje || 0) > 0);
     if (!metricas.length) return null;
 
     let lowest = metricas[0];
@@ -85,7 +79,7 @@ export class VisawiRadarCardComponent {
       puntaje: lowest.puntaje,
       target: target,
       gap: gap > 0 ? gap : 0,
-      recommendation: VISAWI_RECOMMENDATIONS[lowest.dimension] || 'Revisar la coherencia visual, espaciados y armonía de la interfaz.'
+      recommendation: ''
     };
   }
 

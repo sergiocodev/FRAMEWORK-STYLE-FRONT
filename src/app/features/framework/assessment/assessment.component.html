@@ -9,11 +9,14 @@
 
   <!-- Phase Header Bar (Child Component) -->
   <app-assessment-header [project]="project" [phases]="phases" [assessment]="assessment"
-    (exportReport)="exportReport()">
+    [showFinalizeButton]="true" [isFinalizingProject]="isFinalizingProject"
+    (exportReport)="exportReport()" (finalizePhase)="finalizeProject()">
   </app-assessment-header>
 
-  <!-- Barra de Pestañas de Navegación (Shared Component) -->
-  <app-nav-tabs [projectId]="projectId" activeTab="resumen"></app-nav-tabs>
+  <!-- Título de Resumen de Evaluación -->
+  <div class="container-fluid px-4 mb-3">
+    <h4 class="mb-0 fw-bold text-dark text-center py-1">Resumen de Evaluación</h4>
+  </div>
 
   <!-- Loading State -->
   @if (isLoading) {
@@ -29,10 +32,13 @@
   <!-- Contenedor Principal del Dashboard Orchestrator -->
   <div class="container-fluid px-4 pt-1 pb-3 flex-grow-1 no-print">
 
-    <!-- 2. Los 4 Pilares Metodológicos de Evaluación (Child Component) -->
+    <!-- 2. Evaluaciones Manuales y Automáticas (Child Component) -->
     <app-assessment-pillars [projectId]="projectId" [gestaltCompliancePercent]="gestaltCompliancePercent"
       [gestaltCompletedCount]="gestaltCompletedCount" [gestaltPartialCount]="gestaltPartialCount"
       [gestaltFailedCount]="gestaltFailedCount" [averageVisawi]="averageVisawi"
+      [respuestasVisawi]="assessment?.respuestas_completadas || 0"
+      [tdaScoreGlobal]="tdaSummary?.score_gestalt_global || 0"
+      [tdaCohesionLevel]="tdaSummary?.nivel_cohesion || ''"
       [calistaScoreGlobal]="calistaScoreGlobal" [calistaCategoria]="calistaCategoria"
       [calistaEvaluadasCount]="calistaEvaluadasCount" [calistaPendientesCount]="calistaPendientesCount">
     </app-assessment-pillars>
@@ -42,51 +48,11 @@
       (inspectScreen)="inspectScreen($event)" (filterByScreen)="filterByScreen($event)">
     </app-assessment-prototypes>
 
-    <!-- 4. Grid Principal: Matriz de Hallazgos y Dictamen Ejecutivo -->
-    <div class="row g-4">
-      <!-- Columna Izquierda: Matriz Central de Hallazgos (Child Component) -->
-      <div class="col-12 col-xl-8">
-        <app-assessment-findings [findings]="filteredFindings" [totalFindingsCount]="assessment?.hallazgos?.length || 0"
-          [criticalFindingsCount]="criticalFindingsCount" [pendingFindingsCount]="pendingFindingsCount"
-          [resolvedFindingsCount]="resolvedFindingsCount" [activeActionRowId]="activeActionRowId"
-          [findingsFilter]="findingsFilter" [searchTerm]="searchTerm" (findingsFilterChange)="findingsFilter = $event"
-          (searchTermChange)="searchTerm = $event" (openAddFinding)="openAddFindingModal()"
-          (openEditFinding)="openEditFindingModal($event)" (toggleResolved)="toggleFindingResolved($event)"
-          (deleteFinding)="deleteFinding($event)" (toggleActionMenu)="toggleActionMenu($event.findingId, $event.event)">
-        </app-assessment-findings>
-      </div>
-
-      <!-- Columna Derecha: Conclusión, Dictamen y Certificación (Child Component) -->
-      <div class="col-12 col-xl-4">
-        <app-assessment-conclusion [assessment]="assessment" [project]="project"
-          [criticalFindingsCount]="criticalFindingsCount" [isFinalizingProject]="isFinalizingProject"
-          (finalizeProject)="finalizeProject()">
-        </app-assessment-conclusion>
-      </div>
-    </div>
-
   </div>
   }
 
-  <!-- Modales de Control (Componentes Individuales) -->
   <!-- Modals de gestión ocultos al imprimir -->
   <div class="no-print">
-    <app-finding-add-modal
-      [isOpen]="isAddModalOpen"
-      [newFinding]="newFinding"
-      [isSaving]="isSaving"
-      (close)="closeAddFindingModal()"
-      (save)="saveFinding()">
-    </app-finding-add-modal>
-
-    <app-finding-edit-modal
-      [isOpen]="isEditModalOpen"
-      [editingFinding]="editingFinding"
-      [isSaving]="isSaving"
-      (close)="closeEditFindingModal()"
-      (save)="saveEditFinding()">
-    </app-finding-edit-modal>
-
     <app-screen-detail-modal
       [isOpen]="isScreenModalOpen"
       [selectedPantalla]="selectedPantalla"
@@ -162,95 +128,100 @@
                     {{ project?.type || project?.plataforma || 'Web' }} · <strong>Estado:</strong> {{ formattedStatus }}
                   </div>
                 </div>
-                <div class="text-end">
-                  <div class="display-6 fw-bold text-primary mb-0">
-                    {{ assessment?.score_estetico || 88 }}<span class="fs-6 text-muted fw-normal">/100</span>
-                  </div>
-                  <div class="fw-semibold text-secondary small">Índice Global de Calidad</div>
-                </div>
               </div>
             </div>
 
-            <!-- 1. Resumen Ejecutivo y Veredicto -->
-            <div class="p-3 bg-light rounded-3 border mb-4">
-              <h6 class="fw-bold text-dark mb-2">Veredicto y Madurez Estética</h6>
-              <div class="d-flex align-items-center gap-3 mb-2">
-                <span class="badge px-3 py-1.5 rounded-pill fw-semibold"
-                  [ngClass]="(assessment?.score_estetico || 88) >= 80 ? 'bg-success text-white' : 'bg-warning text-dark'">
-                  {{ assessment?.nivel_madurez || 'Madurez Alta' }}
-                </span>
-                <span class="text-secondary small">
-                  {{ assessment?.conclusion_texto || 'El sistema de diseño visual cumple con altos estándares de armonía, consistencia y legibilidad según el marco metodológico STYLE.' }}
-                </span>
-              </div>
-            </div>
-
-            <!-- 2. Los 4 Pilares de Evaluación -->
+            <!-- 1. Evaluaciones Manuales -->
             <div class="mb-4">
-              <h6 class="fw-bold text-dark mb-3">Desglose de Pilares Evaluados</h6>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h6 class="fw-bold text-dark mb-0">Evaluaciones Manuales</h6>
+                <span class="badge bg-light text-secondary border">Criterio humano y encuestas</span>
+              </div>
               <div class="row g-3">
+                <!-- 1. Revisión Heurística Gestalt -->
                 <div class="col-12 col-md-6">
                   <div class="p-3 border rounded-3 h-100 bg-white">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                      <strong class="text-dark small">1. Topología Gestalt</strong>
-                      <span class="badge bg-primary-subtle text-primary rounded-pill">Óptimo</span>
+                      <strong class="text-dark small">1. Revisión Heurística Gestalt</strong>
+                      <span class="badge bg-primary-subtle text-primary rounded-pill">
+                        {{ (gestaltCompletedCount + gestaltPartialCount + gestaltFailedCount) > 0 ? (gestaltCompliancePercent + '% Conforme') : 'Pendiente' }}
+                      </span>
                     </div>
-                    <p class="text-muted small mb-0">Equilibrio espacial, simetría y orden visual de cuadrícula implementados correctamente.</p>
+                    <p class="text-muted small mb-0">
+                      {{ gestaltCompletedCount }} cumplidos, {{ gestaltPartialCount }} parciales, {{ gestaltFailedCount }} no cumplidos (de {{ gestaltValidCount }} principios).
+                    </p>
                   </div>
                 </div>
+
+                <!-- 2. Psicométrico VisAWI -->
                 <div class="col-12 col-md-6">
                   <div class="p-3 border rounded-3 h-100 bg-white">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                      <strong class="text-dark small">2. Modelo Calista AI</strong>
-                      <span class="badge bg-success-subtle text-success rounded-pill">Aprobado</span>
+                      <strong class="text-dark small">2. Psicométrico VisAWI</strong>
+                      <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">
+                        {{ averageVisawi > 0 ? (averageVisawi + ' / 7.0') : 'Sin encuestas' }}
+                      </span>
                     </div>
-                    <p class="text-muted small mb-0">Baja complejidad visual, balance cromático controlado y adecuada densidad de elementos.</p>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6">
-                  <div class="p-3 border rounded-3 h-100 bg-white">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                      <strong class="text-dark small">3. Métrica ViSAWI</strong>
-                      <span class="badge bg-primary-subtle text-primary rounded-pill">Alto</span>
-                    </div>
-                    <p class="text-muted small mb-0">Claridad perceptual, diversidad visual y percepción de calidad artesanal del producto.</p>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6">
-                  <div class="p-3 border rounded-3 h-100 bg-white">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                      <strong class="text-dark small">4. Revisión Heurística</strong>
-                      <span class="badge bg-info-subtle text-info rounded-pill">Conforme</span>
-                    </div>
-                    <p class="text-muted small mb-0">Verificación de contraste tipográfico, jerarquía y estándares de usabilidad.</p>
+                    @if (averageVisawi > 0) {
+                    <p class="text-muted small mb-0">
+                      {{ assessment?.respuestas_completadas || 0 }} encuesta(s) ·
+                      @for (m of assessment?.visawi_metricas || []; track m.dimension; let last = $last) {
+                        <span>{{ m.dimension }}: {{ m.puntaje }}{{ last ? '' : ' · ' }}</span>
+                      }
+                    </p>
+                    } @else {
+                    <p class="text-muted small mb-0">Aún no se registran encuestas de usuarios.</p>
+                    }
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 3. Hallazgos Registrados -->
-            @if (assessment?.hallazgos && assessment!.hallazgos.length > 0) {
+            <!-- 2. Evaluaciones Automáticas -->
             <div class="mb-4">
-              <h6 class="fw-bold text-dark mb-2">Hallazgos y Observaciones ({{ assessment!.hallazgos.length }})</h6>
-              <div class="list-group list-group-flush border rounded-3 overflow-hidden">
-                @for (h of assessment!.hallazgos; track h.id) {
-                <div class="list-group-item px-3 py-2.5 d-flex justify-content-between align-items-center">
-                  <div>
-                    <span class="badge me-2 rounded-pill text-uppercase"
-                      [ngClass]="h.severidad === 'critico' ? 'bg-danger text-white' : h.severidad === 'mayor' ? 'bg-warning text-dark' : 'bg-secondary text-white'"
-                      style="font-size: 0.65rem;">
-                      {{ h.severidad }}
-                    </span>
-                    <span class="small text-dark">{{ h.problema }}</span>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h6 class="fw-bold text-dark mb-0">Evaluaciones Automáticas</h6>
+                <span class="badge bg-light text-secondary border">Modelos matemáticos e IA</span>
+              </div>
+              <div class="row g-3">
+                <!-- 3. Topología Gestalt (TDA) -->
+                <div class="col-12 col-md-6">
+                  <div class="p-3 border rounded-3 h-100 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <strong class="text-dark small">3. Topología Gestalt (TDA)</strong>
+                      <span class="badge rounded-pill" style="background-color: #f3e8ff; color: #7e22ce;">
+                        {{ tdaSummary ? (tdaSummary.score_gestalt_global + '%') : (isLoadingTdaSummary ? 'Cargando...' : 'Sin análisis') }}
+                      </span>
+                    </div>
+                    @if (tdaSummary) {
+                    <p class="text-muted small mb-0">
+                      {{ tdaSummary.nivel_cohesion }} ·
+                      @for (h of tdaSummary.heuristics; track h.id; let last = $last) {
+                        <span>{{ h.nombre }}: {{ h.score }}%{{ last ? '' : ' · ' }}</span>
+                      }
+                    </p>
+                    } @else {
+                    <p class="text-muted small mb-0">No se ha ejecutado el análisis TDA para este proyecto.</p>
+                    }
                   </div>
-                  <span class="badge rounded-pill" [ngClass]="h.resuelto ? 'bg-success text-white' : 'bg-light text-muted border'" style="font-size: 0.7rem;">
-                    {{ h.resuelto ? 'Resuelto' : 'Pendiente' }}
-                  </span>
                 </div>
-                }
+
+                <!-- 4. Modelo Calista (AI - CNN) -->
+                <div class="col-12 col-md-6">
+                  <div class="p-3 border rounded-3 h-100 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <strong class="text-dark small">4. Modelo Calista (AI - CNN)</strong>
+                      <span class="badge bg-success-subtle text-success rounded-pill">
+                        {{ calistaEvaluadasCount > 0 ? (calistaScoreGlobal + ' / 7.0 (' + calistaCategoria + ')') : 'Pendiente' }}
+                      </span>
+                    </div>
+                    <p class="text-muted small mb-0">
+                      {{ calistaEvaluadasCount }} pantalla(s) evaluada(s), {{ calistaPendientesCount }} pendiente(s).
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
-            }
 
             <!-- Footer del Documento -->
             <div class="border-top pt-2 mt-3 d-flex justify-content-between align-items-center text-muted small"

@@ -12,20 +12,14 @@ import {
   HallazgoCreateRequest,
   PantallaFase4Item
 } from '../../../models/assessment.model';
+import { GestaltTdaResponse } from '../../../models/gestalt-tda.model';
 import { BreadcrumbItem } from '../../../shared/components/page-header/page-header.component';
 import { AssessmentHeaderComponent } from './components/shared/assessment-header/assessment-header.component';
-import { NavTabsComponent } from '../../../shared/components/nav-tabs/nav-tabs.component';
 import { AssessmentPillarsComponent } from './components/executive-summary/assessment-pillars/assessment-pillars.component';
 import {
   AssessmentPrototypesComponent,
   ScreenDetailModalComponent
 } from './components/executive-summary/assessment-prototypes/assessment-prototypes.component';
-import {
-  AssessmentFindingsComponent,
-  FindingAddModalComponent,
-  FindingEditModalComponent
-} from './components/executive-summary/assessment-findings/assessment-findings.component';
-import { AssessmentConclusionComponent } from './components/executive-summary/assessment-conclusion/assessment-conclusion.component';
 
 @Component({
   selector: 'app-assessment',
@@ -35,13 +29,8 @@ import { AssessmentConclusionComponent } from './components/executive-summary/as
     FormsModule,
     RouterModule,
     AssessmentHeaderComponent,
-    NavTabsComponent,
     AssessmentPillarsComponent,
     AssessmentPrototypesComponent,
-    AssessmentFindingsComponent,
-    AssessmentConclusionComponent,
-    FindingAddModalComponent,
-    FindingEditModalComponent,
     ScreenDetailModalComponent
   ],
   templateUrl: './assessment.component.html',
@@ -76,6 +65,8 @@ export class AssessmentComponent implements OnInit {
   }
 
   assessment: EvaluacionEsteticaResponse | null = null;
+  tdaSummary: GestaltTdaResponse | null = null;
+  isLoadingTdaSummary: boolean = false;
   isLoading: boolean = true;
   isSaving: boolean = false;
   isFinalizingProject: boolean = false;
@@ -177,10 +168,25 @@ export class AssessmentComponent implements OnInit {
       next: (data) => {
         this.assessment = data;
         this.isLoading = false;
+        this.loadTdaSummary();
       },
       error: (err) => {
         console.error('Error al cargar evaluación:', err);
         this.isLoading = false;
+      }
+    });
+  }
+
+  loadTdaSummary(): void {
+    if (this.isLoadingTdaSummary) return;
+    this.isLoadingTdaSummary = true;
+    this.assessmentService.getGestaltTda(this.projectId).subscribe({
+      next: (res) => {
+        this.tdaSummary = res;
+        this.isLoadingTdaSummary = false;
+      },
+      error: () => {
+        this.isLoadingTdaSummary = false;
       }
     });
   }
@@ -305,21 +311,13 @@ export class AssessmentComponent implements OnInit {
     });
   }
 
-  // --- Finalización del Proyecto ---
+  // --- Finalización de Fase 5 y Proyecto ---
   async finalizeProject(): Promise<void> {
-    if (this.criticalFindingsCount > 0) {
-      this.dialogService.warning(
-        'No puedes finalizar el proyecto mientras existan hallazgos críticos pendientes de resolver.',
-        'Hallazgos Críticos Pendientes'
-      );
-      return;
-    }
-
     const confirmed = await this.dialogService.confirm({
-      title: '¿Finalizar proyecto?',
-      message: '¿Deseas dar por concluida la evaluación estética y finalizar el proyecto en el Framework STYLE?',
-      confirmText: 'Sí, finalizar proyecto',
-      cancelText: 'Continuar editando',
+      title: '¿Finalizar Fase 5 y proyecto?',
+      message: '¿Deseas dar por concluida la evaluación estética (Fase 5) y finalizar el proyecto en el Framework STYLE?',
+      confirmText: 'Sí, finalizar Fase 5',
+      cancelText: 'Continuar revisando',
       type: 'success'
     });
     if (!confirmed) return;
@@ -345,6 +343,9 @@ export class AssessmentComponent implements OnInit {
 
   exportReport(): void {
     this.showEvaluationModal = true;
+    if (!this.tdaSummary && !this.isLoadingTdaSummary) {
+      this.loadTdaSummary();
+    }
   }
 
   closeEvaluationModal(): void {

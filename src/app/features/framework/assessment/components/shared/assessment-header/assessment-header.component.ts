@@ -13,7 +13,10 @@ export class AssessmentHeaderComponent {
   @Input() project: any = null;
   @Input() phases: any[] = [];
   @Input() assessment: EvaluacionEsteticaResponse | null = null;
+  @Input() showFinalizeButton: boolean = false;
+  @Input() isFinalizingProject: boolean = false;
 
   @Output() exportReport = new EventEmitter<void>();
+  @Output() finalizePhase = new EventEmitter<void>();
 }
 

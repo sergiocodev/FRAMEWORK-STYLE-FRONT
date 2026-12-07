@@ -199,9 +199,9 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
           this.setActiveScreen(this.pantallasFase4[0]);
         }
 
-        // Auto-expandir el primer principio por comodidad del evaluador
+        // Auto-expandir todos los principios para mostrar las preguntas de validación desplegadas
         if (this.expandedHeuristicIds.size === 0 && data.checklist?.length > 0) {
-          this.expandedHeuristicIds.add(data.checklist[0].id);
+          data.checklist.forEach((item: ChecklistItem) => this.expandedHeuristicIds.add(item.id));
         }
       },
       error: (err: any) => {

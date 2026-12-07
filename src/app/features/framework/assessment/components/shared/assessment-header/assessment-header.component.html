@@ -38,7 +38,8 @@
         <ng-content select="[header-actions]"></ng-content>
 
         <!-- Export Report Button -->
-        <button type="button" class="btn btn-action-pill btn-action-primary d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-2"
+          style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;"
           (click)="exportReport.emit()" title="Guardar informe en PDF">
           <svg class="me-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
@@ -49,6 +50,30 @@
           </svg>
           <span class="btn-text">Guardar PDF</span>
         </button>
+
+        @if (showFinalizeButton) {
+          @if (project?.estado === 'completado') {
+            <span class="badge rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1"
+              style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
+              <i class="bi bi-check-circle-fill"></i>
+              <span>Fase 5 Finalizada</span>
+            </span>
+          } @else {
+            <button type="button"
+              class="btn btn-action-pill btn-action-primary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill fw-semibold"
+              [disabled]="isFinalizingProject"
+              (click)="finalizePhase.emit()"
+              title="Finalizar la Fase 5 y culminar el proyecto">
+              @if (isFinalizingProject) {
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                <span>Finalizando...</span>
+              } @else {
+                <i class="bi bi-check2-circle"></i>
+                <span>Finalizar Fase 5</span>
+              }
+            </button>
+          }
+        }
 
       </div>
     </div>

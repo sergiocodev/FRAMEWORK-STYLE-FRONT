@@ -17,7 +17,6 @@ import {
   CalistaToolbarComponent,
   CalistaScreenViewerComponent,
   CalistaAestheticCardComponent,
-  CalistaDimensionsCardComponent,
   CalistaFindingsCardComponent,
   CalistaPendingCardComponent,
   CalistaZoomModalComponent
@@ -35,7 +34,6 @@ import {
     CalistaToolbarComponent,
     CalistaScreenViewerComponent,
     CalistaAestheticCardComponent,
-    CalistaDimensionsCardComponent,
     CalistaFindingsCardComponent,
     CalistaPendingCardComponent,
     CalistaZoomModalComponent

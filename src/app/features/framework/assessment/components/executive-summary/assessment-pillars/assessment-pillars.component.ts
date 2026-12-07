@@ -16,6 +16,9 @@ export class AssessmentPillarsComponent {
   @Input() gestaltPartialCount: number = 0;
   @Input() gestaltFailedCount: number = 0;
   @Input() averageVisawi: number = 0;
+  @Input() respuestasVisawi: number = 0;
+  @Input() tdaScoreGlobal: number = 0;
+  @Input() tdaCohesionLevel: string = '';
   @Input() calistaScoreGlobal: number = 0;
   @Input() calistaCategoria: string = 'Pendiente';
   @Input() calistaEvaluadasCount: number = 0;

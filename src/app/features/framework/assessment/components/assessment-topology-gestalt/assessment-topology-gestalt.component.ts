@@ -22,8 +22,7 @@ import {
   TopologyMetricsSummaryComponent,
   TopologySimplicialViewerComponent,
   TopologyPersistenceDiagramComponent,
-  TopologyHeuristicsGridComponent,
-  TopologyAnomaliesConflictsComponent
+  TopologyHeuristicsGridComponent
 } from './components';
 
 @Component({
@@ -38,8 +37,7 @@ import {
     TopologyMetricsSummaryComponent,
     TopologySimplicialViewerComponent,
     TopologyPersistenceDiagramComponent,
-    TopologyHeuristicsGridComponent,
-    TopologyAnomaliesConflictsComponent
+    TopologyHeuristicsGridComponent
   ],
   templateUrl: './assessment-topology-gestalt.component.html',
   styleUrl: './assessment-topology-gestalt.component.scss'

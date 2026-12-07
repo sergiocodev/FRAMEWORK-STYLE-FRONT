@@ -4,24 +4,6 @@
   <!-- Phase Header Bar (Child Component Reutilizado) -->
   <app-assessment-header [project]="project" [phases]="phases" [assessment]="assessment"
     (exportReport)="exportReport()">
-    <div header-actions>
-      <button
-        class="btn btn-primary d-flex align-items-center gap-2 px-3 py-1.5 text-white shadow-xs rounded-pill btn-sm fw-semibold"
-        [disabled]="isApplyingTda || !tdaResult" (click)="applyTdaToAssessment()"
-        title="Sincroniza estas calificaciones de Gestalt con tu evaluación principal de la Fase 5"
-        style="background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); border: none;">
-        @if (isApplyingTda) {
-        <span class="spinner-border spinner-border-sm" role="status"></span>
-        <span>Aplicando...</span>
-        } @else {
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2.5">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-        <span>Aplicar a Fase 5</span>
-        }
-      </button>
-    </div>
   </app-assessment-header>
 
   <!-- Navigation Tabs (Shared Component) -->
@@ -63,7 +45,44 @@
       </div>
 
       @if (showTechnicalTda) {
-      <div class="row g-4 mt-2 pt-3 border-top">
+      <div class="row g-3 mt-2 pt-3 border-top">
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 bg-light border h-100">
+            <span class="text-muted small fw-semibold d-block mb-1">Silhouette Score 0-PD (H0)</span>
+            <div class="d-flex align-items-baseline gap-2">
+              <span class="fs-4 fw-bold text-primary">{{ tdaResult.silhouette_score_0pd }}</span>
+              <span class="badge bg-primary-subtle text-primary">Escala [-1, +1]</span>
+            </div>
+            <span class="text-muted" style="font-size: 0.72rem;">Nitidez de separación espacial y estilo entre bloques</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 bg-light border h-100">
+            <span class="text-muted small fw-semibold d-block mb-1">Umbral Óptimo &epsilon;_g</span>
+            <div class="d-flex align-items-baseline gap-2">
+              <span class="fs-4 fw-bold font-monospace" style="color: #4f46e5;">{{ tdaResult.epsilon_g_0pd }}</span>
+              <span class="small text-muted">radio filtración</span>
+            </div>
+            <span class="text-muted" style="font-size: 0.72rem;">Escala perceptual óptima de agrupación visual</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 bg-light border h-100">
+            <span class="text-muted small fw-semibold d-block mb-1">Estructuras Topológicas</span>
+            <div class="d-flex align-items-center gap-3">
+              <div>
+                <span class="fw-bold fs-4 text-dark">{{ tdaResult.total_componentes }}</span>
+                <span class="small text-muted d-block" style="font-size: 0.72rem;">Grupos Conexos (H0)</span>
+              </div>
+              <div class="border-start ps-3">
+                <span class="fw-bold fs-4 text-dark">{{ tdaResult.total_lazos }}</span>
+                <span class="small text-muted d-block" style="font-size: 0.72rem;">Lazos de Cierre (H1)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row g-4 mt-1">
         <!-- Columna Izquierda: Complejo Simplicial Vietoris–Rips VR(ε_g) (Child Component) -->
         <div class="col-lg-6">
           <app-topology-simplicial-viewer [tdaResult]="tdaResult" [pantallasFase4]="pantallasFase4"
@@ -84,10 +103,6 @@
       </div>
       }
     </div>
-
-    <!-- 3. Conflictos y Hallazgos Sugeridos para la Matriz (Child Component) -->
-    <app-topology-anomalies-conflicts [tdaResult]="tdaResult" (addFinding)="addTdaFindingToMatrix($event)">
-    </app-topology-anomalies-conflicts>
 
     }
   </div>
