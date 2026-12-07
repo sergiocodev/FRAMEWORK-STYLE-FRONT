@@ -15,7 +15,6 @@ export class VisawiOverviewStripComponent {
   @Input() averageVisawi: number = 0;
   @Input() averageBenchmark: number = 6.0;
 
-  @Output() openSurvey = new EventEmitter<void>();
   @Output() openGoals = new EventEmitter<void>();
 
   getMetricLevel(score: number) {

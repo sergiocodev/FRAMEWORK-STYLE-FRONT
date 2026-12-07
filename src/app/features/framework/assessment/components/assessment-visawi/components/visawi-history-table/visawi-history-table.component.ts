@@ -19,6 +19,21 @@ export class VisawiHistoryTableComponent {
   @Output() viewDetails = new EventEmitter<VisawiEncuestaResponse>();
   @Output() deleteSurvey = new EventEmitter<{ id: number; event: MouseEvent }>();
 
+  private readonly aliasNouns = [
+    'Halcón', 'Zorro', 'Lince', 'Búho', 'Puma', 'Cóndor',
+    'Delfín', 'Lobo', 'Tigre', 'Colibrí', 'Águila', 'Jaguar'
+  ];
+  private readonly aliasAdjectives = [
+    'Azul', 'Dorado', 'Sereno', 'Ágil', 'Veloz', 'Índigo',
+    'Coral', 'Ámbar', 'Plata', 'Brillante', 'Austral', 'Boreal'
+  ];
+
+  getAnonymousAlias(id: number): string {
+    const noun = this.aliasNouns[(id * 7) % this.aliasNouns.length];
+    const adj = this.aliasAdjectives[(id * 13) % this.aliasAdjectives.length];
+    return `${noun} ${adj}`;
+  }
+
   getMetricLevel(score: number) {
     return getMetricLevel(score);
   }
