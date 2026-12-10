@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthStateService } from './core/services/auth-state.service';
+import { ThemeService } from './core/services/theme.service';
 import { DialogComponent } from './shared/components/dialog/dialog.component';
 
 @Component({
@@ -13,6 +14,7 @@ import { DialogComponent } from './shared/components/dialog/dialog.component';
 export class AppComponent implements OnInit {
   title = 'FRAMEWORK_FRONTEND';
   private authState = inject(AuthStateService);
+  private themeService = inject(ThemeService);
 
   ngOnInit() {
     if (localStorage.getItem('access_token')) {

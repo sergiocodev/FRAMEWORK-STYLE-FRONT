@@ -317,8 +317,11 @@
                     <button type="button"
                       class="btn btn-sm d-flex align-items-center justify-content-center stepper-tab-btn"
                       [class.btn-primary]="currentDimensionIndex === idx"
-                      [class.btn-light]="currentDimensionIndex !== idx" (click)="goToDimension(idx)"
-                      [title]="dim.nombre">
+                      [class.btn-light]="currentDimensionIndex !== idx"
+                      [class.opacity-50]="!canAccessDimension(idx)"
+                      [disabled]="!canAccessDimension(idx)"
+                      (click)="goToDimension(idx)"
+                      [title]="canAccessDimension(idx) ? dim.nombre : 'Completa la dimensión anterior para desbloquear ' + dim.nombre">
                       <span class="step-num-badge" [class.bg-white]="currentDimensionIndex === idx"
                         [class.text-primary]="currentDimensionIndex === idx"
                         [class.bg-secondary-subtle]="currentDimensionIndex !== idx">
@@ -356,8 +359,10 @@
                         [class.btn-primary]="questionViewMode === 'single' && currentQuestionIndex === qIdx"
                         [class.btn-success]="answers[it.id] && (questionViewMode !== 'single' || currentQuestionIndex !== qIdx)"
                         [class.btn-light]="!answers[it.id] && (questionViewMode !== 'single' || currentQuestionIndex !== qIdx)"
+                        [class.opacity-50]="!canAccessQuestion(qIdx)"
+                        [disabled]="!canAccessQuestion(qIdx)"
                         (click)="goToQuestion(qIdx); questionViewMode = 'single'"
-                        [title]="'Ítem #' + it.id + (answers[it.id] ? ' (Respondido: ' + answers[it.id] + '/7)' : ' (Pendiente)')">
+                        [title]="!canAccessQuestion(qIdx) ? 'Responde el ítem anterior para continuar' : ('Ítem #' + it.id + (answers[it.id] ? ' (Respondido: ' + answers[it.id] + '/7)' : ' (Pendiente)'))">
                         <span class="fw-bold" style="font-size: 0.75rem;">#{{ it.id }}</span>
                         @if (answers[it.id]) {
                         <span class="ms-1" style="font-size: 0.65rem;">✓</span>
@@ -501,6 +506,7 @@
                       @if (totalAnsweredCount < 18 || (currentDimensionIndex < 3 || (questionViewMode==='single' &&
                         currentQuestionIndex < currentDimensionItems.length - 1))) { <button type="button"
                         class="btn btn-primary btn-sm px-4 py-2 rounded-3 d-flex align-items-center gap-2 text-white"
+                        [disabled]="!canAdvanceNext"
                         (click)="questionViewMode === 'single' ? nextQuestion() : nextDimension()">
                         <span>
                           @if (questionViewMode === 'single') {

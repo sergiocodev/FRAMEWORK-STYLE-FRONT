@@ -109,6 +109,10 @@
             [class.active]="activeSection === sectionId"
             [class.completed]="isSectionComplete(sectionId) && activeSection !== sectionId"
             [class.pending]="!isSectionComplete(sectionId) && activeSection !== sectionId"
+            [class.opacity-50]="!canAccessSection(sectionId)"
+            [style.cursor]="canAccessSection(sectionId) ? 'pointer' : 'not-allowed'"
+            [disabled]="!canAccessSection(sectionId)"
+            [title]="canAccessSection(sectionId) ? getSectionTitle(sectionId) : 'Completa el paso anterior para desbloquear'"
             (click)="setActiveSection(sectionId)">
 
             <!-- Number / Check Circle Indicator -->

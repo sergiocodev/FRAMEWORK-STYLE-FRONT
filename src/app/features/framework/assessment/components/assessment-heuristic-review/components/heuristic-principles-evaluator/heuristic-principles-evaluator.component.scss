@@ -60,6 +60,11 @@
       &.dot-na {
         background: #94a3b8;
       }
+
+      &.dot-pendiente {
+        background: #cbd5e1;
+        border: 1px solid #94a3b8;
+      }
     }
   }
 }

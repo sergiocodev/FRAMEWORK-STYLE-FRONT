@@ -1,7 +1,7 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EvaluacionEsteticaResponse } from '../../../../../../../models/assessment.model';
-import { getMetricLevel } from '../visawi-data.constants';
+import { getMetricLevel, VISAWI_POSITIVE_THRESHOLD } from '../visawi-data.constants';
 
 @Component({
   selector: 'app-visawi-overview-strip',
@@ -13,9 +13,8 @@ import { getMetricLevel } from '../visawi-data.constants';
 export class VisawiOverviewStripComponent {
   @Input() assessment: EvaluacionEsteticaResponse | null = null;
   @Input() averageVisawi: number = 0;
-  @Input() averageBenchmark: number = 6.0;
 
-  @Output() openGoals = new EventEmitter<void>();
+  readonly positiveThreshold = VISAWI_POSITIVE_THRESHOLD;
 
   getMetricLevel(score: number) {
     return getMetricLevel(score);

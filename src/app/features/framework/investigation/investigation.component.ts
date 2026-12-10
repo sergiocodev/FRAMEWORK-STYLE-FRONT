@@ -132,7 +132,16 @@ export class InvestigationComponent implements OnInit, OnDestroy {
       case 'expectativas':
         return Boolean(this.expectativas?.trim() || this.referencias?.length > 0 || this.analisisActual?.trim());
       case 'usuarios':
-        return Boolean(this.usuarios?.length > 0);
+        return Boolean(
+          this.usuarios?.length > 0 &&
+          this.usuarios.every(
+            (u) =>
+              Boolean(u?.role?.trim()) &&
+              Boolean(u?.name?.trim()) &&
+              Array.isArray(u?.needs) &&
+              u.needs.some((n: string) => Boolean(n?.trim()))
+          )
+        );
       case 'recursos':
         return Boolean(this.recursos?.length > 0 || this.restricciones?.trim() || this.identidadMarca?.tieneManual);
       default:
@@ -324,7 +333,17 @@ export class InvestigationComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Permite acceder a un paso solo si todos los pasos anteriores están completos.
+   */
+  canAccessSection(section: InvestigationSection): boolean {
+    const targetIndex = this.sectionsOrder.indexOf(section);
+    if (targetIndex <= 0) return true;
+    return this.sectionsOrder.slice(0, targetIndex).every((s) => this.isSectionComplete(s));
+  }
+
   setActiveSection(section: InvestigationSection): void {
+    if (!this.canAccessSection(section)) return;
     this.activeSection = section;
     this.validationError = null;
   }
@@ -332,7 +351,9 @@ export class InvestigationComponent implements OnInit, OnDestroy {
   goToNextSection(): void {
     const currentIndex = this.currentSectionIndex;
     if (currentIndex < this.sectionsOrder.length - 1) {
-      this.activeSection = this.sectionsOrder[currentIndex + 1];
+      const nextSection = this.sectionsOrder[currentIndex + 1];
+      if (!this.canAccessSection(nextSection)) return;
+      this.activeSection = nextSection;
       window.scrollTo({ top: 120, behavior: 'smooth' });
     }
   }
@@ -379,9 +400,18 @@ export class InvestigationComponent implements OnInit, OnDestroy {
   completePhase(): void {
     if (!this.currentProjectId) return;
 
-    if (!this.problema.trim() || !this.objetivo.trim()) {
-      this.validationError = 'Por favor completa al menos el "Problema o Necesidad" y el "Objetivo del Proyecto" antes de avanzar a la Fase 2.';
-      this.activeSection = 'necesidad';
+    const firstIncompleteSection = this.sectionsOrder.find((s) => !this.isSectionComplete(s));
+    if (firstIncompleteSection) {
+      const sectionNames: Record<InvestigationSection, string> = {
+        necesidad: '1. Necesidad',
+        expectativas: '2. Expectativas',
+        usuarios: '3. Usuarios',
+        recursos: '4. Recursos'
+      };
+      this.validationError = `Por favor completa la sección "${sectionNames[firstIncompleteSection]}" antes de avanzar a la Fase 2.`;
+      if (this.canAccessSection(firstIncompleteSection)) {
+        this.activeSection = firstIncompleteSection;
+      }
       setTimeout(() => this.validationError = null, 6000);
       return;
     }

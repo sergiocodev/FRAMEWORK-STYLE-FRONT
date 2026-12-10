@@ -1,4 +1,4 @@
-export type HeuristicState = 'cumple' | 'parcial' | 'no_cumple' | 'no_aplica';
+export type HeuristicState = 'cumple' | 'parcial' | 'no_cumple' | 'no_aplica' | 'pendiente';
 
 export interface SubcriterioItem {
   id: string;

@@ -44,9 +44,9 @@
               <th scope="col">Participante Anónimo</th>
               <th scope="col">Fecha de Envío</th>
               <th scope="col" class="text-center">Simplicidad</th>
-              <th scope="col" class="text-center">Claridad</th>
               <th scope="col" class="text-center">Diversidad</th>
-              <th scope="col" class="text-center">Armonía</th>
+              <th scope="col" class="text-center">Colorido</th>
+              <th scope="col" class="text-center">Artesanía</th>
               <th scope="col" class="text-center">Score Global</th>
               <th scope="col" class="text-end">Acciones</th>
             </tr>
@@ -77,11 +77,6 @@
                 </span>
               </td>
               <td class="text-center">
-                <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_claridad).badgeClass">
-                  {{ encuesta.score_claridad }} / 7.0
-                </span>
-              </td>
-              <td class="text-center">
                 <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_diversidad).badgeClass">
                   {{ encuesta.score_diversidad }} / 7.0
                 </span>
@@ -89,6 +84,11 @@
               <td class="text-center">
                 <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_armonia).badgeClass">
                   {{ encuesta.score_armonia }} / 7.0
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="badge px-2 py-1" [ngClass]="getMetricLevel(encuesta.score_claridad).badgeClass">
+                  {{ encuesta.score_claridad }} / 7.0
                 </span>
               </td>
               <td class="text-center">

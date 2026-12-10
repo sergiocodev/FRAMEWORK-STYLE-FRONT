@@ -183,8 +183,41 @@ export class PublicVisawiSurveyComponent implements OnInit, OnDestroy {
     return 'Final';
   }
 
+  canAccessDimension(index: number): boolean {
+    if (!this.surveyInfo?.dimensiones?.length) return index === 0;
+    if (index <= 0) return true;
+    for (let i = 0; i < index; i++) {
+      if (!this.isDimensionComplete(this.surveyInfo.dimensiones[i].nombre)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  canAccessQuestion(qIdx: number): boolean {
+    if (qIdx <= 0) return true;
+    const items = this.currentDimensionItems;
+    for (let i = 0; i < qIdx; i++) {
+      const it = items[i];
+      if (!it || this.answers[it.id] === undefined || this.answers[it.id] === null) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  get canAdvanceNext(): boolean {
+    if (this.questionViewMode === 'single') {
+      if (!this.currentQuestion) return false;
+      return this.answers[this.currentQuestion.id] !== undefined && this.answers[this.currentQuestion.id] !== null;
+    }
+    if (!this.currentDimension) return false;
+    return this.isDimensionComplete(this.currentDimension.nombre);
+  }
+
   goToDimension(index: number): void {
     this.clearAutoAdvance();
+    if (!this.canAccessDimension(index)) return;
     if (index >= 0 && index < (this.surveyInfo?.dimensiones?.length || 4)) {
       this.currentDimensionIndex = index;
       this.currentQuestionIndex = 0;
@@ -193,6 +226,7 @@ export class PublicVisawiSurveyComponent implements OnInit, OnDestroy {
 
   goToQuestion(idx: number): void {
     this.clearAutoAdvance();
+    if (!this.canAccessQuestion(idx)) return;
     if (idx >= 0 && idx < this.currentDimensionItems.length) {
       this.currentQuestionIndex = idx;
     }
@@ -200,6 +234,7 @@ export class PublicVisawiSurveyComponent implements OnInit, OnDestroy {
 
   nextQuestion(): void {
     this.clearAutoAdvance();
+    if (!this.canAdvanceNext) return;
     if (this.currentQuestionIndex < this.currentDimensionItems.length - 1) {
       this.currentQuestionIndex++;
     } else if (this.currentDimensionIndex < (this.surveyInfo?.dimensiones?.length || 4) - 1) {
@@ -220,6 +255,7 @@ export class PublicVisawiSurveyComponent implements OnInit, OnDestroy {
 
   nextDimension(): void {
     this.clearAutoAdvance();
+    if (!this.canAdvanceNext) return;
     if (this.currentDimensionIndex < (this.surveyInfo?.dimensiones?.length || 4) - 1) {
       this.currentDimensionIndex++;
       this.currentQuestionIndex = 0;
@@ -278,24 +314,24 @@ export class PublicVisawiSurveyComponent implements OnInit, OnDestroy {
     return this.calculateLiveDimensionScore('Simplicidad');
   }
 
-  get liveClaridad(): number {
-    return this.calculateLiveDimensionScore('Claridad');
-  }
-
   get liveDiversidad(): number {
     return this.calculateLiveDimensionScore('Diversidad');
   }
 
-  get liveArmonia(): number {
-    return this.calculateLiveDimensionScore('Armonía');
+  get liveColorido(): number {
+    return this.calculateLiveDimensionScore('Colorido');
+  }
+
+  get liveArtesania(): number {
+    return this.calculateLiveDimensionScore('Artesanía');
   }
 
   get liveGlobalScore(): number {
     if (this.totalAnsweredCount === 0) return 0;
     const s = this.liveSimplicidad;
-    const c = this.liveClaridad;
     const d = this.liveDiversidad;
-    const a = this.liveArmonia;
+    const c = this.liveColorido;
+    const a = this.liveArtesania;
     const scores = [s, c, d, a].filter(v => v > 0);
     if (!scores.length) return 0;
     return Number((scores.reduce((acc, curr) => acc + curr, 0) / scores.length).toFixed(1));

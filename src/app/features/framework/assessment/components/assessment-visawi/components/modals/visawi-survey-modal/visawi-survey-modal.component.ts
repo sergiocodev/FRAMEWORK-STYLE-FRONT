@@ -100,24 +100,24 @@ export class VisawiSurveyModalComponent implements OnChanges {
     return this.calculateLiveDimensionScore('Simplicidad');
   }
 
-  get liveSurveyClaridad(): number {
-    return this.calculateLiveDimensionScore('Claridad');
-  }
-
   get liveSurveyDiversidad(): number {
     return this.calculateLiveDimensionScore('Diversidad');
   }
 
-  get liveSurveyArmonia(): number {
-    return this.calculateLiveDimensionScore('Armonía');
+  get liveSurveyColorido(): number {
+    return this.calculateLiveDimensionScore('Colorido');
+  }
+
+  get liveSurveyArtesania(): number {
+    return this.calculateLiveDimensionScore('Artesanía');
   }
 
   get liveSurveyGlobal(): number {
     if (this.totalAnsweredCount === 0) return 0;
     const s = this.liveSurveySimplicidad;
-    const c = this.liveSurveyClaridad;
     const d = this.liveSurveyDiversidad;
-    const a = this.liveSurveyArmonia;
+    const c = this.liveSurveyColorido;
+    const a = this.liveSurveyArtesania;
     const scores = [s, c, d, a].filter(v => v > 0);
     if (!scores.length) return 0;
     return Number((scores.reduce((acc, curr) => acc + curr, 0) / scores.length).toFixed(1));

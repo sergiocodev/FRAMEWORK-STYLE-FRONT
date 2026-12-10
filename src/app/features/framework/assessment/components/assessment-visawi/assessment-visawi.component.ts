@@ -8,7 +8,6 @@ import { DialogService } from '../../../../../core/services/dialog.service';
 import { environment } from '../../../../../../environments/environment';
 import {
   EvaluacionEsteticaResponse,
-  VisawiMetrica,
   HallazgoCreateRequest,
   VisawiEncuestaResponse,
   VisawiEncuestaRespuestaInput
@@ -20,7 +19,6 @@ import {
   VisawiRadarCardComponent,
   VisawiSubscalesCardComponent,
   VisawiHistoryTableComponent,
-  VisawiGoalsModalComponent,
   VisawiSurveyModalComponent,
   VisawiDetailsModalComponent,
   VisawiQuotaModalComponent,
@@ -40,7 +38,6 @@ import {
     VisawiRadarCardComponent,
     VisawiSubscalesCardComponent,
     VisawiHistoryTableComponent,
-    VisawiGoalsModalComponent,
     VisawiSurveyModalComponent,
     VisawiDetailsModalComponent,
     VisawiQuotaModalComponent,
@@ -80,11 +77,8 @@ export class AssessmentVisawiComponent implements OnInit {
   isQuotaModalOpen: boolean = false;
   isSavingQuota: boolean = false;
   isShareModalOpen: boolean = false;
-  isVisawiModalOpen: boolean = false;
-  tempVisawiMetrics: VisawiMetrica[] = [];
   isSurveyModalOpen: boolean = false;
   isSavingSurvey: boolean = false;
-  isVisawiQuestionsOpen: boolean = false;
   selectedSurveyDetails: VisawiEncuestaResponse | null = null;
   isDeletingSurveyId: number | null = null;
 
@@ -129,51 +123,6 @@ export class AssessmentVisawiComponent implements OnInit {
     if (!metricas.length) return 0;
     const sum = metricas.reduce((acc, curr) => acc + (curr.puntaje || 0), 0);
     return Number((sum / metricas.length).toFixed(1));
-  }
-
-  get averageBenchmark(): number {
-    const metricas = this.assessment?.visawi_metricas || [];
-    if (!metricas.length) return 6.0;
-    const sum = metricas.reduce((acc, curr) => acc + (curr.target || 6.0), 0);
-    return Number((sum / metricas.length).toFixed(1));
-  }
-
-  // --- Modals Handlers ---
-  openVisawiModal(): void {
-    const list = this.assessment?.visawi_metricas || [
-      { dimension: 'Simplicidad', puntaje: 5.8, target: 6.0, reactivo: 'Evaluación de la facilidad de uso y la ausencia de elementos innecesarios.' },
-      { dimension: 'Claridad', puntaje: 6.1, target: 6.0, reactivo: 'Evaluación del grado en el que el diseño es claro y comprensible.' },
-      { dimension: 'Diversidad', puntaje: 5.2, target: 5.5, reactivo: 'Evaluación de la variedad y dinamismo en el diseño.' },
-      { dimension: 'Armonía', puntaje: 5.9, target: 6.0, reactivo: 'Evaluación de la cohesión y coherencia de los elementos visuales.' }
-    ];
-    this.tempVisawiMetrics = JSON.parse(JSON.stringify(list));
-    this.isVisawiModalOpen = true;
-  }
-
-  closeVisawiModal(): void {
-    this.isVisawiModalOpen = false;
-  }
-
-  onSaveVisawiMetrics(metrics: VisawiMetrica[]): void {
-    if (!this.assessment) return;
-    this.isSaving = true;
-    this.assessmentService.updateAssessment(this.projectId, { visawi_metricas: metrics }).subscribe({
-      next: (res: EvaluacionEsteticaResponse) => {
-        this.assessment = res;
-        this.isSaving = false;
-        this.closeVisawiModal();
-        this.showToast('Métricas VisAWI actualizadas exitosamente');
-      },
-      error: (err: any) => {
-        console.error('Error al actualizar métricas VisAWI:', err);
-        this.isSaving = false;
-        this.dialogService.error('Hubo un error al guardar las métricas VisAWI.');
-      }
-    });
-  }
-
-  toggleVisawiQuestions(): void {
-    this.isVisawiQuestionsOpen = !this.isVisawiQuestionsOpen;
   }
 
   openSurveyModal(): void {
@@ -244,7 +193,8 @@ export class AssessmentVisawiComponent implements OnInit {
 
   // --- Public survey distribution ---
   get publicSurveyUrl(): string {
-    const token = (this.assessment as any)?.encuesta_token || this.projectId;
+    const token = this.assessment?.encuesta_token;
+    if (!token) return '';
     if (typeof window !== 'undefined') {
       const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       const ip = (this.assessment as any)?.server_network_ip;

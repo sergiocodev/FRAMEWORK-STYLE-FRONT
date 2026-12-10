@@ -127,18 +127,21 @@ export class DisenoVisualComponent implements OnInit {
   completePhase(): void {
     if (!this.currentProjectId) return;
 
-    // Validación básica: Al menos un color y una tipografía definidos
-    const colors = this.disenoVisualService.colores();
-    const typos = this.disenoVisualService.tipografias();
+    const stepMessages: Record<SystemTab, string> = {
+      colors: 'Debes registrar al menos un color institucional en tu paleta antes de avanzar.',
+      typography: 'Debes configurar al menos una familia tipográfica en la biblioteca antes de avanzar.',
+      icons: 'Debes registrar al menos un icono en tu biblioteca antes de avanzar.',
+      layout: 'Por favor revisa y configura "Espaciado & Layout" antes de avanzar a la Fase 4.'
+    };
 
-    if (colors.length === 0 || typos.length === 0) {
-      if (colors.length === 0) {
-        this.validationError = 'Debes registrar al menos un color institucional en tu paleta antes de avanzar.';
-        this.goToSystem('colors');
-      } else {
-        this.validationError = 'Debes configurar al menos una familia tipográfica en la biblioteca antes de avanzar.';
-        this.goToSystem('typography');
-      }
+    const requiredSteps: SystemTab[] = ['colors', 'typography', 'icons', 'layout'];
+    const firstIncompleteStep = requiredSteps.find(
+      (step) => !this.disenoVisualService.isStepCompleted(step)
+    );
+
+    if (firstIncompleteStep) {
+      this.validationError = stepMessages[firstIncompleteStep];
+      this.goToSystem(firstIncompleteStep);
       setTimeout(() => this.validationError = null, 7000);
       return;
     }

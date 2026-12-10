@@ -26,30 +26,26 @@
     <!-- 1. Top Score & Reliability Strip (Child Component) -->
     <app-visawi-overview-strip
       [assessment]="assessment"
-      [averageVisawi]="averageVisawi"
-      [averageBenchmark]="averageBenchmark"
-      (openGoals)="openVisawiModal()">
+      [averageVisawi]="averageVisawi">
     </app-visawi-overview-strip>
 
     <!-- 2. Main 2-Column Evaluation Dashboard -->
-    <div class="row g-4 mb-4">
+    <div class="row g-4 mb-4 align-items-stretch">
       <!-- Columna Izquierda: Diagrama Radar & Diagnóstico Crítico (Child Component) -->
-      <div class="col-lg-5">
+      <div class="col-lg-5 d-flex flex-column">
         <app-visawi-radar-card
+          class="h-100 d-flex flex-column"
           [assessment]="assessment"
           [averageVisawi]="averageVisawi"
-          [averageBenchmark]="averageBenchmark"
-          (openGoals)="openVisawiModal()"
           (convertToFinding)="convertVisawiToFinding($event)">
         </app-visawi-radar-card>
       </div>
 
       <!-- Columna Derecha: Desglose de Subescalas e Ítems Oficiales (Child Component) -->
-      <div class="col-lg-7">
+      <div class="col-lg-7 d-flex flex-column">
         <app-visawi-subscales-card
+          class="h-100 d-flex flex-column"
           [assessment]="assessment"
-          [isVisawiQuestionsOpen]="isVisawiQuestionsOpen"
-          (toggleQuestions)="toggleVisawiQuestions()"
           (convertToFinding)="convertVisawiToFinding($event)">
         </app-visawi-subscales-card>
       </div>
@@ -67,16 +63,7 @@
   </div>
 
   <!-- MODALES DE CONTROL (Componentes Hijos que reutilizan app-modal) -->
-  <!-- Modal 1: Calibrar Metas VisAWI -->
-  <app-visawi-goals-modal
-    [isOpen]="isVisawiModalOpen"
-    [metrics]="tempVisawiMetrics"
-    [isSaving]="isSaving"
-    (close)="closeVisawiModal()"
-    (save)="onSaveVisawiMetrics($event)">
-  </app-visawi-goals-modal>
-
-  <!-- Modal 2: Responder Cuestionario Oficial (18 Ítems + Visor Split) -->
+  <!-- Modal 1: Responder Cuestionario Oficial (18 Ítems + Visor Split) -->
   <app-visawi-survey-modal
     [isOpen]="isSurveyModalOpen"
     [assessment]="assessment"

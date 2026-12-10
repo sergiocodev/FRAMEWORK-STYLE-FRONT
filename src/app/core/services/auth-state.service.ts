@@ -4,7 +4,7 @@ import { ApiService } from './api.service';
 export interface UserProfile {
   id: number;
   username: string;
-  email: string;
+  email?: string | null;
   full_name?: string;
   profile_picture?: string;
 }

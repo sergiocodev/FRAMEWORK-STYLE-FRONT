@@ -227,8 +227,17 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
     if (!this.assessment) return;
 
     const previousState = item.estado || (item.cumple ? 'cumple' : 'no_cumple');
+    const previousSubs = (item.subcriterios || []).map(s => ({ ...s }));
     item.estado = state;
     item.cumple = (state === 'cumple');
+
+    if (item.subcriterios) {
+      if (state === 'cumple') {
+        item.subcriterios.forEach(s => s.cumple = true);
+      } else if (state === 'no_cumple' || state === 'no_aplica' || state === 'pendiente') {
+        item.subcriterios.forEach(s => s.cumple = false);
+      }
+    }
 
     this.assessmentService.updateChecklistItem(this.projectId, item.id, {
       estado: state,
@@ -240,7 +249,8 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
           'cumple': 'Cumple totalmente',
           'parcial': 'Cumple parcialmente',
           'no_cumple': 'No cumple',
-          'no_aplica': 'No aplica (excluido)'
+          'no_aplica': 'No aplica (excluido)',
+          'pendiente': 'Pendiente de evaluar'
         };
         this.showToast(`${item.titulo}: ${labels[state]}`);
       },
@@ -248,6 +258,9 @@ export class AssessmentHeuristicReviewComponent implements OnInit {
         console.error('Error al actualizar estado heurístico:', err);
         item.estado = previousState;
         item.cumple = (previousState === 'cumple');
+        if (item.subcriterios) {
+          item.subcriterios = previousSubs;
+        }
       }
     });
   }

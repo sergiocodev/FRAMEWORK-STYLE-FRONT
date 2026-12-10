@@ -4,7 +4,6 @@ export * from './visawi-overview-strip/visawi-overview-strip.component';
 export * from './visawi-radar-card/visawi-radar-card.component';
 export * from './visawi-subscales-card/visawi-subscales-card.component';
 export * from './visawi-history-table/visawi-history-table.component';
-export * from './modals/visawi-goals-modal/visawi-goals-modal.component';
 export * from './modals/visawi-survey-modal/visawi-survey-modal.component';
 export * from './modals/visawi-details-modal/visawi-details-modal.component';
 export * from './modals/visawi-quota-modal/visawi-quota-modal.component';
