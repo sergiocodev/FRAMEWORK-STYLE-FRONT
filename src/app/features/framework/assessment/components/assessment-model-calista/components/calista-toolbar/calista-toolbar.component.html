@@ -7,15 +7,37 @@
       </div>
       <div>
         <span class="fw-bold small text-dark d-block lh-1">
-          {{ modeloActivoInfo?.nombre || 'Calista Comparison-Based' }}
+          {{ modeloActivoInfo?.nombre || 'Motor Neuronal IA' }}
         </span>
-        <span class="text-muted" style="font-size: 0.72rem;">Delitzas et al. (2023) · Inferencia CNN</span>
+        <span class="text-muted" style="font-size: 0.72rem;">Inferencia CNN</span>
       </div>
     </div>
-    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1"
+    <span *ngIf="modeloActivoInfo?.es_recomendado"
+          class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1"
+          style="font-size: 0.72rem;">
+      <i class="bi bi-star-fill me-1"></i>Recomendado
+    </span>
+    <span *ngIf="!modeloActivoInfo?.es_recomendado"
+          class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1"
           style="font-size: 0.72rem;">
       Activo
     </span>
+  </div>
+
+  <!-- Selector de Modelo -->
+  <div class="py-1" *ngIf="modelosDisponibles.length > 0">
+    <label class="form-label text-muted small fw-semibold mb-1" style="font-size: 0.75rem;">
+      Modelo de Evaluación Activo:
+    </label>
+    <select class="form-select form-select-sm fw-semibold rounded-3 border-secondary-subtle bg-light text-dark shadow-xs py-1.5"
+      style="font-size: 0.82rem;"
+      [ngModel]="modeloSeleccionado"
+      (ngModelChange)="onSelectModel($event)"
+      title="Seleccionar red neuronal convolucional para inferencia estética">
+      <option *ngFor="let m of modelosDisponibles" [value]="m.id" [disabled]="!m.es_valido">
+        {{ m.es_recomendado ? '⭐ ' : '' }}{{ m.nombre }}
+      </option>
+    </select>
   </div>
 
   <div *ngIf="modeloActivoInfo" class="d-flex flex-column gap-1 pt-2 border-top">
